@@ -7,22 +7,25 @@ The ocean receives a river at its OUTLET: the land cell where the channel meets 
 
 Two ways to find outlets, both giving a FIXED list that is then read every year:
 
-(A) From the GloFAS drainage map (LDD, a GloFAS static file) -- exact, preferred:
-    out = outlets_from_ldd("glofas_ldd.nc", lat_range=(40, 90))
-    Every river ends in exactly one pit cell; pits next to the sea are mouths, pits within
-    max_sea_km of the sea are rivers that stop short of it (the Ob), farther pits are
-    endorheic. No duplicates, no hand triage of dead ends. (Tested on synthetic maps only in
-    v0.1: we did not have the LDD file; see METHODS 2.2.)
+(A) From the GloFAS drainage map (LDD) -- exact, recommended:
+    out = outlets_from_ldd("ldd_repaired.nc", lat_range=(40, 90))
+    ldd_repaired.nc is in the JRC "LISFLOOD static and parameter maps for GloFAS"
+    (v1.1.1 for GloFAS v4.0, v2.1.1 for v5.0; CC BY 4.0). Every river ends in exactly one
+    pit cell; pits next to the sea are mouths, pits within max_sea_km of the sea are rivers
+    that stop short of it (the Ob), farther pits are endorheic. No duplicates, no hand
+    triage. Checked on real data (METHODS V8): at 40-90N in 2015 the near-sea pits carry
+    31 % of the water.
 
 (B) From the discharge field alone (no LDD):
     scan = scan_raw(["glofas_original_2015.nc", ...], lat_range=(40, 90))
     out  = coastal_outlets(scan)                  # land cells with a sea neighbour
     dup  = flag_coastal_duplicates(out, scan)     # REMOVE these: same river counted again
     dead = dead_end_candidates(scan)              # rivers that stop inland: TRIAGE BY HAND
-    On real GloFAS (2015, 40-90N) the coastal rule WITHOUT duplicate removal gives 38 % more
-    water than our production input -- channels running along the coast (Mackenzie, Rhone,
-    Po deltas) make 2-3 adjacent coastal cells carry the same river. With duplicates removed
-    it is within ~5-10 % (METHODS V2/V4).
+    On real GloFAS (2015, 40-90N), against the drainage map: the coast rule counts 102,191
+    m3/s twice (coastal cells that drain into another land cell, e.g. along the Mackenzie,
+    Rhone and Po deltas; duplicate removal takes out 79,417 of it) and misses every river
+    that stops short of the sea (105,631 m3/s, 31 %). With duplicates removed it is 24 % low
+    (METHODS V8).
 
     src = sources_from_raw("glofas_original_{year}.nc", 2015, out_lon, out_lat, ...)
 
@@ -381,8 +384,36 @@ def outlets_from_ldd(path, lat_range=None, var=None, max_sea_km=250.0, pad_deg=0
                 sea_km=sea_km, use=(kind != "inland").astype(int))
 
 
+def raw_days(dates, year, label="auto"):
+    """Start-of-day dates of the records of a yearly raw GloFAS file, and the labelling found.
+
+    GloFAS daily means (avg_dis, dis24) carry valid_time = the END of their 24-h window in most
+    downloads: a 2015 file runs 2015-01-02 .. 2016-01-01 (and a Jan-Mar 2026 file 2026-01-02 ..
+    2026-04-01). Other downloads label the start of the day (2015-01-01 .. 2015-12-31). The
+    package dates every record by the start of its day (SourceSet.time), so end labels move back
+    one day; the records themselves are not touched (record k = day k of the year either way).
+      label='auto'  accept either for a file of `year`, stop on anything else (METHODS 2.1)
+      'start'/'end' require that one;  'as_is' keep the file's dates
+    Returns (datetime64[D] array, 'start' | 'end' | 'as_is')."""
+    d = np.asarray(dates).astype("datetime64[D]")
+    if label == "as_is":
+        return d, "as_is"
+    if label not in ("auto", "start", "end"):
+        raise ValueError(f"time label {label!r}: use auto, start, end or as_is")
+    year_days = int((np.datetime64(f"{int(year) + 1}-01-01") - np.datetime64(f"{int(year)}-01-01")).astype(int))
+    if d.size and d.size <= year_days:
+        axis = daily_axis(year, d.size)
+        if label in ("auto", "start") and np.array_equal(d, axis):
+            return axis, "start"
+        if label in ("auto", "end") and np.array_equal(d - np.timedelta64(1, "D"), axis):
+            return axis, "end"
+    raise ValueError(f"{d.size} records dated {d[0] if d.size else '-'} .. {d[-1] if d.size else '-'} are neither "
+                     f"day k nor day k + 1 of {year} (time_label={label!r}); pass time_label='as_is' to keep them")
+
+
 def read_outlet_series(path, lon, lat, var=None):
-    """Daily discharge (nt, n) at the GloFAS cells nearest to (lon, lat), and the time axis."""
+    """Daily discharge (nt, n) at the GloFAS cells nearest to (lon, lat), and the time axis
+    AS LABELLED IN THE FILE (see raw_days for the start of each day)."""
     ds, vn, la, lo, tn = _open(path, var)
     try:
         flat = np.asarray(ds[la][:], float)
@@ -398,16 +429,27 @@ def read_outlet_series(path, lon, lat, var=None):
 
 
 def sources_from_raw(raw_pattern, year, lon, lat, name=None, kind=None,
-                     deliver_lon=None, deliver_lat=None, var=None):
+                     deliver_lon=None, deliver_lat=None, var=None, time_label="auto"):
     """SourceSet for one year from a FIXED outlet list: discharge read at (lon, lat),
     delivered at (deliver_lon, deliver_lat) if given (e.g. a dead end delivered at the
-    coast, or a river moved to the bay it really drains to), else at (lon, lat)."""
-    q, time = read_outlet_series(raw_pattern.format(year=year), lon, lat, var=var)
+    coast, or a river moved to the bay it really drains to), else at (lon, lat).
+
+    Records are dated by the start of their day whichever way the file labels them
+    (raw_days, time_label). A record equal to the one before at every outlet is reported
+    (attrs['repeated_records'], and printed): a copied day, not discharge (METHODS 2.1)."""
+    from ..checks import repeated_records
+    path = raw_pattern.format(year=year)
+    q, time = read_outlet_series(path, lon, lat, var=var)
+    time, lab = raw_days(time, year, time_label)
     dl = np.asarray(lon if deliver_lon is None else deliver_lon, float)
     dt = np.asarray(lat if deliver_lat is None else deliver_lat, float)
-    return SourceSet(dl, dt, q, time, name=name, kind=kind,
-                     attrs=dict(dataset="GloFAS raw avg_dis at fixed outlets",
-                                file=raw_pattern.format(year=year)))
+    attrs = dict(dataset="GloFAS raw avg_dis at fixed outlets", file=path, time_label=lab)
+    rep = repeated_records(q)
+    if rep.size:
+        attrs["repeated_records"] = rep.tolist()
+        print(f"  WARNING {os.path.basename(path)}: record(s) {rep.tolist()} repeat the one before at all "
+              f"{q.shape[1]} outlets (a copied day, not discharge; METHODS 2.1)", flush=True)
+    return SourceSet(dl, dt, q, time, name=name, kind=kind, attrs=attrs)
 
 
 # ====================================================================== legacy runoff map

@@ -57,14 +57,15 @@ src  = temperature.add_temperature(src, clim)
 ### Command line (GloFAS)
 
 ```bash
-# 1. find outlets once. Preferred: from the GloFAS drainage map (one exact outlet per river)
-python -m discharge2grid outlets --ldd glofas_ldd.nc --lat-range 40 90 --out outlets.csv
+# 1. find outlets once. Preferred: from the GloFAS drainage map (one exact outlet per river;
+#    ldd_repaired.nc from the JRC LISFLOOD static maps, see INSTRUCTIONS step 2)
+python -m discharge2grid outlets --ldd ldd_repaired.nc --lat-range 40 90 --out outlets.csv
 #    without the drainage map: coast rule from several years of raw GloFAS (along-coast
 #    duplicates are removed by default), plus dead-end candidates to check by hand
 python -m discharge2grid outlets --raw 'glofas_original_{year}.nc' --years 1990,2005,2015 \
     --lat-range 40 90 --out outlets.csv --dead-ends dead_end_candidates.csv
 
-# 2. map them, year by year (--extra: the dead ends you triaged as real, METHODS §2.5;
+# 2. map them, year by year (--extra: only with the coast rule, the dead ends you triaged;
 #    examples/glofas_extra_rivers_arctic_alaska.csv is our list, not complete for this path)
 python -m discharge2grid run --grid grid.nc --source glofas-raw \
     --raw 'glofas_original_{year}.nc' --outlets outlets.csv \
@@ -105,21 +106,28 @@ python -m discharge2grid dropouts --tables 'out_tables/sources_MYGRID_*.csv'
 
 ## Status
 
-Version 0.2.0 (November 2026): river temperature added to 0.1.0.
+Version 0.3.2 (December 2026): raw GloFAS records dated by the start of their day whichever way
+the file labels them (most files label the END of the daily mean: the package was one day late
+before), copied days in raw files reported, and two more real-data checks (V10: what the
+drainage map misses on two grids; V11: the drainage map in a production script). 0.3.1 checked
+the drainage-map outlets on real data (WestAO and pan_AO); 0.2.0 added river temperature.
 
 - The mapping core reproduces our production runoff files bit for bit, on synthetic input
   and on the real 2015 GloFAS input for WestAO (METHODS, V1).
-- The GloFAS raw-file outlet path is new in this package. Real-data checks against our
-  production input are in METHODS (V2–V6).
-  - The plain coast rule counts rivers that run along the coast two or three times.
-    Duplicates are removed by default.
-  - The 27 rivers that end inland in GloFAS, which we found by hand, are all among the
-    automatic candidates.
-  - The fixed outlet list keeps rivers our production input dropped in some years.
-  - Without the drainage map, small coastal cells leave about 10 % uncertainty in the
-    water at 40–90 N (METHODS §2.2).
-  - The drainage-map (LDD) outlet finder is tested on synthetic maps only; we did not have
-    the GloFAS LDD file.
+- The GloFAS raw-file outlet path is new in this package; real-data checks are in METHODS
+  (V2–V11).
+  - **Use the GloFAS drainage map** (`ldd_repaired.nc`, free from the JRC; INSTRUCTIONS
+    step 2).
+    - On real data it gives one outlet per river and finds every river we had checked by
+      hand.
+    - It shows that 31 % of the water at 40–90 N comes from rivers that stop a cell or two
+      short of the sea.
+  - Without it, the coast rule counts some rivers twice and misses those short rivers. With
+    duplicates removed it is 24 % low at 40–90 N.
+  - Our production input is 28 % below the drainage map at 40–90 N. In 2015 our forcing is
+    below it by 19 % on WestAO (mostly small fjord-head rivers in BC / SE Alaska) and by
+    9.4 % on pan_AO (Norway, Greenland, Baffin/Labrador).
+  - The fixed outlet list keeps rivers that our production input dropped in some years.
   - Logs, tables and scripts of the real-data checks are in `validation/`.
 - River temperature: the legacy path reproduces our production temperature files bit for
   bit (METHODS V7). The climatology builder repeats our production recipe.

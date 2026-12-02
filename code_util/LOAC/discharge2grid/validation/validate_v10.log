@@ -1,0 +1,28 @@
+=== panAO (2015 means, m3/s)
+  kept by drainage map + snap    159,522  ( 98.80 % of the region's river water)
+  MISSED Baker Lake (Thelon, Kazan) -> Chesterfield Inlet      1,519.9  ( 0.94 %)  37 end cells
+  MISSED inner Sognefjord + 2 other fjord heads                  200.7  ( 0.12 %)  29 end cells
+  MISSED Khroma (Khroma Bay)                                      70.5  ( 0.04 %)  4 end cells
+  MISSED Kangerlussuaq fjord, W Greenland                         55.0  ( 0.03 %)  42 end cells
+  MISSED head of Bathurst Inlet                                   53.8  ( 0.03 %)  9 end cells
+  MISSED dateline pits, Chukotka (GloFAS artefact)                39.4  ( 0.02 %)  12 end cells
+  MISSED Kuskokwim Bay creek                                       1.0  ( 0.00 %)  1 end cells
+  MISSED total 1,940.2 (1.20 %); region total 161,462; production today 144,595 (89.6 %)
+  dropped, drains into seas the grid does not have: too far 7,076 + outside the grid 8,450
+      Oslofjord / Skagerrak                                           2,115.9
+      Bristol Bay                                                     2,265.6
+      Sea of Okhotsk, Kamchatka                                       2,298.3
+      Labrador south of the edge                                        373.7
+      east Hudson Bay south of the edge                                  22.4
+      other (small)                                                       0.0
+  sub-region Hudson Bay coast in pan_AO (lon -96..-76, lat 57..66): kept 3,639, missed 1,519.9 (29.5 % of that coast's river water)
+=== westAO (2015 means, m3/s)
+  kept by drainage map + snap     60,551  ( 99.66 % of the region's river water)
+  MISSED Portland Canal + Observatory Inlet                      169.2  ( 0.28 %)  15 end cells
+  MISSED dateline pits, Chukotka (GloFAS artefact)                39.4  ( 0.06 %)  12 end cells
+  MISSED total 208.6 (0.34 %); region total 60,760; production today 49,200 (81.0 %)
+  dropped, drains into seas the grid does not have: too far 725 + outside the grid 6,252
+      Strait of Georgia inlets (Bute, Toba, Jervis, Howe), Juan de Fuca    713.4
+      East Siberian Sea west of the edge                                 11.8
+      other (small)                                                       0.0
+  sub-region SE Alaska / north BC coast (lon -136..-129, lat 54..59): kept 10,865, missed 169.2 (1.5 % of that coast's river water)

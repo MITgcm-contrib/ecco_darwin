@@ -1,0 +1,128 @@
+[     1 s] A  LDD outlets 40-90N: {'mouth': 69226, 'near_sea': 18197, 'inland': 1680}
+[    31 s]    LDD outlets on a raw-GloFAS sea cell (no discharge): 0 (mouth 0, near_sea 0, inland 0)
+[    32 s] B  2015 mean discharge at 40-90N (m3/s): LDD mouths 233,774 + near-sea pits 105,631 = 339,405 (inland pits, dropped: 7,672)
+[    32 s]    coast rule 335,965 (-1.0 % vs LDD); duplicates removed 256,549 (-24.4 %); production map x pixarea 245,054 (-27.8 %)
+[    32 s]    cells: LDD 87,423, coast rule 106,080 (map 35,005 in V2); LDD & coast 68,841
+[    32 s]    coast-rule cells that are not LDD outlets: 37,239 carrying 102,191 m3/s (their water flows on to another land cell: counted twice by the coast rule)
+[    32 s] C  outlets < 10 m3/s: LDD 85,160 cells 49,935 m3/s; coast rule (dups removed) 103,820 cells 53,481; map (V6b) 33,323 cells 27,891
+[    32 s]    LDD outlets >=    1 m3/s:  14,756 carrying  95.6 %
+[    32 s]    LDD outlets >=   10 m3/s:   2,263 carrying  85.3 %
+[    32 s]    LDD outlets >=  100 m3/s:     315 carrying  69.9 %
+[    32 s]    LDD outlets >= 1000 m3/s:      40 carrying  47.0 %
+[    32 s] D  named rivers: nearest LDD outlet (use=1) and its 2015 mean discharge
+[    32 s]    Ob                 near_sea at    69.825  66.475 ( 0.0 km), Q  15,191.4 m3/s,   8.7 km from sea
+[    32 s]    Anadyr             near_sea at   176.225  64.875 ( 0.0 km), Q   1,973.6 m3/s,   7.3 km from sea
+[    32 s]    Kuskokwim          near_sea at  -162.325  60.425 ( 5.6 km), Q   1,531.8 m3/s,  13.8 km from sea
+[    32 s]    Yana               near_sea at   135.025  71.425 (13.6 km), Q   1,328.3 m3/s,  11.7 km from sea
+[    32 s]    Thelon             NO LDD outlet within 15 km (nearest 20.7 km)
+[    32 s]    Mezen              near_sea at    44.125  65.875 ( 0.0 km), Q     752.0 m3/s,  16.7 km from sea
+[    32 s]    George             near_sea at   -65.925  58.625 ( 0.0 km), Q     698.4 m3/s,   8.0 km from sea
+[    32 s]    Kobuk              near_sea at  -161.175  66.525 ( 0.0 km), Q     535.7 m3/s,  22.2 km from sea
+[    32 s]    Koukdjuak          near_sea at   -72.825  66.725 ( 0.0 km), Q     526.0 m3/s,  10.4 km from sea
+[    32 s]    Arnaud             near_sea at   -70.975  60.075 ( 2.8 km), Q     469.9 m3/s,  48.4 km from sea
+[    32 s]    Kem                near_sea at    34.625  64.925 ( 0.0 km), Q     397.7 m3/s,  10.9 km from sea
+[    32 s]    Noatak             near_sea at  -162.425  67.075 ( 0.0 km), Q     367.9 m3/s,  11.3 km from sea
+[    32 s]    Povungnituk        near_sea at   -77.225  60.075 ( 0.0 km), Q     318.1 m3/s,  13.9 km from sea
+[    32 s]    Anderson           near_sea at  -128.475  69.525 ( 0.0 km), Q     254.4 m3/s,  44.5 km from sea
+[    32 s]    Kanchalan          near_sea at   176.425  65.075 ( 0.0 km), Q     242.0 m3/s,   7.3 km from sea
+[    32 s]    Skeena             near_sea at  -129.875  54.225 ( 0.0 km), Q   1,619.9 m3/s,  19.7 km from sea
+[    32 s]    Stikine            near_sea at  -132.275  56.675 ( 0.0 km), Q   1,577.3 m3/s,  12.7 km from sea
+[    32 s]    Copper             near_sea at  -144.775  60.475 ( 0.0 km), Q   1,385.5 m3/s,  15.6 km from sea
+[    32 s]    Nass               near_sea at  -129.725  54.975 ( 0.0 km), Q     858.2 m3/s,  12.8 km from sea
+[    32 s]    Nushagak           near_sea at  -158.425  59.025 ( 0.0 km), Q     805.4 m3/s,   8.0 km from sea
+[    32 s]    Taku               near_sea at  -133.925  58.525 ( 0.0 km), Q     439.3 m3/s,  17.7 km from sea
+[    32 s]    Kitlope            near_sea at  -127.875  53.225 ( 0.0 km), Q     307.8 m3/s,  21.3 km from sea
+[    32 s]    Wannock            near_sea at  -127.275  51.675 ( 0.0 km), Q     279.0 m3/s,  18.1 km from sea
+[    32 s]    Matanuska-Knik     near_sea at  -149.325  61.475 ( 0.0 km), Q     245.0 m3/s,  14.4 km from sea
+[    32 s]    Chilkat            near_sea at  -135.525  59.225 ( 0.0 km), Q     220.7 m3/s,   8.0 km from sea
+[    32 s]    Bella-Coola        near_sea at  -126.775  52.375 ( 0.0 km), Q     208.3 m3/s,  17.9 km from sea
+[    32 s]    Dean               near_sea at  -126.925  52.825 ( 0.0 km), Q     200.5 m3/s,  48.8 km from sea
+[    32 s]    Indigirka          near_sea at   150.675  71.425 ( 0.0 km), Q   1,899.9 m3/s,  11.1 km from sea
+[    32 s]    James Bay river    near_sea at   -78.925  51.225 ( 0.0 km), Q   1,243.8 m3/s,  11.1 km from sea
+[    32 s]    Alsek              near_sea at  -138.575  59.175 ( 0.0 km), Q     827.2 m3/s,  11.1 km from sea
+[    32 s]    Lule (Lulealven)   near_sea at    22.025  65.575 ( 0.0 km), Q     574.3 m3/s,  11.1 km from sea
+[    32 s]    Yenisei            mouth    at    83.325  70.975 ( 0.0 km), Q  19,525.1 m3/s,   5.6 km from sea
+[    32 s]    Lena delta         mouth    at   129.075  72.025 ( 0.0 km), Q  15,417.4 m3/s,   1.7 km from sea
+[    32 s]    Kolyma             mouth    at   161.725  69.475 ( 0.0 km), Q   3,776.6 m3/s,   5.6 km from sea
+[    32 s]    Yukon              mouth    at  -164.625  63.025 ( 0.0 km), Q   6,917.3 m3/s,   6.1 km from sea
+[    32 s]    Mackenzie          mouth    at  -136.125  68.875 ( 0.0 km), Q  10,081.8 m3/s,   5.6 km from sea
+[    32 s]    Olfusa             mouth    at   -21.225  63.875 ( 0.0 km), Q     298.6 m3/s,   5.6 km from sea
+[    32 s]    Pur                mouth    at    78.025  67.575 (12.7 km), Q   1,550.2 m3/s,   6.0 km from sea
+[    32 s] E  largest near_sea pits:
+[    32 s]       69.825  66.475 Q  15,191.4 m3/s,    8.7 km from sea
+[    32 s]     -123.275  46.175 Q   5,741.0 m3/s,   27.5 km from sea
+[    32 s]      -92.675  56.975 Q   3,399.7 m3/s,   14.4 km from sea
+[    32 s]      176.225  64.875 Q   1,973.6 m3/s,    7.3 km from sea
+[    32 s]      150.675  71.425 Q   1,899.9 m3/s,   11.1 km from sea
+[    32 s]      -78.925  53.825 Q   1,723.8 m3/s,    9.8 km from sea
+[    32 s]     -129.875  54.225 Q   1,619.9 m3/s,   19.7 km from sea
+[    32 s]     -132.275  56.675 Q   1,577.3 m3/s,   12.7 km from sea
+[    32 s]     -162.325  60.425 Q   1,531.8 m3/s,   13.8 km from sea
+[    32 s]     -144.775  60.475 Q   1,385.5 m3/s,   15.6 km from sea
+[    32 s]      135.025  71.425 Q   1,328.3 m3/s,   11.7 km from sea
+[    32 s]      -93.825  64.025 Q   1,270.6 m3/s,    7.4 km from sea
+[    32 s]      -81.625  52.275 Q   1,265.6 m3/s,   11.6 km from sea
+[    32 s]      -78.925  51.225 Q   1,243.8 m3/s,   11.1 km from sea
+[    32 s]      -78.275  52.225 Q     959.8 m3/s,   20.4 km from sea
+[    32 s]      -78.675  51.475 Q     904.5 m3/s,   13.9 km from sea
+[    32 s]     -129.725  54.975 Q     858.2 m3/s,   12.8 km from sea
+[    32 s]     -138.575  59.175 Q     827.2 m3/s,   11.1 km from sea
+[    32 s]      -87.675  55.975 Q     824.0 m3/s,   17.8 km from sea
+[    32 s]     -158.425  59.025 Q     805.4 m3/s,    8.0 km from sea
+[    32 s]       44.125  65.875 Q     752.0 m3/s,   16.7 km from sea
+[    32 s]      -82.325  52.925 Q     739.9 m3/s,    8.7 km from sea
+[    32 s]      -68.375  49.225 Q     725.8 m3/s,   22.2 km from sea
+[    32 s]      -65.925  58.625 Q     698.4 m3/s,    8.0 km from sea
+[    32 s]      165.125  62.475 Q     633.2 m3/s,    5.1 km from sea
+[    32 s] E  largest inland pits:
+[    32 s]       58.525  45.175 Q   1,430.9 m3/s, 1362.7 km from sea
+[    32 s]       90.775  40.375 Q   1,055.9 m3/s, 2457.2 km from sea
+[    32 s]       74.325  46.225 Q     776.4 m3/s, 2235.7 km from sea
+[    32 s]       60.975  46.325 Q     724.3 m3/s, 1553.6 km from sea
+[    32 s]       82.775  44.925 Q     370.3 m3/s, 2547.5 km from sea
+[    32 s]       63.025  40.775 Q     339.4 m3/s, 1797.1 km from sea
+[    32 s]       67.775  44.675 Q     272.5 m3/s, 2420.8 km from sea
+[    32 s]       77.925  42.525 Q     241.1 m3/s, 2682.7 km from sea
+[    32 s]       85.925  45.825 Q     217.3 m3/s, 2496.8 km from sea
+[    32 s]       69.775  44.125 Q     185.0 m3/s, 2468.5 km from sea
+[    32 s]      100.525  42.375 Q     151.6 m3/s, 1604.7 km from sea
+[    32 s]       67.325  40.725 Q     118.0 m3/s, 2160.5 km from sea
+sources: 12,035 (365 records); kept 10,051 carrying 60,552.2 m3/s mean; too far (> 95 km) 115 carrying 933.8; outside the domain 1,869 carrying 6,564.4
+conservation: delivered / kept = 1.000000000000  (81,666 receiving cells, 4,147 distinct destination cells)
+footprint area: median 2,127 km2, min 209 (unclipped 4 pi sigma^2 = 4,072 km2); 28 below 10 %
+snapped > 25 km: 11,900.6 m3/s from 950 sources; largest (check each lands in the right basin):
+   src_176.225_64.875             176.225   64.875    1,973.6 m3/s snap   66.3 km ->   177.584   64.731
+   src_-129.875_54.225           -129.875   54.225    1,619.9 m3/s snap   29.1 km ->   229.716   54.119
+   src_-129.725_54.975           -129.725   54.975      858.2 m3/s snap   53.2 km ->   229.562   54.730
+   src_-133.925_58.525           -133.925   58.525      439.3 m3/s snap   39.9 km ->   225.865   58.184
+   src_176.225_64.625             176.225   64.625      370.5 m3/s snap   61.3 km ->   177.507   64.587
+   src_-127.875_53.225           -127.875   53.225      307.8 m3/s snap   55.7 km ->   231.718   52.788
+dropped as too far (within 285 km of water): 933.8 m3/s; largest:
+   src_-124.875_50.925           -124.875   50.925      250.3 m3/s  100.7 km from water
+   src_-124.375_50.475           -124.375   50.475      124.5 m3/s  123.9 km from water
+   src_-124.775_50.875           -124.775   50.875      119.2 m3/s  104.6 km from water
+   src_-129.975_55.925           -129.975   55.925       50.7 m3/s  101.3 km from water
+   src_-129.825_55.625           -129.825   55.625       29.5 m3/s   95.2 km from water
+   src_-130.025_55.925           -130.025   55.925       29.4 m3/s   98.2 km from water
+dropped as outside the domain (within 285 km of water): 6,564.4 m3/s; largest:
+   src_-123.175_49.125           -123.175   49.125    3,563.0 m3/s  260.2 km from water
+   src_-123.175_49.675           -123.175   49.675      252.7 m3/s  229.0 km from water
+   src_169.575_60.425             169.575   60.425      207.1 m3/s   76.1 km from water
+   src_170.675_68.925             170.675   68.925      196.1 m3/s  129.4 km from water
+   src_169.175_60.575             169.175   60.575      149.4 m3/s   98.2 km from water
+   src_166.625_69.475             166.625   69.475       84.3 m3/s  180.1 km from water
+[    40 s] F  WestAO 2015: LDD outlets 60,552 m3/s vs production 49,200 (+23.1 %; coast rule + hand list was 54,393 = +10.6 %); daily corr 0.99838
+[    41 s]    1-deg box lon  -130 lat  53: production     113.5  LDD - production    +937.0 m3/s
+[    41 s]    1-deg box lon  -129 lat  52: production     765.8  LDD - production    +898.5 m3/s
+[    41 s]    1-deg box lon  -132 lat  55: production     334.6  LDD - production    +778.3 m3/s
+[    41 s]    1-deg box lon  -131 lat  54: production   2,403.0  LDD - production    +566.2 m3/s
+[    41 s]    1-deg box lon  -134 lat  57: production     441.8  LDD - production    +552.4 m3/s
+[    41 s]    1-deg box lon  -137 lat  58: production     219.3  LDD - production    +378.5 m3/s
+[    41 s]    1-deg box lon  -133 lat  55: production     131.2  LDD - production    +358.9 m3/s
+[    41 s]    1-deg box lon  -127 lat  50: production   1,022.5  LDD - production    +353.0 m3/s
+[    41 s]    1-deg box lon  -128 lat  51: production     457.8  LDD - production    +351.8 m3/s
+[    41 s]    1-deg box lon  -133 lat  56: production   1,638.8  LDD - production    +348.6 m3/s
+[    41 s]    1-deg box lon  -148 lat  60: production     123.1  LDD - production    +329.4 m3/s
+[    41 s]    1-deg box lon  -136 lat  58: production     340.0  LDD - production    +321.8 m3/s
+[    41 s]    sum of positive box differences 12,291, negative -939 m3/s
+[    41 s] done

@@ -38,78 +38,126 @@ It has a value on every land cell and NaN over the sea.
 - Summing land cells therefore counts each river once per cell of its course. **Only
   outlets may be used**: the cells where a channel meets the sea.
 
+**Dates.** Each record is the mean over one day, and record k is day k of the year. The files
+label it in two ways (found on our 37 yearly files, V11):
+- **End of the day** (most downloads): `valid_time` is 00 UTC of the NEXT day, so a 2015 file
+  runs from 2015-01-02 to 2016-01-01 and a January–March 2026 file from 2026-01-02 to 2026-04-01.
+- **Start of the day** (other downloads): 2015-01-01 to 2015-12-31.
+
+`SourceSet.time` is the start of each record. Up to v0.3.1 `sources_from_raw` passed the file's
+dates through, so for end-labelled files the package was one day late: the netCDF time axis and
+the calendar day of the temperature climatology moved, the discharge did not, and
+`--source glofas-runoff-map --extra` stopped on unequal time axes. Since v0.3.2 every record is
+dated by the start of its day (`raw_days`, `--time-label auto`): day k or day k + 1 of the file's
+year is accepted, anything else stops (`as_is` keeps the file's dates).
+
+**Copied days.** Two of our raw files (2024, 2025) had been completed by hand. The download came
+one record short, so its first record was copied, its time moved back a day, and prepended. Such a
+file looks normal, but 1 January appears twice, every later record is the previous day's mean, and
+31 December is missing. `sources_from_raw` now reports any record equal to the one before at every
+outlet (`checks.repeated_records`, `attrs['repeated_records']`, printed). The remedy is to drop the
+copy and fetch the missing day; we repeated 30 December for 31 December instead.
+
 ### 2.2 Outlets
 
-Two rules are provided. Both produce a **fixed** list of outlet cells that is then read for
-every year (§2.3).
+Both rules below produce a **fixed** list of outlet cells that is then read for every year
+(§2.3). **Use the drainage map.** On real data (V8) the coast rule, even with duplicates
+removed and our hand list of rivers added, loses about a quarter of the water.
 
-**(a) The drainage map (`outlets_from_ldd`, preferred).** GloFAS routes water with a local
-drain direction map (LDD; PCRaster codes 1–9, 5 = pit) published with its static maps.
-- An outlet is a land cell that drains to the sea: a pit, or a cell whose downstream
-  neighbour is not land.
-- Each river has exactly one, so there are no duplicates.
-- Pits within `max_sea_km` of the sea are rivers that stop short of the coast (§2.5). They
-  are kept and delivered at the pit; farther pits are endorheic and dropped.
-- **We did not have the LDD file, so this path is tested on synthetic maps only**
-  (`tests/test_ldd.py`, north-up and south-up).
+**(a) The drainage map (`outlets_from_ldd`, recommended).** GloFAS routes water with a local
+drain direction map (LDD; PCRaster codes 1–9, 5 = pit), published with the model's static
+maps:
+- `ldd_repaired.nc` in the JRC "LISFLOOD static and parameter maps for GloFAS"
+  (https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/),
+  folder `Catchments_morphology_and_river_network`.
+- Version v1.1.1 goes with GloFAS v4.0, our data (26 MB); v2.1.1 goes with GloFAS v5.0.
+- Licence CC BY 4.0: credit the European Union / Copernicus EMS.
 
-**(b) The coast rule (`coastal_outlets`).** Uses the discharge field alone.
-- An outlet is a land cell with at least one sea neighbour (8-connectivity), where sea means
-  NaN on every scanned day. The longitude axis wraps on a global grid.
-- Small coastal catchments are included.
-- The rule must be paired with duplicate removal (§2.4) and the dead-end list (§2.5).
+Every land cell drains to exactly one end cell, so each river has exactly one outlet and
+nothing is counted twice. The outlets come in three kinds:
+- `mouth`: the outlet touches the sea.
+- `near_sea`: a pit that does not touch the sea but lies within `max_sea_km` of it. The
+  river stops short of the coast (§2.5); it is delivered at the pit, and the snap moves it
+  to model water.
+- `inland`: a pit farther away, an endorheic basin; dropped.
 
-**Comparison with our production input (V2: 2015, 40–90 N).** That input was made outside
-this package, by a script described as keeping "coastal cells only, duplicate coastal
-outlets removed". We do not have the script; we compared its output with the raw files.
-- **Cells.** The input keeps 35,005 cells carrying 243,739 m³ s⁻¹. The coast rule finds
-  106,080 cells carrying 335,965 m³ s⁻¹ (+38 %).
-  - 26,229 cells are in both.
-  - 8,776 input cells are not coastal in the raw sea mask. In deltas and lagoons (Neva,
-    Rhône, Po) the input puts the outlet 1–3 cells upstream, at the cell of largest
-    discharge, where the coast rule finds 2–3 coastal cells that all carry the river (§2.4).
-- **Values.** At the shared cells the input is 0.7 % below raw `avg_dis` (median ratio
-  0.9928; 1st–99th percentile 0.991–0.999). This is a cell-area convention, not a
-  routing difference (V6a). The input maps were made by dividing discharge by GloFAS's own
-  pixel areas (`GLOFAS_pixarea_Global_03min.nc`); `glofas_to_mitgcm.py` converts back with
-  a spherical formula.
-  - The formula is 0.1 % smaller than the GloFAS pixel areas at 42.5 N, 0.6 % at 60 N and
-    0.9 % at 85 N.
-  - So **our production freshwater is 0.6–0.8 % below raw GloFAS**. For WestAO 2015 the
-    runoff-map part is 36,148 m³ s⁻¹ with the formula against 36,372 with the GloFAS areas
-    (V6d).
-  - The raw path reads m³ s⁻¹ directly and has no area step.
-  - `runoff_map_sources(..., area_file=)` uses the GloFAS areas.
-- **Size classes** (coast rule, before duplicate removal):
+Checked on real data (V8, 2015, 40–90 N):
+- **Known rivers.** Following the map downstream, each test river ends at its real mouth
+  (Yukon, Mackenzie, Lena, Kolyma, Amazon, Ölfusá, Pur).
+  - The rivers we had added by hand end in pits on exactly the cells we picked (Ob, Copper).
+  - All 27 hand-triaged rivers, plus the Indigirka, Alsek, a James Bay river and the Lule,
+    come out as `near_sea` pits without any triage.
+- **Masks agree.** Every mouth is next to the GloFAS sea, and no outlet sits on a sea cell.
+- **Water by kind.**
+  - 69,226 mouths carry 233,776 m³ s⁻¹.
+  - 18,197 near-sea pits carry 105,631 m³ s⁻¹, **31 % of the 339,405 total**.
+  - Inland pits (Aral, Balkhash, Tarim) carry 7,672 and are dropped.
+- **Near-sea pits are close to the sea.** 93 % of their water is within 25 km and 0.4 % is
+  beyond 50 km. 111 of them carry ≥ 100 m³ s⁻¹ (71,005 in total); the other 18,086 carry
+  34,626.
+- **Outlet sizes:**
 
-  | coastal cells | count | share of the water |
+  | drainage-map outlets | count | share of the water |
   |---|---|---|
-  | ≥ 1,000 m³ s⁻¹ | 37 | 44.5 % |
-  | ≥ 100 m³ s⁻¹ | 324 | 67.9 % |
-  | ≥ 10 m³ s⁻¹ | 2,260 | 84.1 % |
-  | ≥ 1 m³ s⁻¹ | 15,175 | 94.6 % |
-  | < 1 m³ s⁻¹ | 90,905 | 5.4 % |
+  | ≥ 1,000 m³ s⁻¹ | 40 | 47.0 % |
+  | ≥ 100 m³ s⁻¹ | 315 | 69.9 % |
+  | ≥ 10 m³ s⁻¹ | 2,263 | 85.3 % |
+  | ≥ 1 m³ s⁻¹ | 14,756 | 95.6 % |
 
-- **After duplicate removal** (V6b), the coast rule is **+4.7 %** over the input: 256,549
-  against 245,054 m³ s⁻¹, with the input at GloFAS pixel areas. The difference is not
-  uniform:
-  - **Small cells.** Cells < 10 m³ s⁻¹ carry 53,481 m³ s⁻¹ in 103,820 cells under the coast
-    rule, against 27,891 in 33,323 cells in the input. The input dropped most small coastal
-    cells (its duplicate removal seems to apply at every size). With the discharge field
-    alone it cannot be told whether adjacent small coastal cells are separate catchments
-    (the coast rule is right) or drain into each other (the input is right).
-    - Small cells are 11 % of the input's water but 21 % of the coast rule's.
-    - **Treat the difference, about 10 % of the total, as the method uncertainty** until the
-      drainage map settles it.
-  - **Large cells.** Cells ≥ 10 m³ s⁻¹ carry 203,067 m³ s⁻¹ under the coast rule against
-    217,163 in the input. Several large rivers end one cell short of the raw sea mask, where
-    the input's coastline still reaches them: Indigirka 1,900 m³ s⁻¹ (6.6 km from the sea),
-    a James Bay river 1,244 (11 km), Alsek 827 (10 km), Kemi 574 (9 km). Under the coast
-    rule these are dead ends. All four are in the candidate list (§2.5) and must be taken
-    from it.
-  - **Regions.** Differences by 10° × 5° box are in `validation/v6b_boxes.csv`. The
-    largest are James Bay (−1,900 m³ s⁻¹) and the Indigirka box (−1,880), both dead ends,
-    then the SE Alaska / BC fjord coast (+1,360), which is small cells.
+- **Inland seas.** Rivers into a water body the map treats as sea but the ocean model does
+  not have (the Volga into the Caspian) come out as mouths. On such a grid they are dropped
+  at the snap as too far; check the report's dropped list.
+- **Rivers ending deep in an unresolved inlet.** Such a river can end farther from model
+  water than `max_snap_km` and be dropped as too far. On pan_AO the Thelon ends at Baker
+  Lake, 122 km from model water (V9). V10 lists every such river on two grids and what they
+  carry: 1.2 % of pan_AO's river water, 0.34 % of WestAO's.
+  - Give one that matters a delivery point in its own basin with `--extra`
+    (`deliver_lon/deliver_lat`), or leave it out.
+  - The nearest model water can belong to another fjord system: for Portland Canal (BC) it
+    is Behm Canal (Alaska), while the canal drains to Portland Inlet.
+- **The 180° line.** The drainage map stops at the map edge, so a channel that crosses 180°
+  ends there: a column of end cells along 179.975 E (66.6–68.6 N, Chukotka) holds the water of
+  rivers that carry on to the Chukchi Sea or Kresta Bay. The snap keeps most of them; 39
+  m³ s⁻¹ is too far for both our grids (V10).
+
+**(b) The coast rule (`coastal_outlets`).** It uses the discharge field alone: an outlet is a
+land cell with at least one sea neighbour (8-connectivity), where sea means NaN on every
+scanned day; the longitude axis wraps on a global grid. V8 shows exactly what it does
+(2015, 40–90 N):
+- **What it finds.** Every drainage-map mouth (233,776 m³ s⁻¹).
+- **What it adds wrongly.** 37,239 coastal cells that are **not** outlets: they drain into
+  another land cell, so their 102,191 m³ s⁻¹ is counted a second time. Duplicate removal
+  (§2.4) takes out 79,417 of it; 22,774 remains, in chains of small coastal cells.
+- **What it misses.** Every near-sea pit (105,631 m³ s⁻¹). Only the large ones can be
+  recovered, from the dead-end candidate list (§2.5).
+- **Net.** 335,965 m³ s⁻¹ as is: −1 %, because the two errors almost cancel. With
+  duplicates removed, 256,549 (−24 %).
+
+**Our production input** (V2, V6) was made outside this package, by a script described as
+keeping "coastal cells only, duplicate coastal outlets removed". It carries 245,054 m³ s⁻¹
+at 40–90 N, **28 % below the drainage map**.
+- **Coastline.** Its coastline differs from the raw sea mask: 8,776 of its 35,005 cells are
+  not coastal there. In deltas and lagoons (Neva, Rhône, Po) it puts the outlet 1–3 cells
+  upstream. That catches some near-sea pits (Indigirka, Alsek, the James Bay river, Lule)
+  but not most.
+- **Small cells.** It drops most small coastal cells. Outlets < 10 m³ s⁻¹ carry 27,891
+  m³ s⁻¹ in 33,323 cells, against 49,935 in 85,160 drainage-map outlets.
+- **Our hand lists** added the largest missing rivers: 14 for pan_AO, 18 for WestAO.
+- **WestAO.** In 2015 our production forcing delivers 49,200 m³ s⁻¹ against 60,552 with
+  drainage-map outlets and the same snap and footprint: **19 % less**. The 1° boxes differ
+  by +12,291 and −939 m³ s⁻¹, mostly small fjord-head rivers on the BC / SE Alaska coast
+  that stop short of the sea, which neither the input nor our hand list includes (V8).
+- **Values.** At the cells it shares with the raw files, the input is 0.7 % below raw
+  `avg_dis` (median ratio 0.9928; 1st–99th percentile 0.991–0.999). This is a cell-area
+  convention, not a routing difference (V6a). The input maps were made by dividing
+  discharge by GloFAS's own pixel areas (`GLOFAS_pixarea_Global_03min.nc`), and
+  `glofas_to_mitgcm.py` converts back with a spherical formula.
+  - The formula is 0.1 % smaller than the GloFAS pixel areas at 42.5 N, 0.6 % at 60 N and
+    0.9 % at 85 N, so the production freshwater is a further 0.6–0.8 % low.
+  - For WestAO 2015 the runoff-map part is 36,148 m³ s⁻¹ with the formula against 36,372
+    with the GloFAS areas (V6d).
+  - The raw path reads m³ s⁻¹ directly and has no area step;
+    `runoff_map_sources(..., area_file=)` uses the GloFAS areas.
 
 ### 2.3 A fixed outlet list, and why: dropouts
 
@@ -168,13 +216,17 @@ production input. Examples:
 - the Po, three cells of 1,488 m³ s⁻¹.
 
 Kept, they made the WestAO total 43 % larger than production; removed, the excess is
-10.6 % (V4). The 10 % / 10 m³ s⁻¹ thresholds are a judgement. Smaller chains of tiny coastal cells are not caught, which is one reason the
-drainage map (§2.2a) is preferred.
+10.6 % (V4). The drainage map shows that the flag catches most but not all of the double
+counting: of the 102,191 m³ s⁻¹ in coastal cells that drain into another land cell, it
+removes 79,417, and 22,774 remains in chains of small coastal cells (V8). With the drainage
+map none of this arises.
 
 ### 2.5 Dead ends
 
 Some GloFAS channels stop inland: the last cell of the river has no sea neighbour, so the
-coast rule never sees it.
+coast rule never sees it. In the drainage map these are the `near_sea` pits, found
+automatically (§2.2a). They are not rare: at 40–90 N they carry 31 % of the water (V8).
+This section is for the coast rule, which needs them added by hand.
 - The **Ob** ends 9 km from the Gulf of Ob; others include the Anadyr, Kuskokwim, Yana, Thelon
   and Mezen, and a dozen Gulf of Alaska / BC rivers (Copper, Stikine, Skeena, Taku …).
 - Without them the forcing loses large rivers: the Ob alone is ~12,000 m³ s⁻¹.
@@ -200,10 +252,14 @@ hand-triaged rivers are among them**: 24 on the same cell, the others within 2.8
 - rivers outside our two domains;
 - false alarms rejected in triage;
 - rivers that are dead ends only under the raw coast rule (Indigirka, Alsek, a James Bay
-  river, Kemi; §2.2), which our production input already had.
+  river, Lule; §2.2), which our production input already had.
 
-The list is therefore a complete starting point here, but much of it is not dead ends, and
-**it has to be triaged in full for the raw path**.
+The list is therefore a complete starting point for the large rivers, but much of it is not
+dead ends, and **it has to be triaged in full for the raw path**.
+
+**What the candidate list cannot give** (V8): it starts at 100 m³ s⁻¹. The drainage map has
+18,086 smaller near-sea pits carrying 34,626 m³ s⁻¹ at 40–90 N (10 % of all the water),
+mostly fjord-head and coastal creeks. Only the drainage map recovers them.
 
 ### 2.6 Reading GloFAS fast
 
@@ -454,7 +510,7 @@ rebuilds a dense record. The layout is a starting point; change it in `writers.p
 **V5. Dropout mechanism:** §2.3. The raw discharge is present at the outlet cell in each
 dropout year, so the fixed-list path keeps those rivers.
 
-**V6. Where the remaining difference sits.**
+**V6. Where the remaining difference sits** (before the drainage map; V8 explains it).
 - At 40–90 N: small coastal cells and short dead ends (§2.2).
 - On WestAO the +10.6 % is mostly on the SE Alaska / BC fjord coast. The 1° boxes there sum
   to +6,600 m³ s⁻¹, against −1,400 elsewhere.
@@ -462,6 +518,8 @@ dropout year, so the fixed-list path keeps those rivers.
   raw run used only our 27-river hand list, which was triaged against that input and so
   does not contain it. Adding it from the candidate list gives about +12 %.
 - The area convention explains −0.6 % of the production values (V6a/V6d).
+- V8 changes how to read this: even this coast-rule path is still 10 % **below** the
+  drainage map on WestAO, because it misses the small rivers that stop short of the sea.
 
 **V7. River temperature** (WestAO, 2015; `validation/validate_v7.log`).
 - **Legacy path: bitwise.** Reading the production runoff and temperature maps, the package
@@ -493,12 +551,91 @@ dropout year, so the fixed-list path keeps those rivers.
   - A lookup of 362 km is far. `--temp-max-km` rejects such lookups, and those sources are
     then filled from a neighbouring river.
 
+**V8. Drainage-map outlets on real data** (2015, 40–90 N; `ldd_repaired.nc` for GloFAS
+v4.0; `validation/validate_v8.log`, `validation/v8_ldd_outlets_2015_40N.csv.gz`).
+- **Run location.** It ran on a workstation while Pleiades was down for maintenance:
+  - the inputs are the raw 2015 GloFAS file and the WestAO production forcing, copied from
+    Pleiades (checksum checked);
+  - the 40–90 N total of the production input is the V6b number, the same method, not
+    re-read.
+- **Orientation.** Rivers followed downstream end at their real mouths (Yukon, Mackenzie,
+  Lena, Kolyma, Amazon, Ölfusá, Pur). The Ob, Copper and Columbia end in pits short of the
+  sea, on the cells we had found by hand.
+- **Water.** 69,226 mouths carry 233,776 m³ s⁻¹ and 18,197 near-sea pits carry 105,631
+  m³ s⁻¹; inland pits (7,672) are dropped.
+  - Every mouth sits next to the raw GloFAS sea; no near-sea pit does.
+  - Against that total of 339,405: the coast rule −1 % as is, −24 % with duplicates
+    removed; our production input −28 % (§2.2).
+- **Rivers.** All 27 hand-triaged rivers and the four the coast rule misses are near-sea
+  pits on the same cells, with the same discharge.
+- **WestAO, same snap and footprint.** 60,552 m³ s⁻¹ with drainage-map outlets, against
+  49,200 in production (+23 %) and 54,393 with the coast rule plus hand list.
+  - The excess is on the BC / SE Alaska fjord coast: 1° boxes +12,291 and −939 m³ s⁻¹.
+  - The near-sea pits not in our hand list carry 9,966 m³ s⁻¹ there; only 9 of them
+    reach 100 m³ s⁻¹.
+  - Daily correlation with production 0.9984.
+
+**V9. pan_AO, 2015** (same snap and footprint as production; `validation/validate_v9*.log`).
+- **Totals.** The drainage-map outlets reaching the grid carry 159,519 m³ s⁻¹: 114,495 at
+  mouths and 45,024 at near-sea pits. Production delivers 144,595, **9.4 % below**.
+  - Our 14 hand-added rivers cover 24,373 m³ s⁻¹ of the near-sea water.
+  - 20,650 m³ s⁻¹ is not covered, in 12,679 pits; 21 of them carry ≥ 100 m³ s⁻¹.
+- **Regions** (10° × 5° boxes, +19,467 / −4,544 m³ s⁻¹).
+  - The excess is on fjord and rocky coasts: Norway, SW and E Greenland, Baffin, Labrador
+    and Ungava, and the White Sea.
+  - The largest negative box (−2,626, the Yana box) is the Lena's eastern delta water
+    falling on different sides of 130° E in the two methods. Within 120 km, the Yana
+    (1,410 vs 1,498 m³ s⁻¹) and the eastern Lena delta (15,487 vs 15,626) agree.
+- **Thelon.** It is the only large river the drainage-map path drops that production
+  keeps: its pit is 122 km from model water and production delivers it by hand (§2.2a).
+  The other drops (Oslofjord, Bristol Bay, Kamchatka) lie outside pan_AO's water.
+
+**V10. What the drainage map misses on two grids** (2015, north of 44 N; production snap;
+`validation/validate_v10_missed_water.py`, `.log`, and the outlet table
+`v10_ldd_outlets_44N.csv.gz` with each grid's snap result).
+- **Dropped.** Of 83,795 mouth and near-sea end cells, those more than 95 km from model water
+  (within 285 km) carry 9,016 m³ s⁻¹ on pan_AO and 934 on WestAO; those off the grid carry
+  8,450 and 6,252.
+- **Most of it belongs to other seas** (each region checked on a map):
+  - pan_AO: Sea of Okhotsk and Kamchatka 2,298; Bristol Bay 2,266; Oslofjord / Skagerrak
+    2,116; Labrador south of the grid edge 374.
+  - WestAO: the Strait of Georgia inlets (Bute, Toba, Jervis, Howe Sound) 713.
+- **Missed: water that drains into the grid's own sea** through a fjord, bay or lake the grid
+  does not resolve.
+
+  | | missed | of the region's river water | largest |
+  |---|---|---|---|
+  | pan_AO | 1,940 m³ s⁻¹ | 1.20 % | Baker Lake (Thelon, Kazan) 1,520; inner Sognefjord 201; Khroma 71; Kangerlussuaq 55; Bathurst Inlet head 54; the 180° line 39 |
+  | WestAO | 209 m³ s⁻¹ | 0.34 % | Portland Canal + Observatory Inlet 169; the 180° line 39 |
+
+- **Regionally** only Baker Lake matters: 29.5 % of the river water reaching pan_AO's Hudson
+  Bay coast. Our rebuilt forcing leaves all of them out (a choice for simplicity, 2026-12-01).
+
+**V11. The drainage map in a production script** (2015 dry runs, 2026-12-01/02). The pan_AO and
+WestAO forcing was rebuilt with `glofas_to_mitgcm.py` (+ fill mode) unchanged. It read yearly
+maps in the legacy format, written at the drainage-map end cells as Q divided by the script's own
+cell area, so the water comes back exactly (the legacy maps lost 0.6–0.8 % in that round trip, V6d).
+- **Water.** pan_AO 159,519 m³ s⁻¹ (the outlet table predicts 159,522), WestAO 60,552 (60,551),
+  conserved; production had 144,595 and 49,200.
+- **Great rivers** (mouth discharge on the same probe days of 37 years): Yenisei, Lena, Mackenzie,
+  Yukon and Kolyma +0.6–0.8 %, the area round trip removed; the Ob is unchanged (it was read raw
+  before too).
+- **37 years.** Every map read back exactly. No end cell of ≥ 1 m³ s⁻¹ is dry in only some of
+  the 36 full years. The two date labellings and the two copied first records of §2.1 were found
+  here.
+
 **What is and is not verified:**
-- **Verified.** The mapping is exact against production. The raw reading, the fixed list
-  and duplicate removal behave as described on real 2015 data. The dead-end list contains
-  every river we know of.
-- **Not verified.** Which small-cell treatment is right (about 10 % of the water at
-  40–90 N). The LDD outlet finder on real data.
+- **Verified.**
+  - The mapping is exact against production.
+  - The raw reading, the fixed list and duplicate removal behave as described on real
+    2015 data.
+  - The drainage-map outlets match every river we had checked by hand, and they account
+    for the coast rule's errors exactly (V8).
+  - Drainage-map outlets in a production script, over 37 years, and what they miss on two
+    grids (V10, V11).
+- **Not verified.**
+  - Rivers into inland seas (Caspian) on a global grid.
+  - A full multi-year production run of the package itself (V11 used the legacy script).
 
 ## 6. Not included, and known limits
 
@@ -529,3 +666,12 @@ lookup, now sampled directly at the sources.
 New in this package: the SourceSet interface, the sparse operator, the sparse netCDF
 writer, N-D grids, the raw-GloFAS fixed-outlet path, the generic readers, and the
 temperature sampling and filling.
+
+Versions:
+- **0.3.2** (2026-12-02): raw records dated by the start of their day whichever way the file
+  labels them (`raw_days`, `--time-label`; fixes a one-day shift of the time axis for most
+  GloFAS files); copied records reported (`checks.repeated_records`); §2.1 dates and copied days,
+  §2.2 the 180° line, V10, V11.
+- **0.3.1** (2026-12-01): pan_AO check (V9).
+- **0.3.0** (2026-12-01): drainage-map outlets (`outlets_from_ldd`, `outlets --ldd`), V8.
+- **0.2.0** (2026-11-16): first shared version.

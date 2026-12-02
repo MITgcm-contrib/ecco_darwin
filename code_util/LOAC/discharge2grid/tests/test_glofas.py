@@ -96,6 +96,66 @@ def test_scan_outlets_deadends_and_points():
         assert s.n == 2 and np.allclose(s.lon, 12.1)
 
 
+def _relabel(src, dst, first_day, copy_first=False):
+    """Copy a synthetic file with valid_time = first_day + k days (seconds since 1970, as GloFAS);
+    copy_first: record 1 := record 0, like the hand-padded 2024 / 2025 raw files."""
+    import shutil
+    from netCDF4 import Dataset
+    shutil.copy(src, dst)
+    with Dataset(dst, "a") as ds:
+        n = ds["valid_time"].shape[0]
+        ds["valid_time"].units = "seconds since 1970-01-01"
+        ds["valid_time"][:] = (np.datetime64(first_day) + np.arange(n)).astype("datetime64[s]").astype(np.int64)
+        if copy_first:
+            ds["avg_dis"][1] = ds["avg_dis"][0]
+
+
+def test_raw_time_labels_and_repeated_records():
+    """valid_time may label the start or the END of each daily mean (METHODS 2.1): both give the
+    same SourceSet dated by the start of each day; anything else stops; a copied day is reported."""
+    from discharge2grid.checks import repeated_records
+    from discharge2grid.sources import daily_axis
+    with tempfile.TemporaryDirectory() as td:
+        p = os.path.join(td, "glofas_original_2015.nc")
+        lat, lon, q, key = make_file(p)
+        pts = [key["A"], key["B"], key["C"], (5, 5), (20, 10), (30, 40)]       # 3 rivers + 3 land cells
+        plon = [float(lon[i]) for j, i in pts]
+        plat = [float(lat[j]) for j, i in pts]
+        pat = os.path.join(td, "glofas_original_{year}.nc")
+        s0 = glofas.sources_from_raw(pat, 2015, plon, plat)                     # start labels (days since)
+        assert s0.attrs["time_label"] == "start"
+        assert np.array_equal(s0.time, daily_axis(2015, 60))
+        assert "repeated_records" not in s0.attrs
+        os.rename(p, os.path.join(td, "orig.nc"))
+        _relabel(os.path.join(td, "orig.nc"), p, "2015-01-02")                 # end labels, as most files
+        s1 = glofas.sources_from_raw(pat, 2015, plon, plat)
+        assert s1.attrs["time_label"] == "end"
+        assert np.array_equal(s1.time, s0.time) and np.array_equal(s1.q, s0.q)
+        s2 = glofas.sources_from_raw(pat, 2015, plon, plat, time_label="as_is")
+        assert s2.time[0] == np.datetime64("2015-01-02")
+        _relabel(os.path.join(td, "orig.nc"), p, "2015-01-03")                 # neither: stop
+        try:
+            glofas.sources_from_raw(pat, 2015, plon, plat)
+            raise AssertionError("a file dated from 3 Jan must not be accepted")
+        except ValueError as e:
+            assert "neither day k nor day k + 1" in str(e)
+        try:
+            glofas.sources_from_raw(pat, 2015, plon, plat, time_label="start")
+            raise AssertionError("time_label='start' must refuse end-labelled dates")
+        except ValueError:
+            pass
+        _relabel(os.path.join(td, "orig.nc"), p, "2015-01-01", copy_first=True)  # padded like 2024/2025
+        s3 = glofas.sources_from_raw(pat, 2015, plon, plat)
+        assert s3.attrs["repeated_records"] == [1]
+    # the check itself
+    x = np.arange(12.0).reshape(3, 4) + 1
+    assert repeated_records(np.vstack([x, x[-1:]]), min_sources=4).tolist() == [3]
+    assert repeated_records(x, min_sources=4).size == 0
+    assert repeated_records(np.ones((5, 1))).size == 0                          # one river: never flagged
+
+
 if __name__ == "__main__":
     test_scan_outlets_deadends_and_points()
     print("ok test_scan_outlets_deadends_and_points")
+    test_raw_time_labels_and_repeated_records()
+    print("ok test_raw_time_labels_and_repeated_records")

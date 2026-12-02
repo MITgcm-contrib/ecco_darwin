@@ -1,7 +1,7 @@
 # Validation on real data
 
 What was run on real GloFAS files, with logs and tables. Results are summarised in
-docs/METHODS.md §5 (V1–V7). Paths in these copies are replaced by `$DATA`.
+docs/METHODS.md §5 (V1–V11). Paths in these copies are replaced by `$DATA` (Pleiades), `$PROJECT` and `$WORK` (workstation).
 
 - `validate_pfe.py`, `validate_d2g.log`:
   - V1: package vs production script, WestAO grid, 2015 (bitwise).
@@ -22,6 +22,23 @@ docs/METHODS.md §5 (V1–V7). Paths in these copies are replaced by `$DATA`.
   - V7c: raw-path temperature vs the production forcing.
 - `validate_v7d_avg.py`, `validate_v7d.log`: V7d, the production map's 3×3 averaging
   emulated on the package climatology.
+- `validate_v8_ldd.py` (written for Pleiades), `validate_v8_ldd_local.py` (the copy that ran on a
+  workstation during Pleiades maintenance; same logic), `validate_v8.log`: V8, the GloFAS v4.0
+  drainage map (`ldd_repaired.nc`) on real 2015 data. Covers outlets by kind, totals against the
+  coast rule and the production input, named rivers, the largest near-sea and inland pits, and
+  WestAO.
+- `validate_v9_panAO.py`, `validate_v9.log`, `v9_panAO_boxes.csv`, `validate_v9_followup.py`,
+  `validate_v9_followup.log`: V9, pan_AO 2015, production against drainage-map outlets, by
+  region, with the Yana, Lena and Thelon checks.
+- `v8_ldd_outlets_2015_40N.csv.gz`: every drainage-map outlet at 40–90 N (kind, distance to the
+  sea, `use`, 2015 mean discharge).
+- `validate_v10_missed_water.py`, `validate_v10.log`, `v10_ldd_outlets_44N.csv.gz`: V10, what the
+  drainage map misses on pan_AO and WestAO. The table holds the 83,795 mouth and near-sea end cells
+  north of 44 N (GloFAS map row/col, kind, distance to the sea, 2015 mean discharge) and what each
+  grid's production snap does with them (`kept`, `too_far`, `outside`, `off_band`). Unlike the
+  other scripts this one runs anywhere: `python3 validate_v10_missed_water.py`.
+- V11 (the drainage map in the production script, 2015 dry runs) has no files here: it ran the
+  pan_AO / WestAO forcing scripts, which are not part of the package; its numbers are in METHODS.
 - `v2_outlets_2015_40N.csv.gz`: every coastal cell at 40–90 N in 2015, with mean
   discharge, sea neighbours, duplicate flag (`dup_of`) and whether the production input
   had it (`in_map`).

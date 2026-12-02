@@ -1,0 +1,48 @@
+[     0 s] grid pan_AO_grid.nc shape (1680, 1680) dims ('Y', 'X'): 1,027,412 wet cells, mean cell 4.13 km, lon -179.97..179.97, lat 46.79..89.97
+[     1 s] domain tolerance 6.19765 km (production 6.19765)
+[    32 s] drainage-map outlets kept by the pan_AO snap: 61,510 carrying 159,519 m3/s (mouths 114,495, near-sea pits 45,024); too far 9,015, outside the domain 8,450 (within 285 km)
+[    41 s] production 2015 (365 days): 144,595 m3/s; drainage map 159,519 (+10.3 % vs production; production is 9.4 % below)
+[    41 s] near-sea pits kept: 12,679 carrying 45,024 m3/s; at our 14 hand-list rivers 24,373; NOT in the hand list 20,650 (21 pits >= 100 m3/s carrying 5,256)
+[    41 s]      150.675  71.425 Q  1,899.9 m3/s,  11.1 km from the sea
+[    41 s]      -94.825  59.075 Q    341.6 m3/s,   5.7 km from the sea
+[    41 s]      176.425  65.075 Q    242.0 m3/s,   7.3 km from the sea
+[    41 s]       34.725  64.525 Q    237.3 m3/s,   7.2 km from the sea
+[    41 s]      -94.825  60.525 Q    227.1 m3/s,   9.9 km from the sea
+[    41 s]       13.225  65.825 Q    207.4 m3/s,  13.1 km from the sea
+[    41 s]       61.125  68.825 Q    195.9 m3/s,   6.9 km from the sea
+[    41 s]      -95.225  67.125 Q    191.5 m3/s,   4.3 km from the sea
+[    41 s]       14.125  66.325 Q    181.9 m3/s,  10.5 km from the sea
+[    41 s]       18.525  69.225 Q    170.2 m3/s,  11.1 km from the sea
+[    41 s]       43.475  65.975 Q    160.1 m3/s,  23.3 km from the sea
+[    41 s]     -108.175  66.875 Q    143.9 m3/s,   4.4 km from the sea
+[    41 s]      -21.725  64.575 Q    136.9 m3/s,  11.0 km from the sea
+[    41 s]      -94.825  60.575 Q    135.7 m3/s,  13.8 km from the sea
+[    41 s]      132.025  71.225 Q    134.6 m3/s,   3.6 km from the sea
+[    41 s]        5.775  60.675 Q    113.8 m3/s,  50.0 km from the sea
+[    41 s]      113.875  73.325 Q    113.2 m3/s,   4.8 km from the sea
+[    41 s]      -14.325  65.625 Q    109.5 m3/s,  11.1 km from the sea
+[    41 s]      -77.475  59.625 Q    107.5 m3/s,  12.5 km from the sea
+[    41 s]     -127.025  69.925 Q    104.4 m3/s,  11.8 km from the sea
+[    41 s] largest differences by 10 x 5 degree box (drainage map - production, m3/s):
+[    41 s]    lon     0..10    lat  60..65 : production       593  drainage map     3,272  diff    +2,679
+[    41 s]    lon   130..140   lat  70..75 : production     4,324  drainage map     1,698  diff    -2,626
+[    41 s]    lon    10..20    lat  65..70 : production       768  drainage map     2,363  diff    +1,595
+[    41 s]    lon   120..130   lat  70..75 : production    14,129  drainage map    15,616  diff    +1,487
+[    41 s]    lon   -50..-40   lat  60..65 : production       587  drainage map     1,711  diff    +1,123
+[    41 s]    lon   -70..-60   lat  60..65 : production       655  drainage map     1,382  diff      +727
+[    41 s]    lon  -100..-90   lat  60..65 : production     1,526  drainage map       891  diff      -635
+[    41 s]    lon    30..40    lat  60..65 : production     2,953  drainage map     3,547  diff      +594
+[    41 s]    lon   -70..-60   lat  65..70 : production       461  drainage map     1,035  diff      +574
+[    41 s]    lon   -80..-70   lat  60..65 : production       675  drainage map     1,184  diff      +509
+[    41 s]    lon     0..10    lat  55..60 : production       302  drainage map       795  diff      +493
+[    41 s]    lon  -170..-160  lat  60..65 : production     8,845  drainage map     9,300  diff      +455
+[    41 s]    lon   -40..-30   lat  65..70 : production       459  drainage map       897  diff      +438
+[    41 s]    lon    10..20    lat  60..65 : production       421  drainage map       858  diff      +437
+[    41 s]    lon    50..60    lat  70..75 : production       397  drainage map       807  diff      +409
+[    41 s]    lon   -30..-20   lat  65..70 : production       567  drainage map       941  diff      +374
+[    41 s]    lon    80..90    lat  70..75 : production    21,936  drainage map    22,252  diff      +316
+[    41 s]    lon    40..50    lat  60..65 : production       360  drainage map        49  diff      -312
+[    41 s]    lon   110..120   lat  70..75 : production     1,760  drainage map     2,070  diff      +310
+[    41 s]    lon   -30..-20   lat  70..75 : production       533  drainage map       837  diff      +304
+[    41 s] sum of positive box differences 19,467, negative -4,544 m3/s
+[    41 s] done

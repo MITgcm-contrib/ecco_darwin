@@ -37,30 +37,43 @@ print(g.summary())                               # shape, dims, wet cells, cell 
 
 ## 2. GloFAS outlets (once per dataset version)
 
-**Preferred: the GloFAS drainage map.** GloFAS publishes its static maps alongside the
-model. The local drain direction map (`ldd`, PCRaster codes 1–9, 5 = pit) is in the same
-collection as the pixel-area map (`GLOFAS_pixarea_Global_03min.nc` on our system); the
-file name depends on where you get it. The variable name is detected (`ldd`, `Band1`) or
-can be passed with `--ldd-var`.
+**Use the GloFAS drainage map.** GloFAS publishes the drainage-direction map it routes
+with (`ldd_repaired.nc`, PCRaster codes 1–9, 5 = pit) in the JRC "LISFLOOD static and
+parameter maps for GloFAS":
+- URL:
+  https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/CEMS-GLOFAS/LISFLOOD_static_and_parameter_maps_for_GloFAS/
+- Version folder: `v1.1.1_OS-LISFLOOD-v4.x/` for GloFAS v4.0 (26 MB), or
+  `v2.1.1_OS-LISFLOOD-v5.x/` for GloFAS v5.0; then `Catchments_morphology_and_river_network/`.
+- **Take the version that matches your discharge files** (the `system_version` of your CDS
+  request).
+- The file is global, 0.05°, north first; variable `Band1`, uint8, 255 = sea. It is CC BY
+  4.0: credit the European Union / Copernicus EMS.
 
 ```bash
-python -m discharge2grid outlets --ldd glofas_ldd.nc --lat-range -60 90 \
+python -m discharge2grid outlets --ldd ldd_repaired.nc --lat-range -60 90 \
     --raw '/data/glofas_original_{year}.nc' --years 2015 --out outlets.csv
 ```
 
-Every river ends in exactly one pit, so this gives one outlet per river: no duplicates and
-no dead-end triage. `kind` in the output:
+Every river ends in exactly one pit, so this gives one outlet per river, with no duplicates
+and no dead-end triage. `kind` in the output:
 - `mouth`: the outlet touches the sea.
-- `near_sea`: a pit within 250 km of the sea. This is a river that stops short of the coast
-  (the Ob); it is delivered at the pit and snapped to water.
+- `near_sea`: a pit within 250 km of the sea, i.e. a river that stops short of the coast
+  (the Ob). It is delivered at the pit and snapped to water. At 40–90 N these carry 31 % of
+  the water and nearly all lie within 25 km of the sea.
 - `inland`: an endorheic pit; `use=0`.
 
-**This path is tested on synthetic maps only.** Before relying on it, check on real data:
-- The number of mouths is plausible.
-- The Ob, Yukon, Mackenzie and Copper come out right.
-- Domain totals agree with the coast rule below to within ~10 %.
+**Checked on real data** (METHODS V8): it finds every river we had triaged by hand, and it
+explains the coast rule's errors exactly. Two things to look at in your own run:
+- **Inland seas.** Rivers into a water body your ocean grid does not have, such as the
+  Volga into the Caspian, come out as mouths; the snap drops them.
+- **Far pits.** The handful of `near_sea` pits more than 50 km from the sea are worth a
+  glance on a map.
+- **Too far from model water.** Look at the report's "dropped as too far" list. A river that
+  ends deep inside an inlet your grid does not resolve needs a delivery point (`--extra`
+  with `deliver_lon/deliver_lat`). On pan_AO the Thelon ends at Baker Lake, 122 km from
+  model water; we deliver it at Chesterfield Inlet.
 
-**Without the drainage map: the coast rule.**
+**Without the drainage map: the coast rule (expect ~25 % too little water).**
 
 ```bash
 python -m discharge2grid outlets --raw '/data/glofas_original_{year}.nc' \
@@ -78,10 +91,10 @@ years you scan, and that list is then read for every year (a fixed list; METHODS
   channel runs along the coast, two or three coastal cells carry the same river. Keeping
   them counted the Mackenzie twice, and WestAO came out 43 % above our production forcing
   instead of 10.6 % (METHODS V4). Use `--keep-duplicates` only to inspect them.
-- The coast rule keeps every small coastal cell. Whether neighbouring small cells are
-  separate catchments or drain into each other cannot be told without the drainage map.
-  That is about 10 % of the water at 40–90 N, concentrated on fjord coasts (METHODS §2.2).
-  Report it as an uncertainty.
+- **What duplicate removal misses.** It still leaves some small coastal cells that drain
+  into a neighbour: 22,774 m³ s⁻¹ counted twice at 40–90 N (METHODS V8).
+- **What the rule misses.** Every river that stops short of the sea: 31 % of the water at
+  40–90 N. Only the big ones can be added back from the dead-end list below.
 - `--min-q` drops tiny cells. The command prints how much of the water each size class
   carries; decide from that.
 
@@ -96,7 +109,7 @@ hand. It also contains false alarms:
 
 **Triage the whole list, not just our 27.** We built our list against our production
 input, which already contained some rivers that the raw coast rule treats as dead ends:
-the Indigirka (1,900 m³ s⁻¹), a James Bay river (1,244), the Alsek (827) and the Kemi (574).
+the Indigirka (1,900 m³ s⁻¹), a James Bay river (1,244), the Alsek (827) and the Lule (574).
 Each stops 7–11 km short of the raw coastline and is in the candidate list (METHODS §2.2).
 Triage each row against a map and against GloFAS itself (for example: is there a coastal
 outlet with the same discharge nearby?). Set `use=1` on real dead ends, and pass the file
@@ -123,6 +136,13 @@ Choosing the parameters (METHODS §3–4):
 | `--exclude-outside-domain` | drop sources beyond the grid's edge | on | needed for regional grids once max-snap is large |
 | `--domain-tol-km` | how far off the grid a source may sit | 1.5 × mean cell | raise it if a real river on the edge is excluded |
 | `--cutoff-sigma` | footprint truncation | 3.5 | leave it |
+
+Raw GloFAS dates (METHODS §2.1). Most files label each daily mean with the END of its day
+(a 2015 file runs 2015-01-02 .. 2016-01-01), some with the start. `--time-label auto` (default)
+accepts both, dates every record by the start of its day and prints which labelling it found; any
+other dating stops the run (`--time-label as_is` keeps the file's dates). A WARNING that a record
+repeats the one before at every outlet means a copied day in the raw file, not discharge: fix the
+file before using that year.
 
 Read the report for each year:
 - `conservation: delivered / kept` must print 1.000000000000.

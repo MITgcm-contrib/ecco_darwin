@@ -1,0 +1,16 @@
+largest drainage-map outlets dropped as too far (> 95 km from pan_AO water):
+     -93.825  64.025 near_sea Q  1,270.6 m3/s,  122.4 km from water
+      10.975  59.175 mouth    Q    872.9 m3/s,  277.4 km from water
+    -158.425  59.025 near_sea Q    805.4 m3/s,  190.4 km from water
+     165.125  62.475 near_sea Q    633.2 m3/s,  234.6 km from water
+    -157.025  58.875 mouth    Q    605.3 m3/s,  269.9 km from water
+      10.425  59.625 near_sea Q    431.8 m3/s,  247.0 km from water
+       9.675  59.075 near_sea Q    345.4 m3/s,  205.0 km from water
+    -157.025  58.725 mouth    Q    282.9 m3/s,  270.6 km from water
+     158.225  58.025 mouth    Q    237.4 m3/s,  260.5 km from water
+     -93.775  64.175 near_sea Q    236.0 m3/s,  127.1 km from water
+Yana mouth           within 120 km: production    1,410 m3/s, drainage-map sources landing there    1,498
+Lena delta east      within 120 km: production   15,487 m3/s, drainage-map sources landing there   15,626
+Chesterfield Inlet   within 120 km: production    1,432 m3/s, drainage-map sources landing there      336
+hand-list Yana read point     135.375  71.375: raw 2015 mean  1,328.1 m3/s, sea cell False
+drainage-map Yana pit         135.025  71.425: raw 2015 mean  1,328.3 m3/s, sea cell False

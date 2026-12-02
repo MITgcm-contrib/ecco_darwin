@@ -140,7 +140,7 @@ def _extra_sources(a, year, mapper=None):
     dlat = [float(r.get("deliver_lat") or r["lat"]) for r in rows]
     return glofas.sources_from_raw(a.raw, year, lon, lat, name=[r["name"] for r in rows],
                                    kind=["extra"] * len(rows), deliver_lon=dlon,
-                                   deliver_lat=dlat, var=a.var)
+                                   deliver_lat=dlat, var=a.var, time_label=a.time_label)
 
 
 def _sources_for(a, year, mapper):
@@ -154,7 +154,10 @@ def _sources_for(a, year, mapper):
         sel = np.flatnonzero(near)
         s = glofas.sources_from_raw(a.raw, year, lon[sel], lat[sel],
                                     name=[rows[k]["name"] for k in sel],
-                                    kind=[rows[k].get("kind", "coastal") for k in sel], var=a.var)
+                                    kind=[rows[k].get("kind", "coastal") for k in sel], var=a.var,
+                                    time_label=a.time_label)
+        print(f"   {os.path.basename(a.raw.format(year=year))}: valid_time labels the "
+              f"{s.attrs['time_label']} of each day; records dated {s.time[0]} .. {s.time[-1]}")
     elif a.source == "glofas-runoff-map":
         s = glofas.runoff_map_sources(a.runoff_map.format(year=year), mapper, year=year,
                                       in_lat_order=a.in_lat_order, max_records=a.max_records,
@@ -316,8 +319,9 @@ def build_parser():
 
     o = sub.add_parser("outlets", help="GloFAS outlets (LDD or coast rule) + dead-end candidates")
     o.add_argument("--ldd", default=None,
-                   help="GloFAS drainage-direction map (netCDF, e.g. glofas_ldd.nc): exact outlets, "
-                        "one per river (preferred). Without it the coast rule is used.")
+                   help="GloFAS drainage-direction map ldd_repaired.nc (JRC LISFLOOD static maps, "
+                        "matching your GloFAS version): exact outlets, one per river "
+                        "(recommended). Without it the coast rule is used.")
     o.add_argument("--ldd-var", default=None)
     o.add_argument("--raw", default=None, help="raw GloFAS file pattern with {year}")
     o.add_argument("--years", default="", help="years to scan, e.g. 1990,2005,2015 or 2010-2012")
@@ -349,6 +353,9 @@ def build_parser():
     s.add_argument("--years", default="", help="years for {year} patterns")
     s.add_argument("--raw", help="glofas-raw: raw file pattern with {year} (also for --extra)")
     s.add_argument("--var", default=None, help="variable (glofas-raw: avg_dis; gridded: required)")
+    s.add_argument("--time-label", default="auto", choices=["auto", "start", "end", "as_is"],
+                   help="raw GloFAS valid_time labels the start or the END of each daily mean; auto accepts "
+                        "both and dates every record by the start of its day (METHODS 2.1)")
     s.add_argument("--outlets", help="glofas-raw: outlets CSV (use=1 rows); table: outlets CSV")
     s.add_argument("--extra", help="glofas-*: extra rivers CSV (name,lon,lat[,deliver_lon,deliver_lat][,use])")
     s.add_argument("--runoff-map", help="glofas-runoff-map: legacy file pattern with {year}")

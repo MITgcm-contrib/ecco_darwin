@@ -1,6 +1,7 @@
 """Checks on a multi-year run.
 
-scan_dropouts: find rivers that vanish from the sources in some years.
+scan_dropouts:    find rivers that vanish from the sources in some years.
+repeated_records: find days that are copies of the day before (a padded raw file).
 
 This is how the intermittent-outlet problem of the pan_AO / WestAO input was found
 (Olfusa, Iceland, ~260 m3/s, missing in 11 of 36 years; Pur, ~1,000 m3/s, missing in
@@ -14,6 +15,21 @@ count it twice).
 import numpy as np
 
 from .geometry import gc_km
+
+
+def repeated_records(q, min_sources=5):
+    """Indices k >= 1 of records equal to record k - 1 at EVERY source (with some water).
+
+    River discharge changes from day to day at some outlet out of many, so a whole record
+    equal to the one before is a copied day, not data. Found on 2026-12-01 in two raw GloFAS
+    files completed by hand (first record copied, its time moved back a day, and prepended:
+    1 Jan twice, the year one day late, 31 Dec missing; METHODS 2.1). Needs >= min_sources
+    sources: one river can legitimately repeat a value. Returns an int array (empty = none)."""
+    q = np.asarray(q)
+    if q.ndim != 2 or q.shape[0] < 2 or q.shape[1] < min_sources:
+        return np.zeros(0, dtype=np.int64)
+    same = np.all(q[1:] == q[:-1], axis=1) & (np.abs(q[1:]).sum(axis=1) > 0)
+    return np.flatnonzero(same).astype(np.int64) + 1
 
 
 def yearly_table(sources):
