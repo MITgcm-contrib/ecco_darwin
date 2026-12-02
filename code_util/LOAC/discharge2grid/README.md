@@ -57,19 +57,14 @@ src  = temperature.add_temperature(src, clim)
 ### Command line (GloFAS)
 
 ```bash
-# 1. find outlets once. Preferred: from the GloFAS drainage map (one exact outlet per river;
-#    ldd_repaired.nc from the JRC LISFLOOD static maps, see INSTRUCTIONS step 2)
+# 1. find outlets once, from the GloFAS drainage map: one exact outlet per river
+#    (ldd_repaired.nc from the JRC LISFLOOD static maps, see INSTRUCTIONS step 2).
+#    No drainage map for your product? The coast rule is in METHODS Appendix A.
 python -m discharge2grid outlets --ldd ldd_repaired.nc --lat-range 40 90 --out outlets.csv
-#    without the drainage map: coast rule from several years of raw GloFAS (along-coast
-#    duplicates are removed by default), plus dead-end candidates to check by hand
-python -m discharge2grid outlets --raw 'glofas_original_{year}.nc' --years 1990,2005,2015 \
-    --lat-range 40 90 --out outlets.csv --dead-ends dead_end_candidates.csv
 
-# 2. map them, year by year (--extra: only with the coast rule, the dead ends you triaged;
-#    examples/glofas_extra_rivers_arctic_alaska.csv is our list, not complete for this path)
+# 2. map them, year by year
 python -m discharge2grid run --grid grid.nc --source glofas-raw \
-    --raw 'glofas_original_{year}.nc' --outlets outlets.csv \
-    --extra my_dead_ends.csv --years 1992-2025 \
+    --raw 'glofas_original_{year}.nc' --outlets outlets.csv --years 1992-2025 \
     --sigma-km 18 --max-snap-km 95 --exclude-outside-domain \
     --tag MYGRID --mitgcm-dir out_bin --sparse-dir out_nc --tables-dir out_tables
 
@@ -99,14 +94,17 @@ python -m discharge2grid dropouts --tables 'out_tables/sources_MYGRID_*.csv'
 
 ## Documentation
 
-- [docs/METHODS.md](docs/METHODS.md): what the code does and why, GloFAS pitfalls (dead-end
-  rivers, outlets that drop out in some years, duplicates), parameter choices, and validation.
+- [docs/METHODS.md](docs/METHODS.md): what the code does and why: outlets from the GloFAS
+  drainage map, GloFAS dates, parameter choices, and validation. Appendix A covers the coast rule
+  for products without a drainage map (duplicates, dead ends, dropouts).
 - [docs/INSTRUCTIONS.md](docs/INSTRUCTIONS.md): step-by-step for a new grid and a new
   dataset, with ECCO/LLC notes.
 
 ## Status
 
-Version 0.3.2 (December 2026): raw GloFAS records dated by the start of their day whichever way
+Version 0.3.3 (December 2026): the documentation follows the drainage map alone; the coast rule,
+duplicates, dead ends and the legacy runoff map moved to METHODS Appendix A. The code is that of
+0.3.2. Version 0.3.2: raw GloFAS records dated by the start of their day whichever way
 the file labels them (most files label the END of the daily mean: the package was one day late
 before), copied days in raw files reported, and two more real-data checks (V10: what the
 drainage map misses on two grids; V11: the drainage map in a production script). 0.3.1 checked

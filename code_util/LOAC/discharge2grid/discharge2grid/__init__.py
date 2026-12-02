@@ -17,7 +17,7 @@ from .mapping import Mapper, Delivery, Snap, KEPT, TOO_FAR, OUTSIDE
 from .writers import (write_mitgcm_runoff, write_mitgcm_temperature, write_sparse_netcdf,
                       read_sparse_netcdf)
 
-__version__ = "0.3.2"
+__version__ = "0.3.3"
 __all__ = ["ModelGrid", "SourceSet", "daily_axis", "Mapper", "Delivery", "Snap", "KEPT",
            "TOO_FAR", "OUTSIDE", "write_mitgcm_runoff", "write_mitgcm_temperature", "write_sparse_netcdf",
            "read_sparse_netcdf"]

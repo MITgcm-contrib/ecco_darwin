@@ -30,7 +30,7 @@ Two ways to find outlets, both giving a FIXED list that is then read every year:
     src = sources_from_raw("glofas_original_{year}.nc", 2015, out_lon, out_lat, ...)
 
 A fixed list is what keeps a river from vanishing in the years a year-by-year conversion
-happens to miss it (METHODS: dropouts). Dead ends are rivers whose GloFAS channel ends
+happens to miss it (METHODS 2.3, Appendix A.4). Dead ends are rivers whose GloFAS channel ends
 inland (the Ob ends 9 km from the Gulf of Ob); the coast rule misses them, so they are
 found separately -- the automatic test flags real dead ends AND points along big rivers
 whose discharge dips downstream, so its list must be checked by hand.
@@ -222,7 +222,7 @@ def flag_coastal_duplicates(outlets, scan, rel_tol=0.1, min_q=10.0):
     mean discharge is within rel_tol and >= min_q (a channel running along the coast makes
     every cell of it 'coastal', and each carries the river's full discharge).
     Returns an int array: -1 = not a duplicate, else the index of the larger twin.
-    Nothing is removed; decide after looking (METHODS: duplicates)."""
+    Nothing is removed; decide after looking (METHODS Appendix A.2)."""
     key = {(int(r), int(c)): k for k, (r, c) in enumerate(zip(outlets["row"], outlets["col"]))}
     q = outlets["mean_q"]
     dup = np.full(q.size, -1, dtype=np.int64)

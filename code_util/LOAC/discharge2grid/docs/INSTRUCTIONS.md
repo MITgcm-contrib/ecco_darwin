@@ -70,10 +70,11 @@ explains the coast rule's errors exactly. Two things to look at in your own run:
   glance on a map.
 - **Too far from model water.** Look at the report's "dropped as too far" list. A river that
   ends deep inside an inlet your grid does not resolve needs a delivery point (`--extra`
-  with `deliver_lon/deliver_lat`). On pan_AO the Thelon ends at Baker Lake, 122 km from
-  model water; we deliver it at Chesterfield Inlet.
+  with `deliver_lon/deliver_lat`), or can be left out. On pan_AO the Thelon ends at Baker
+  Lake, 122 km from model water; METHODS V10 lists every such river on two grids and what
+  they carry.
 
-**Without the drainage map: the coast rule (expect ~25 % too little water).**
+**Without the drainage map** (another product, or no drainage map at hand), use the coast rule:
 
 ```bash
 python -m discharge2grid outlets --raw '/data/glofas_original_{year}.nc' \
@@ -81,51 +82,23 @@ python -m discharge2grid outlets --raw '/data/glofas_original_{year}.nc' \
     --out outlets.csv --dead-ends dead_end_candidates.csv
 ```
 
-Every land cell that touches the sea becomes an outlet, small coastal catchments included.
-The sea is where GloFAS is NaN on every scanned day. The cells are found once, from the
-years you scan, and that list is then read for every year (a fixed list; METHODS §2.3).
-- Scan several years spread over the period. A river whose last cell moves between years
-  then has all its cells in the list. In any given year only one of them carries the river,
-  so nothing is counted twice.
-- **Along-coast duplicates are removed by default** (`dup_of` ≥ 0 → `use=0`). Where a
-  channel runs along the coast, two or three coastal cells carry the same river. Keeping
-  them counted the Mackenzie twice, and WestAO came out 43 % above our production forcing
-  instead of 10.6 % (METHODS V4). Use `--keep-duplicates` only to inspect them.
-- **What duplicate removal misses.** It still leaves some small coastal cells that drain
-  into a neighbour: 22,774 m³ s⁻¹ counted twice at 40–90 N (METHODS V8).
-- **What the rule misses.** Every river that stops short of the sea: 31 % of the water at
-  40–90 N. Only the big ones can be added back from the dead-end list below.
-- `--min-q` drops tiny cells. The command prints how much of the water each size class
-  carries; decide from that.
-
-**Dead ends (needs your eyes).** These are rivers whose GloFAS channel stops inland, so no
-coastal cell carries them; the Ob, for example, ends 9 km from the sea. On 2015 at
-40–90 N the list had 136 candidates ≥ 100 m³ s⁻¹, including all 27 rivers we had found by
-hand. It also contains false alarms:
-- Deltas and estuaries where discharge dips slightly downstream. The Yukon at
-  -159.975/62.275 is **not** a dead end.
-- Mid-river points of big rivers. These show up as "sea within" 100–250 km.
-- Repeats of one river.
-
-**Triage the whole list, not just our 27.** We built our list against our production
-input, which already contained some rivers that the raw coast rule treats as dead ends:
-the Indigirka (1,900 m³ s⁻¹), a James Bay river (1,244), the Alsek (827) and the Lule (574).
-Each stops 7–11 km short of the raw coastline and is in the candidate list (METHODS §2.2).
-Triage each row against a map and against GloFAS itself (for example: is there a coastal
-outlet with the same discharge nearby?). Set `use=1` on real dead ends, and pass the file
-to `run` with `--extra`. Set `deliver_lon/deliver_lat` where the water should enter the sea
-if that is not the nearest water; we deliver the Thelon at Chesterfield Inlet.
-`examples/glofas_extra_rivers_arctic_alaska.csv` is our triaged list for the Arctic and
-Alaska/BC (27 rivers).
+It takes every land cell that touches the sea, removes along-coast duplicates, and lists
+dead-end candidates that must be triaged by hand and passed to `run --extra`. Unless they
+are added it misses about a quarter of the water. METHODS Appendix A explains each step and
+its errors; `examples/glofas_extra_rivers_arctic_alaska.csv` is our triaged list (27 rivers).
 
 ## 3. Run
 
 ```bash
 python -m discharge2grid run --grid grid.nc --grid-mask maskC --source glofas-raw \
-    --raw '/data/glofas_original_{year}.nc' --outlets outlets.csv --extra my_dead_ends.csv \
+    --raw '/data/glofas_original_{year}.nc' --outlets outlets.csv \
     --years 1992-2025 --sigma-km 18 --max-snap-km 95 --exclude-outside-domain \
     --tag MYGRID --mitgcm-dir out_bin --sparse-dir out_nc --tables-dir out_tables
 ```
+
+`--extra rivers.csv` (name, lon, lat[, deliver_lon, deliver_lat]) adds rivers read from the raw
+files: a river to deliver somewhere other than its nearest water (METHODS §2.2), or, with the
+coast rule, the triaged dead ends (Appendix A.3).
 
 Choosing the parameters (METHODS §3–4):
 
@@ -157,7 +130,7 @@ Read the report for each year:
 
 GloFAS has no water temperature, so it comes from a gridded river-temperature product.
 Build a daily calendar climatology from that product once, then sample it at the sources in
-every run (METHODS §2.9 and §3.5):
+every run (METHODS §2.6 and §3.5):
 
 ```bash
 # binary daily files; the default layout is the JRA55-do-grid wattmp files we used
