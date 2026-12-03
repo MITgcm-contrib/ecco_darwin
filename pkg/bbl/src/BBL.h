@@ -48,14 +48,20 @@ C                    bbl_unresolvedThk, linear in between. It scales the
 C                    limited face volumes (smaller factor of the two
 C                    cells) and the speeds used for entrainment and
 C                    plume-like detrainment. 0 (default) = no taper
+C     bbl_entRelVel :: Turner entrainment from the BBL speed relative to the
+C                    resolved flow: U = max over the active faces of
+C                    |BBL face velocity - uVel/vVel of that face at the
+C                    shallower bottom level of its two cells|; default
+C                    .FALSE. = BBL speed relative to water at rest
 C     bbl_skipIceCavity :: no BBL in ice-shelf cavity columns (kSurfC > 1);
 C                    default .FALSE. In thin LLC90 cavity columns the
 C                    BBL couples to the ice-shelf melt and the adjoint
 C                    grows without bound (Getz Ice Shelf, Oct 2026)
       LOGICAL             bbl_useNofSpeed, bbl_coldStart, bbl_doPtracers
-      LOGICAL             bbl_skipIceCavity
+      LOGICAL             bbl_skipIceCavity, bbl_entRelVel
       COMMON /BBL_PARM_L/ bbl_useNofSpeed, bbl_coldStart,
-     &                    bbl_doPtracers, bbl_skipIceCavity
+     &                    bbl_doPtracers, bbl_skipIceCavity,
+     &                    bbl_entRelVel
       INTEGER             bbl_selectEntrain, bbl_selectDetrain
       COMMON /BBL_PARM_I/ bbl_selectEntrain, bbl_selectDetrain
       _RL                 bbl_wvel, bbl_hvel, bbl_initEta

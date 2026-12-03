@@ -114,7 +114,7 @@ C     dEtaH     :: entrained thickness of a two-cell host
 C     sumInL    :: limited volume a two-cell host receives (pass 2a-prime)
 C     twoCell   :: the column has a two-cell host
       INTEGER bi, bj
-      INTEGER i, j, id, jd, ir, jr, kBot, kLowC1, kLowC2, kl
+      INTEGER i, j, id, jd, ir, jr, kBot, kLowC1, kLowC2, kl, kf
       _RL     eta0 (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       INTEGER dirX (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       INTEGER dirY (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
@@ -1002,14 +1002,41 @@ C     so it does not change the cell's tracer content.
            kBot = bbl_kBot(i,j,bi,bj)
            IF ( kBot.GT.0 .AND. bbl_eta(i,j,bi,bj).GT.0. ) THEN
             uEnt = 0. _d 0
-            IF ( dirX(i  ,j,bi,bj).NE.0 )
-     &           uEnt = MAX( uEnt, velX(i  ,j,bi,bj) )
-            IF ( dirX(i+1,j,bi,bj).NE.0 )
-     &           uEnt = MAX( uEnt, velX(i+1,j,bi,bj) )
-            IF ( dirY(i,j  ,bi,bj).NE.0 )
-     &           uEnt = MAX( uEnt, velY(i,j  ,bi,bj) )
-            IF ( dirY(i,j+1,bi,bj).NE.0 )
-     &           uEnt = MAX( uEnt, velY(i,j+1,bi,bj) )
+            IF ( bbl_entRelVel ) THEN
+C     BBL face velocity (dir x speed) relative to the resolved velocity
+C     of that face at the shallower bottom level of its two cells
+             IF ( dirX(i  ,j,bi,bj).NE.0 ) THEN
+              kf = MIN( bbl_kBot(i-1,j,bi,bj), kBot )
+              uEnt = MAX( uEnt, ABS( dirX(i,j,bi,bj)*velX(i,j,bi,bj)
+     &                             - uVel(i,j,kf,bi,bj) ) )
+             ENDIF
+             IF ( dirX(i+1,j,bi,bj).NE.0 ) THEN
+              kf = MIN( bbl_kBot(i+1,j,bi,bj), kBot )
+              uEnt = MAX( uEnt, ABS( dirX(i+1,j,bi,bj)
+     &                             *velX(i+1,j,bi,bj)
+     &                             - uVel(i+1,j,kf,bi,bj) ) )
+             ENDIF
+             IF ( dirY(i,j  ,bi,bj).NE.0 ) THEN
+              kf = MIN( bbl_kBot(i,j-1,bi,bj), kBot )
+              uEnt = MAX( uEnt, ABS( dirY(i,j,bi,bj)*velY(i,j,bi,bj)
+     &                             - vVel(i,j,kf,bi,bj) ) )
+             ENDIF
+             IF ( dirY(i,j+1,bi,bj).NE.0 ) THEN
+              kf = MIN( bbl_kBot(i,j+1,bi,bj), kBot )
+              uEnt = MAX( uEnt, ABS( dirY(i,j+1,bi,bj)
+     &                             *velY(i,j+1,bi,bj)
+     &                             - vVel(i,j+1,kf,bi,bj) ) )
+             ENDIF
+            ELSE
+             IF ( dirX(i  ,j,bi,bj).NE.0 )
+     &            uEnt = MAX( uEnt, velX(i  ,j,bi,bj) )
+             IF ( dirX(i+1,j,bi,bj).NE.0 )
+     &            uEnt = MAX( uEnt, velX(i+1,j,bi,bj) )
+             IF ( dirY(i,j  ,bi,bj).NE.0 )
+     &            uEnt = MAX( uEnt, velY(i,j  ,bi,bj) )
+             IF ( dirY(i,j+1,bi,bj).NE.0 )
+     &            uEnt = MAX( uEnt, velY(i,j+1,bi,bj) )
+            ENDIF
             IF ( bbl_resolvedThk.GT.0. )
      &           uEnt = uEnt*bbl_resFac(i,j,bi,bj)
             gPrime = gravity*recip_rhoConst

@@ -235,7 +235,8 @@ Some key limitations of package as it stands:
   boundary) the two are at different pressures; this did not occur in
   `global_oce_latlon` (0 of 3684 candidate faces).
 - The entrainment speed `U` is the BBL speed relative to an ambient fluid at
-  rest; the resolved bottom velocity is not used.
+  rest unless `bbl_entRelVel = .TRUE.` (then relative to the resolved velocity
+  across each face; the along-face component is not used).
 - The adjoint differentiates through hard switches (heavy-over-light test,
   exact-equality replenish test, `bbl_eta < 1e-4` reset, limiter and speed
   cap); finite differences that cross one see a jump the adjoint does not.
@@ -247,6 +248,13 @@ entrainment and brine use the water next to the BBL top. Default 0: one cell. Ne
 `forcing_In_AB = .FALSE.` and the same `dTtracerLev` at all levels (checked in BBL_CHECK); with
 passive tracers also `PTRACERS_dTLev` equal to `dTtracerLev`. Cone tests: `tests/cone/host/README.md`
 in the BBL project.
+
+Entrainment relative to the resolved flow (optional, `bbl_entRelVel = .TRUE.`): the speed in the
+Turner entrainment becomes the largest |BBL face velocity - resolved velocity of that face| over the
+cell's active faces, with the resolved velocity (`uVel`/`vVel`) taken at the shallower bottom level of
+the two cells. Only the component across each face is used. Default `.FALSE.`: the BBL speed relative
+to water at rest. With no resolved flow both give the same result (cone test, bit for bit); TAF
+gradient check (`global_oce_latlon`) passes with the option on.
 
 Resolution taper (optional, `bbl_resolvedThk`, `bbl_unresolvedThk`, m): where the model levels are
 thin enough to resolve a dense plume, the BBL should not also move it. Each column gets a fixed factor

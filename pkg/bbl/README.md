@@ -13,10 +13,15 @@ This package replaces the earlier, undocumented MITgcm pkg/bbl of the same name;
 
 Author: Dustin Carroll (SJSU / JPL), 2026. Method, parameters, diagnostics and the
 full list of tests: `src/README_pkg_bbl.md`. `src/` is MITgcm branch `bbl-c68g`, commit
-`2ccfaec47` (2026-12-03).
+`c65728705` (2026-12-03).
 
 ## New in this version (2026-12-03)
 
+- Entrainment relative to the resolved flow (`bbl_entRelVel = .TRUE.`; default `.FALSE.`): the speed
+  in the Turner entrainment is the BBL velocity relative to the model's own bottom velocity across each
+  face, instead of relative to water at rest. Off is bit-identical to the previous version; on, it
+  conserves heat, salt and all 36 Darwin tracers to round-off (ECCO-Darwin v06 3°) and the TAF
+  adjoint matches finite differences to ≤ 1.9e-4.
 - Resolution taper (`bbl_resolvedThk`, `bbl_unresolvedThk`, m; default 0 = off): where the model
   levels are thin enough to resolve a dense plume, the BBL fades out. Each column gets a fixed factor
   from its bottom-level thickness: 0 where it is at most `bbl_resolvedThk`, 1 where it is at least

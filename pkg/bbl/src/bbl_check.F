@@ -67,6 +67,8 @@ C--  Print out some key parameters :
      &  'bbl_resolvedThk =', ' /* no BBL speed at or below (m) */')
        CALL WRITE_0D_RL( bbl_unresolvedThk, INDEX_NONE,
      &  'bbl_unresolvedThk =', ' /* full BBL speed above (m) */')
+       CALL WRITE_0D_L ( bbl_entRelVel, INDEX_NONE,
+     &  'bbl_entRelVel =', ' /* entrainment relative to uVel/vVel */')
        CALL WRITE_0D_L ( bbl_coldStart, INDEX_NONE,
      &  'bbl_coldStart =', ' /* restart without pickup_bbl */')
        CALL WRITE_0D_L ( bbl_doPtracers, INDEX_NONE,
