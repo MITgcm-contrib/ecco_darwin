@@ -145,6 +145,27 @@ about 4e-6).
   Southern Ocean (below 2000 m, south of 60°S) denser by 3.3e-4 kg m⁻³ after 10 years,
   with DIC −0.11 and O2 +0.08 mmol m⁻³.
 
+Tests of this version (2026-12-02/03):
+
+- Host off: `global_oce_latlon` testreport passes (all 4 variants; `bblphys` matches the
+  reference in `verification/` to 16 digits). On ECCO-Darwin v06 3° (24 steps), T, S and
+  all 36 tracers are identical to the previous version (float32 output).
+- Host on (`bbl_hostMinThk`): T, S and passive tracers conserved to round-off (budget
+  ≤ 2e-12 in an idealized slope test, 3e-12 in cs32x15 with sea ice over 1 year); same
+  result on any tiling and after a restart; a dye tracer started as S − 35 stays equal
+  to S − 35 to 8e-14. TAF adjoint and tangent linear vs finite differences ≤ 7e-6
+  (4° `global_oce_latlon`, adjoint = tangent linear to 12 digits). The stable adjoint
+  (`BBL_WITH_STABLE_ADJOINT`) is approximate by design: within 0.06% with the host on,
+  up to 14% with it off, same sign as finite differences.
+- Host on, ECCO-Darwin v06 3° (36 tracers, 24 steps; `bbl_hostMinThk = 200`, since this
+  grid has no bottom cell thinner than 64 m): ends normally, the BBL fills the upper
+  cell in 136 of 909 two-cell columns, budget T ≤ 4e-13, S ≤ 6e-11, tracers ≤ 1.4e-10,
+  with no growth over the run.
+- Host on, ECCO v4r5 LLC90 (`bbl_hostMinThk = 20`, 617 two-cell columns south of
+  60°S), 1992–1994: BBL budget ≤ 1e-11; the BBL reaches the upper cell in 6–7% of
+  these columns; Southern Ocean BBL exchange changes by −0.2% to +5% and September shelf
+  dense water by less than 1% each year; no extra run time.
+
 ## Notes
 
 - `mitgcm_changes/bbl_hooks.patch` was regenerated for MITgcm master 38a538975; the
