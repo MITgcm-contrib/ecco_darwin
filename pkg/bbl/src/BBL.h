@@ -40,6 +40,14 @@ C     bbl_hostMinThk :: (m) where the bottommost wet cell is thinner than
 C                    this, the BBL may also fill the wet cell above it
 C                    (two-cell host; the BBL fills the bottom cell
 C                    first). 0 (default) = one cell, as before
+C     bbl_resolvedThk, bbl_unresolvedThk :: (m) resolution taper of the
+C                    BBL by the bottom-level thickness drF(kBot): factor
+C                    0 where drF(kBot) <= bbl_resolvedThk (the plume is
+C                    resolved by the model levels), 1 where drF(kBot) >=
+C                    bbl_unresolvedThk, linear in between. It scales the
+C                    limited face volumes (smaller factor of the two
+C                    cells) and the speeds used for entrainment and
+C                    plume-like detrainment. 0 (default) = no taper
 C     bbl_skipIceCavity :: no BBL in ice-shelf cavity columns (kSurfC > 1);
 C                    default .FALSE. In thin LLC90 cavity columns the
 C                    BBL couples to the ice-shelf melt and the adjoint
@@ -54,10 +62,12 @@ C                    grows without bound (Getz Ice Shelf, Oct 2026)
       _RL                 bbl_nofCoeff, bbl_fMin
       _RL                 bbl_gpTaper, bbl_tauMix, bbl_uDet
       _RL                 bbl_hostMinThk
+      _RL                 bbl_resolvedThk, bbl_unresolvedThk
       COMMON /BBL_PARM_R/ bbl_wvel, bbl_hvel, bbl_initEta,
      &                    bbl_nofCoeff, bbl_fMin,
      &                    bbl_gpTaper, bbl_tauMix, bbl_uDet,
-     &                    bbl_hostMinThk
+     &                    bbl_hostMinThk,
+     &                    bbl_resolvedThk, bbl_unresolvedThk
 
 C     file names for initial conditions:
       CHARACTER*(MAX_LEN_FNAM) bbl_thetaFile
@@ -80,6 +90,11 @@ C                 cell above is wet (two-cell host), else bbl_kBot
       INTEGER bbl_kBot  (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       INTEGER bbl_kTop  (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       COMMON /BBL_KBOT/ bbl_kBot, bbl_kTop
+
+C     bbl_resFac :: resolution taper factor (0-1) of each column, from
+C                   bbl_resolvedThk/bbl_unresolvedThk (1 if no taper)
+      _RL bbl_resFac(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      COMMON /BBL_RESFAC/ bbl_resFac
 
 C     BBL lateral-exchange limiter factors (scratch, valid in halos
 C     after EXCH): fraction of the face volumes a cell may give / take

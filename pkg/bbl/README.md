@@ -13,9 +13,22 @@ This package replaces the earlier, undocumented MITgcm pkg/bbl of the same name;
 
 Author: Dustin Carroll (SJSU / JPL), 2026. Method, parameters, diagnostics and the
 full list of tests: `src/README_pkg_bbl.md`. `src/` is MITgcm branch `bbl-c68g`, commit
-`64ea3ca8d` (2026-12-02).
+`2ccfaec47` (2026-12-03).
 
-## New in this version (2026-12-02)
+## New in this version (2026-12-03)
+
+- Resolution taper (`bbl_resolvedThk`, `bbl_unresolvedThk`, m; default 0 = off): where the model
+  levels are thin enough to resolve a dense plume, the BBL fades out. Each column gets a fixed factor
+  from its bottom-level thickness: 0 where it is at most `bbl_resolvedThk`, 1 where it is at least
+  `bbl_unresolvedThk`, linear in between. The factor scales the BBL face transport and the speeds used
+  for entrainment and plume-like detrainment.
+- Tests: off is bit-identical to the previous version (idealized slope and ECCO-Darwin v06 3°); on,
+  heat, salt and all 36 Darwin tracers are conserved to ≤ 2.1e-16 per step; TAF adjoint vs finite
+  differences ≤ 1.1e-4 (≤ 1.3e-5 with the two-cell host). On a stretched-grid slope test, factor 0
+  stops all BBL export from the thin levels and the early export rate scales with the factor.
+  Not yet tested with dynamics at two vertical resolutions.
+
+## Two-cell host (2026-12-02)
 
 - Two-cell BBL host (`bbl_hostMinThk`, m; default 0 = off): where the bottom cell is
   thinner than this (shaved partial cells on slopes), the BBL may also fill the cell

@@ -63,6 +63,10 @@ C--  Print out some key parameters :
      &  'bbl_tauMix =', ' /* dissolution timescale (s) */')
        CALL WRITE_0D_RL( bbl_hostMinThk, INDEX_NONE,
      &  'bbl_hostMinThk =', ' /* two-cell host below this (m) */')
+       CALL WRITE_0D_RL( bbl_resolvedThk, INDEX_NONE,
+     &  'bbl_resolvedThk =', ' /* no BBL speed at or below (m) */')
+       CALL WRITE_0D_RL( bbl_unresolvedThk, INDEX_NONE,
+     &  'bbl_unresolvedThk =', ' /* full BBL speed above (m) */')
        CALL WRITE_0D_L ( bbl_coldStart, INDEX_NONE,
      &  'bbl_coldStart =', ' /* restart without pickup_bbl */')
        CALL WRITE_0D_L ( bbl_doPtracers, INDEX_NONE,
@@ -156,6 +160,13 @@ C    S below its initial range), so it needs forcing_In_AB=.FALSE.
          STOP 'ABNORMAL END: S/R BBL_CHECK'
         ENDIF
        ENDDO
+      ENDIF
+      IF ( bbl_resolvedThk.GT.0. .AND.
+     &     bbl_unresolvedThk.LE.bbl_resolvedThk ) THEN
+        WRITE(msgBuf,'(2A)') 'BBL_CHECK: bbl_resolvedThk > 0 needs ',
+     &       'bbl_unresolvedThk > bbl_resolvedThk'
+        CALL PRINT_ERROR( msgBuf, myThid )
+        STOP 'ABNORMAL END: S/R BBL_CHECK'
       ENDIF
       IF ( bbl_selectEntrain.LT.0 .OR. bbl_selectEntrain.GT.1 ) THEN
         WRITE(msgBuf,'(A,I4)')

@@ -244,5 +244,16 @@ Two-cell host (optional, `bbl_hostMinThk`, m): where the bottommost wet cell is 
 `bbl_hostMinThk` and the cell above is wet, the BBL may also fill that cell. The BBL fills the
 bottom cell first; each of the two levels keeps its own residual water, and the exchange,
 entrainment and brine use the water next to the BBL top. Default 0: one cell. Needs
-`forcing_In_AB = .FALSE.`, the same `dTtracerLev` at all levels, and no `bbl_doPtracers` (not done
-yet). Cone tests: `tests/cone/host/README.md` in the BBL project.
+`forcing_In_AB = .FALSE.` and the same `dTtracerLev` at all levels (checked in BBL_CHECK); with
+passive tracers also `PTRACERS_dTLev` equal to `dTtracerLev`. Cone tests: `tests/cone/host/README.md`
+in the BBL project.
+
+Resolution taper (optional, `bbl_resolvedThk`, `bbl_unresolvedThk`, m): where the model levels are
+thin enough to resolve a dense plume, the BBL should not also move it. Each column gets a fixed factor
+from its bottom-level thickness `drF(kBot)`: 0 where `drF(kBot) <= bbl_resolvedThk`, 1 where
+`drF(kBot) >= bbl_unresolvedThk`, linear in between. The factor scales the limited face volumes (the
+smaller factor of the two cells, applied after the limiter so both sides of a face stay equal) and
+the BBL speed used for entrainment and plume-like detrainment. Default `bbl_resolvedThk = 0`: no
+taper. The factor does not depend on the model state, so it needs no adjoint stores. Cone tests on a
+stretched grid: `tests/cone/taper/README.md` in the BBL project. Not yet tested with dynamics at two
+vertical resolutions.

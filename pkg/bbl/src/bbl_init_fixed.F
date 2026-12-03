@@ -45,6 +45,14 @@ C     above is wet
      &          .AND. kSurfC(i,j,bi,bj).LE.kBot-1 )
      &          bbl_kTop(i,j,bi,bj) = kBot - 1
           ENDIF
+C     resolution taper of the lateral BBL speed: 0 where the bottom
+C     level is thin enough to resolve the plume, 1 where it is thick
+          bbl_resFac(i,j,bi,bj) = 1. _d 0
+          IF ( kBot.GT.0 .AND. bbl_resolvedThk.GT.0. ) THEN
+           bbl_resFac(i,j,bi,bj) = MIN( 1. _d 0, MAX( 0. _d 0,
+     &         ( drF(kBot) - bbl_resolvedThk )
+     &       / ( bbl_unresolvedThk - bbl_resolvedThk ) ) )
+          ENDIF
          ENDDO
         ENDDO
        ENDDO

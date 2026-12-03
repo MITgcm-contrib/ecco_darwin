@@ -495,6 +495,8 @@ C     flowing out faster than bbl_uDet keeps its water
      &          uOut = MAX( uOut, velY(i,j  ,bi,bj) )
            IF ( dirY(i,j+1,bi,bj).EQ. 1 )
      &          uOut = MAX( uOut, velY(i,j+1,bi,bj) )
+           IF ( bbl_resolvedThk.GT.0. )
+     &          uOut = uOut*bbl_resFac(i,j,bi,bj)
            bbl_eta(i,j,bi,bj) = MAX( 0. _d 0, bbl_eta(i,j,bi,bj)
      &          - bbl_wvel*dTtracerLev(kBot)
      &          * MAX( 0. _d 0, 1. _d 0 - uOut/bbl_uDet ) )
@@ -579,6 +581,9 @@ C     The faces are summed in the same order as in BBL_FACE_APPLY.
            volX(i,j) = volX(i,j) * min( bbl_sclOut(i,j,bi,bj),
      &                                      bbl_sclIn(i-1,j,bi,bj) )
           ENDIF
+C     resolution taper on the limited face volume (both sides equal)
+          IF ( bbl_resolvedThk.GT.0. ) volX(i,j) = volX(i,j)
+     &       * MIN( bbl_resFac(i-1,j,bi,bj), bbl_resFac(i,j,bi,bj) )
          ENDDO
         ENDDO
         DO j=1,sNy+1
@@ -590,6 +595,8 @@ C     The faces are summed in the same order as in BBL_FACE_APPLY.
            volY(i,j) = volY(i,j) * min( bbl_sclOut(i,j,bi,bj),
      &                                      bbl_sclIn(i,j-1,bi,bj) )
           ENDIF
+          IF ( bbl_resolvedThk.GT.0. ) volY(i,j) = volY(i,j)
+     &       * MIN( bbl_resFac(i,j-1,bi,bj), bbl_resFac(i,j,bi,bj) )
          ENDDO
         ENDDO
         DO j=1-OLy,sNy+OLy
@@ -690,6 +697,9 @@ C--   Apply the limiter to the faces of interior cells.
            volX(i,j) = volX(i,j) * min( bbl_sclOut(i,j,bi,bj),
      &                                      bbl_sclIn(i-1,j,bi,bj) )
           ENDIF
+C     resolution taper on the limited face volume (both sides equal)
+          IF ( bbl_resolvedThk.GT.0. ) volX(i,j) = volX(i,j)
+     &       * MIN( bbl_resFac(i-1,j,bi,bj), bbl_resFac(i,j,bi,bj) )
          ENDDO
         ENDDO
         DO j=1,sNy+1
@@ -701,6 +711,8 @@ C--   Apply the limiter to the faces of interior cells.
            volY(i,j) = volY(i,j) * min( bbl_sclOut(i,j,bi,bj),
      &                                      bbl_sclIn(i,j-1,bi,bj) )
           ENDIF
+          IF ( bbl_resolvedThk.GT.0. ) volY(i,j) = volY(i,j)
+     &       * MIN( bbl_resFac(i,j-1,bi,bj), bbl_resFac(i,j,bi,bj) )
          ENDDO
         ENDDO
 #if (defined ALLOW_AUTODIFF_TAMC) && (defined BBL_WITH_STABLE_ADJOINT)
@@ -998,6 +1010,8 @@ C     so it does not change the cell's tracer content.
      &           uEnt = MAX( uEnt, velY(i,j  ,bi,bj) )
             IF ( dirY(i,j+1,bi,bj).NE.0 )
      &           uEnt = MAX( uEnt, velY(i,j+1,bi,bj) )
+            IF ( bbl_resolvedThk.GT.0. )
+     &           uEnt = uEnt*bbl_resFac(i,j,bi,bj)
             gPrime = gravity*recip_rhoConst
      &             * ( rhoBBL(i,j) - rhoLoc(i,j) )
             IF ( uEnt.GT.0. .AND. gPrime.GT.0. ) THEN
