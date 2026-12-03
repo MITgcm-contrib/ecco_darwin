@@ -52,6 +52,10 @@ C     !LOCAL VARIABLES:
          IF ( k .EQ. bbl_kBot(i,j,bi,bj) )
      &     gT_arr(i,j) = gT_arr(i,j)
      &       + maskC(i,j,k,bi,bj) * bbl_TendTheta(i,j,bi,bj)
+         IF ( k .EQ. bbl_kTop(i,j,bi,bj) .AND.
+     &        k .LT. bbl_kBot(i,j,bi,bj) )
+     &     gT_arr(i,j) = gT_arr(i,j)
+     &       + maskC(i,j,k,bi,bj) * bbl_TendTheta2(i,j,bi,bj)
        ENDDO
       ENDDO
 
@@ -105,6 +109,10 @@ C     !LOCAL VARIABLES:
         IF ( k .EQ. bbl_kBot(i,j,bi,bj) )
      &     gS_arr(i,j) = gS_arr(i,j)
      &       + maskC(i,j,k,bi,bj) * bbl_TendSalt(i,j,bi,bj)
+         IF ( k .EQ. bbl_kTop(i,j,bi,bj) .AND.
+     &        k .LT. bbl_kBot(i,j,bi,bj) )
+     &     gS_arr(i,j) = gS_arr(i,j)
+     &       + maskC(i,j,k,bi,bj) * bbl_TendSalt2(i,j,bi,bj)
        ENDDO
       ENDDO
 
@@ -164,6 +172,10 @@ C     !LOCAL VARIABLES:
          IF ( k .EQ. bbl_kBot(i,j,bi,bj) )
      &     gPtr_arr(i,j) = gPtr_arr(i,j)
      &       + maskC(i,j,k,bi,bj) * bbl_TendPtr(i,j,bi,bj,iTracer)
+         IF ( k .EQ. bbl_kTop(i,j,bi,bj) .AND.
+     &        k .LT. bbl_kBot(i,j,bi,bj) )
+     &     gPtr_arr(i,j) = gPtr_arr(i,j)
+     &       + maskC(i,j,k,bi,bj) * bbl_TendPtr2(i,j,bi,bj,iTracer)
         ENDDO
        ENDDO
       ENDIF

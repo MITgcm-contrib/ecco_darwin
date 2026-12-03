@@ -75,6 +75,41 @@ C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
         CALL DIAGNOSTICS_ADDTOLIST( diagNum,
      I          diagName, diagCode, diagUnits, diagTitle, 0, myThid )
 
+        diagName  = 'BBLtT3D '
+        diagTitle = 'Temperature tendency due to BBL, all host levels'
+        diagUnits = 'degC/s          '
+        diagCode  = 'SMR     MR      '
+        CALL DIAGNOSTICS_ADDTOLIST( diagNum,
+     I          diagName, diagCode, diagUnits, diagTitle, 0, myThid )
+
+        diagName  = 'BBLtS3D '
+        diagTitle = 'Salt tendency due to BBL, all host levels'
+        diagUnits = 'g/kg/s          '
+        diagCode  = 'SMR     MR      '
+        CALL DIAGNOSTICS_ADDTOLIST( diagNum,
+     I          diagName, diagCode, diagUnits, diagTitle, 0, myThid )
+
+        diagName  = 'BBLh3D  '
+        diagTitle = 'BBL thickness in each level (bottom up)'
+        diagUnits = 'm               '
+        diagCode  = 'SMR     MR      '
+        CALL DIAGNOSTICS_ADDTOLIST( diagNum,
+     I          diagName, diagCode, diagUnits, diagTitle, 0, myThid )
+
+        diagName  = 'BBLhT3D '
+        diagTitle = 'BBL thickness x BBL theta in each level'
+        diagUnits = 'degC.m          '
+        diagCode  = 'SMR     MR      '
+        CALL DIAGNOSTICS_ADDTOLIST( diagNum,
+     I          diagName, diagCode, diagUnits, diagTitle, 0, myThid )
+
+        diagName  = 'BBLhS3D '
+        diagTitle = 'BBL thickness x BBL salinity in each level'
+        diagUnits = 'g/kg.m          '
+        diagCode  = 'SMR     MR      '
+        CALL DIAGNOSTICS_ADDTOLIST( diagNum,
+     I          diagName, diagCode, diagUnits, diagTitle, 0, myThid )
+
         diagName  = 'BBLuTrp '
         diagTitle = 'Zonal BBL volume transport (exchanged vol. / dt)'
         diagUnits = 'm^3/s           '

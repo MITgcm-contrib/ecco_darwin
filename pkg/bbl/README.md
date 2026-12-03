@@ -12,7 +12,21 @@ This package replaces the earlier, undocumented MITgcm pkg/bbl of the same name;
 `src/` over `pkg/bbl` in your MITgcm or darwin3 tree.
 
 Author: Dustin Carroll (SJSU / JPL), 2026. Method, parameters, diagnostics and the
-full list of tests: `src/README_pkg_bbl.md`.
+full list of tests: `src/README_pkg_bbl.md`. `src/` is MITgcm branch `bbl-c68g`, commit
+`64ea3ca8d` (2026-12-02).
+
+## New in this version (2026-12-02)
+
+- Two-cell BBL host (`bbl_hostMinThk`, m; default 0 = off): where the bottom cell is
+  thinner than this (shaved partial cells on slopes), the BBL may also fill the cell
+  above. The BBL fills the bottom cell first and each cell keeps its own residual water.
+  Needs `forcing_In_AB = .FALSE.` and the same tracer time step at all levels (checked
+  at start-up). Works with passive tracers and with r* (z*).
+- New 3-D diagnostics: `BBLh3D` (BBL thickness in each level), `BBLhT3D`/`BBLhS3D`
+  (thickness x BBL T/S), `BBLtT3D`/`BBLtS3D` (BBL tendency at all host levels).
+- Face sums are now mirror-exact ((west + east) + (south + north)); results differ from
+  the previous version at round-off level (more after long runs with sea ice).
+- The hooks in `darwin3_changes/` and `mitgcm_changes/` are unchanged.
 
 ## Contents
 

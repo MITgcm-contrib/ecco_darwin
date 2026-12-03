@@ -239,3 +239,10 @@ Some key limitations of package as it stands:
 - The adjoint differentiates through hard switches (heavy-over-light test,
   exact-equality replenish test, `bbl_eta < 1e-4` reset, limiter and speed
   cap); finite differences that cross one see a jump the adjoint does not.
+
+Two-cell host (optional, `bbl_hostMinThk`, m): where the bottommost wet cell is thinner than
+`bbl_hostMinThk` and the cell above is wet, the BBL may also fill that cell. The BBL fills the
+bottom cell first; each of the two levels keeps its own residual water, and the exchange,
+entrainment and brine use the water next to the BBL top. Default 0: one cell. Needs
+`forcing_In_AB = .FALSE.`, the same `dTtracerLev` at all levels, and no `bbl_doPtracers` (not done
+yet). Cone tests: `tests/cone/host/README.md` in the BBL project.

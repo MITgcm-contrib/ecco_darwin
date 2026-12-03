@@ -98,6 +98,21 @@ C     uOut      :: fastest outflow speed of a cell (m/s)
 C     cellT/S   :: cell T/S after this step's BBL tendency
 C     kBotDt    :: tracer time step of the bottommost wet level
 C     diagFld   :: signed face field for diagnostics
+C     Two-cell host (bbl_kTop < bbl_kBot, see bbl_hostMinThk): the BBL
+C     fills the bottom cell (thickness thk) first, then the cell above
+C     (thickness h2). The residual water of each level is kept apart:
+C     a "residual stack", bottom to top, of level-1 then level-2 water.
+C     thkH      :: host thickness (thk, or thk + h2 for a two-cell host)
+C     brT,brS   :: brine T/S content (per area) added to the bottom cell
+C                  this step by pkg/salt_plume and mixed into the BBL
+C     exT,exS   :: mean T/S of the residual water a receiver gives away
+C     exTg,exSg :: the same for two-cell hosts, exchanged (valid in halo)
+C     recvT/S   :: T/S content a donor receives in exchange (two-cell)
+C     eOld      :: bbl_eta before the lateral update of this step
+C     bTOld,bSOld :: bbl_theta/salt before the lateral update of this step
+C     dEtaH     :: entrained thickness of a two-cell host
+C     sumInL    :: limited volume a two-cell host receives (pass 2a-prime)
+C     twoCell   :: the column has a two-cell host
       INTEGER bi, bj
       INTEGER i, j, id, jd, ir, jr, kBot, kLowC1, kLowC2, kl
       _RL     eta0 (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
@@ -123,6 +138,17 @@ C     cellP     :: passive tracer of the cell after this step's tendency
       INTEGER iTr
       _RL     inPtr (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
       _RL     cellP
+C     two-cell host: exPg = residual tracer a receiver gives away
+C     (exchanged), recvP = tracer content a donor receives, bPOld = BBL
+C     tracer before the lateral update
+      _RL     exPg (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy,PTRACERS_num)
+      _RL     recvP (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
+      _RL     bPOld (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
+      _RL     q1P, q2P, o1P, o2P, c1P, c2P, cP, aP, bPF, f1P, fTotP
+      _RL     cDP, wP, dtP
+      _RL     xInP (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
+      _RL     xRcP (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
+      _RL     xTdP (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
 #endif /* ALLOW_PTRACERS */
       _RL     inSalt  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       _RL     bbl_rho1, bbl_rho2, deltaRho, deltaDpt
@@ -135,6 +161,38 @@ C     cellP     :: passive tracer of the cell after this step's tendency
       _RL     rampFld (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       _RL     ramp, fMix, wDet, uOut
       LOGICAL isDonor, resetBBL
+      _RL     thkH    (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     brT (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL     brS (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL     exT     (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     exTg (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL     exSg (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL     exS     (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     recvT   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     recvS   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     eOld    (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     bTOld   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     bSOld   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     dEtaH   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     sumInL  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      LOGICAL twoCell
+C     xSum*     :: zonal-face (west + east) part of the per-cell sums;
+C                  the meridional part (south + north) is added after,
+C                  so that mirror-image cells in x and in y add the
+C                  same numbers in the same order
+      _RL     xSumO (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xSumI (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xInT  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xInS  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xRcT  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xRcS  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xTdT  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xTdS  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     h1, h2, vIn, vOut, xO, vA, s0
+      _RL     q1T, q2T, q1S, q2S, cT, cS, aT, aS
+      _RL     eF, eF1, eF2, bTF, bSF, c1T, c2T, c1S, c2S
+      _RL     f1T, f1S, fTotT, fTotS, w1, r1, r2
+      _RL     o1T, o2T, o1S, o2S, vD, cDT, cDS, aD
 #ifdef ALLOW_DIAGNOSTICS
       _RL     diagFld (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       LOGICAL doDiagTrp, doDiagVel
@@ -179,6 +237,7 @@ C==== Pass 1: vertical detrainment, face directions, replenishment.
           DO j=1-OLy,sNy+OLy
            DO i=1-OLx,sNx+OLx
             bbl_TendPtr(i,j,bi,bj,iTr) = 0. _d 0
+            bbl_TendPtr2(i,j,bi,bj,iTr) = 0. _d 0
            ENDDO
           ENDDO
          ENDDO
@@ -196,6 +255,14 @@ C     and in-situ BBL density.
           tLoc(i,j)   = theta(i,j,kBot,bi,bj)
           sLoc(i,j)   = salt (i,j,kBot,bi,bj)
           thk(i,j)    = drF(kBot) * hFacC(i,j,kBot,bi,bj)
+          thkH(i,j)   = thk(i,j)
+          IF ( bbl_kTop(i,j,bi,bj).LT.bbl_kBot(i,j,bi,bj) )
+     &         thkH(i,j) = thk(i,j)
+     &                   + drF(kBot-1) * hFacC(i,j,kBot-1,bi,bj)
+          brT(i,j,bi,bj) = 0. _d 0
+          brS(i,j,bi,bj) = 0. _d 0
+          bbl_TendTheta2(i,j,bi,bj) = 0. _d 0
+          bbl_TendSalt2 (i,j,bi,bj) = 0. _d 0
           rhoLoc(i,j) = rhoInSitu(i,j,kBot,bi,bj)
           IF ( kBot .EQ. Nr ) THEN
            rhoBBL(i,j) = bbl_rho_nr(i,j,bi,bj)
@@ -270,6 +337,13 @@ C     If model density is higher than BBL then mix instantly.
             ENDIF
 #endif /* ALLOW_PTRACERS */
            ENDIF
+C     two-cell host: with r* (z*) the host thickness changes with the
+C     free surface, so a BBL that filled the host can now be thicker
+C     than it; keep only what fits (the rest becomes cell water, so the
+C     cell content is unchanged)
+           IF ( bbl_kTop(i,j,bi,bj).LT.kBot .AND.
+     &          bbl_eta(i,j,bi,bj).GT.thkH(i,j) )
+     &          bbl_eta(i,j,bi,bj) = thkH(i,j)
           ENDIF
           eta0(i,j,bi,bj) = bbl_eta(i,j,bi,bj)
           dirX(i,j,bi,bj) = 0
@@ -396,8 +470,15 @@ C--   Replenish thickness of interior donor cells, if needed.
           IF ( isDonor .AND.
      &         ( bbl_theta(i,j,bi,bj) .EQ. tLoc(i,j) ) .AND.
      &         ( bbl_salt (i,j,bi,bj) .EQ. sLoc(i,j) ) .AND.
-     &         ( bbl_eta  (i,j,bi,bj) .LT. bbl_initEta ) )
-     &         bbl_eta(i,j,bi,bj) = min ( bbl_initEta, thk(i,j) )
+     &         ( bbl_eta  (i,j,bi,bj) .LT. bbl_initEta ) ) THEN
+C     the BBL takes cell water only from the bottom cell (thk)
+           IF ( bbl_kTop(i,j,bi,bj).LT.bbl_kBot(i,j,bi,bj) ) THEN
+            bbl_eta(i,j,bi,bj) = MAX( bbl_eta(i,j,bi,bj),
+     &                                MIN( bbl_initEta, thk(i,j) ) )
+           ELSE
+            bbl_eta(i,j,bi,bj) = min ( bbl_initEta, thk(i,j) )
+           ENDIF
+          ENDIF
 C     plume-like detrainment: a dense BBL detrains at
 C     bbl_wvel*max(0, 1 - uOut/bbl_uDet), uOut the fastest outflow
 C     speed of the cell, so a stagnant BBL detrains fully and a plume
@@ -472,6 +553,109 @@ C--   end bi,bj loops.
       CALL EXCH_XY_RL( bbl_sclOut, myThid )
       CALL EXCH_XY_RL( bbl_sclIn , myThid )
 
+C==== Pass 2a-prime: two-cell host. The residual water a receiver gives away
+C     is the bottom of its residual stack (level-1 residual first, then
+C     level 2) over the limited volume it takes in. Computed for the
+C     interior cells of each tile, then exchanged, so that a halo
+C     receiver gets the value of its own tile (also on the cube edges).
+C     The faces are summed in the same order as in BBL_FACE_APPLY.
+      IF ( bbl_hostMinThk.GT.0. ) THEN
+      DO bj=myByLo(myThid),myByHi(myThid)
+       DO bi=myBxLo(myThid),myBxHi(myThid)
+        CALL BBL_BOTTOM_STATE( bi, bj,
+     O       tLoc, sLoc, thk, resThk, resTheta, resSalt, rhoLoc, rhoBBL,
+     I       myThid )
+        CALL BBL_RAW_VOLUMES( bi, bj,
+     I       dirX(1-OLx,1-OLy,bi,bj), dirY(1-OLx,1-OLy,bi,bj),
+     I       velX(1-OLx,1-OLy,bi,bj), velY(1-OLx,1-OLy,bi,bj), resThk,
+     O       volX, volY, sumOut, sumIn,
+     I       myThid )
+        DO j=1,sNy
+         DO i=1,sNx+1
+          IF ( dirX(i,j,bi,bj) .EQ. 1 ) THEN
+           volX(i,j) = volX(i,j) * min( bbl_sclOut(i-1,j,bi,bj),
+     &                                      bbl_sclIn(i,j,bi,bj) )
+          ELSEIF ( dirX(i,j,bi,bj) .EQ. -1 ) THEN
+           volX(i,j) = volX(i,j) * min( bbl_sclOut(i,j,bi,bj),
+     &                                      bbl_sclIn(i-1,j,bi,bj) )
+          ENDIF
+         ENDDO
+        ENDDO
+        DO j=1,sNy+1
+         DO i=1,sNx
+          IF ( dirY(i,j,bi,bj) .EQ. 1 ) THEN
+           volY(i,j) = volY(i,j) * min( bbl_sclOut(i,j-1,bi,bj),
+     &                                      bbl_sclIn(i,j,bi,bj) )
+          ELSEIF ( dirY(i,j,bi,bj) .EQ. -1 ) THEN
+           volY(i,j) = volY(i,j) * min( bbl_sclOut(i,j,bi,bj),
+     &                                      bbl_sclIn(i,j-1,bi,bj) )
+          ENDIF
+         ENDDO
+        ENDDO
+        DO j=1-OLy,sNy+OLy
+         DO i=1-OLx,sNx+OLx
+          exTg(i,j,bi,bj) = resTheta(i,j)
+          exSg(i,j,bi,bj) = resSalt (i,j)
+         ENDDO
+        ENDDO
+        DO j=1,sNy
+         DO i=1,sNx
+          IF ( bbl_kTop(i,j,bi,bj).LT.bbl_kBot(i,j,bi,bj) ) THEN
+C     same grouping as in pass 2b: (west + east) + (south + north)
+           vIn  = 0. _d 0
+           vOut = 0. _d 0
+           IF ( dirX(i  ,j,bi,bj).EQ. 1 .AND. volX(i  ,j).GT.0. )
+     &          vIn = vIn + volX(i  ,j)
+           IF ( dirX(i+1,j,bi,bj).EQ.-1 .AND. volX(i+1,j).GT.0. )
+     &          vIn = vIn + volX(i+1,j)
+           IF ( dirY(i,j  ,bi,bj).EQ. 1 .AND. volY(i,j  ).GT.0. )
+     &          vOut = vOut + volY(i,j  )
+           IF ( dirY(i,j+1,bi,bj).EQ.-1 .AND. volY(i,j+1).GT.0. )
+     &          vOut = vOut + volY(i,j+1)
+           sumInL(i,j) = vIn + vOut
+           IF ( sumInL(i,j).GT.0. ) THEN
+            CALL BBL_HOST_STACK( i, j, bi, bj,
+     I           bbl_eta(i,j,bi,bj), bbl_theta(i,j,bi,bj),
+     I           bbl_salt(i,j,bi,bj), brT(i,j,bi,bj), brS(i,j,bi,bj),
+     O           h1, h2, r1, r2, q1T, q2T, q1S, q2S,
+     O           o1T, o2T, o1S, o2S,
+     I           myThid )
+            vIn = sumInL(i,j)*recip_rA(i,j,bi,bj)
+            CALL BBL_STACK_SLICE( zeroRL, vIn, r1, r2, q1T, q2T, cT )
+            CALL BBL_STACK_SLICE( zeroRL, vIn, r1, r2, q1S, q2S, cS )
+            exTg(i,j,bi,bj) = cT/vIn
+            exSg(i,j,bi,bj) = cS/vIn
+#ifdef ALLOW_PTRACERS
+            IF ( bbl_doPtracers ) THEN
+             kBot = bbl_kBot(i,j,bi,bj)
+             DO iTr=1,PTRACERS_numInUse
+              CALL BBL_HOST_STACK1( h1, h2, bbl_eta(i,j,bi,bj),
+     I             bbl_ptr(i,j,bi,bj,iTr),
+     I             pTracer(i,j,kBot,bi,bj,iTr)*h1,
+     I             pTracer(i,j,kBot-1,bi,bj,iTr)*h2,
+     O             r1, r2, q1P, q2P, o1P, o2P )
+              CALL BBL_STACK_SLICE( zeroRL, vIn, r1, r2, q1P, q2P, cP )
+              exPg(i,j,bi,bj,iTr) = cP/vIn
+             ENDDO
+            ENDIF
+#endif /* ALLOW_PTRACERS */
+           ENDIF
+          ENDIF
+         ENDDO
+        ENDDO
+       ENDDO
+      ENDDO
+      CALL EXCH_XY_RL( exTg, myThid )
+      CALL EXCH_XY_RL( exSg, myThid )
+#ifdef ALLOW_PTRACERS
+      IF ( bbl_doPtracers ) THEN
+       DO iTr=1,PTRACERS_numInUse
+        CALL EXCH_XY_RL( exPg(1-OLx,1-OLy,1,1,iTr), myThid )
+       ENDDO
+      ENDIF
+#endif /* ALLOW_PTRACERS */
+      ENDIF
+
 C==== Pass 2b: limited face volumes and simultaneous update of all
 C     interior cells.
       DO bj=myByLo(myThid),myByHi(myThid)
@@ -488,6 +672,10 @@ C     interior cells.
         DO j=1-OLy,sNy+OLy
          DO i=1-OLx,sNx+OLx
           wEnt(i,j) = 0. _d 0
+          thkH(i,j) = thk(i,j)
+          kBot = bbl_kBot(i,j,bi,bj)
+          IF ( bbl_kTop(i,j,bi,bj).LT.kBot ) thkH(i,j) = thk(i,j)
+     &         + drF(kBot-1) * hFacC(i,j,kBot-1,bi,bj)
          ENDDO
         ENDDO
 
@@ -574,6 +762,19 @@ C     increasing i or j.
         ENDIF
 #endif /* ALLOW_DIAGNOSTICS */
 
+C--   Residual water a receiver gives away: resTheta/Salt, or for a
+C     two-cell host exTg/exSg (pass 2a-prime, valid in halo).
+        DO j=1-OLy,sNy+OLy
+         DO i=1-OLx,sNx+OLx
+          exT(i,j) = resTheta(i,j)
+          exS(i,j) = resSalt (i,j)
+          IF ( bbl_kTop(i,j,bi,bj).LT.bbl_kBot(i,j,bi,bj) ) THEN
+           exT(i,j) = exTg(i,j,bi,bj)
+           exS(i,j) = exSg(i,j,bi,bj)
+          ENDIF
+         ENDDO
+        ENDDO
+
 C--   Tracer tendencies of the bottommost wet cell, and volume and
 C     content that each interior cell gives away and receives.
 C     Exchanging dVol of donor bbl water against dVol of receiver
@@ -584,6 +785,9 @@ C     residual water moves dVol*(bblTracer_d - resTracer_r).
           sumIn  (i,j) = 0. _d 0
           inTheta(i,j) = 0. _d 0
           inSalt (i,j) = 0. _d 0
+          recvT  (i,j) = 0. _d 0
+          recvS  (i,j) = 0. _d 0
+          dEtaH  (i,j) = 0. _d 0
          ENDDO
         ENDDO
 #ifdef ALLOW_PTRACERS
@@ -592,6 +796,7 @@ C     residual water moves dVol*(bblTracer_d - resTracer_r).
           DO j=1,sNy
            DO i=1,sNx
             inPtr(i,j,iTr) = 0. _d 0
+            recvP(i,j,iTr) = 0. _d 0
            ENDDO
           ENDDO
          ENDDO
@@ -609,18 +814,56 @@ C     residual water moves dVol*(bblTracer_d - resTracer_r).
            ENDIF
            CALL BBL_FACE_APPLY(
      I          volX(i,j), id, j, ir, j, bi, bj,
-     I          thk, resTheta, resSalt,
-     U          sumOut, sumIn, inTheta, inSalt,
+     I          thk, exT, exS,
+     U          sumOut, sumIn, inTheta, inSalt, recvT, recvS,
      I          myThid )
 #ifdef ALLOW_PTRACERS
            IF ( bbl_doPtracers ) CALL BBL_FACE_APPLY_PTR(
-     I          volX(i,j), id, j, ir, j, bi, bj, thk, resThk,
-     U          inPtr,
+     I          volX(i,j), id, j, ir, j, bi, bj, thk, resThk, exPg,
+     U          inPtr, recvP,
      I          myThid )
 #endif /* ALLOW_PTRACERS */
           ENDIF
          ENDDO
         ENDDO
+C     keep the zonal-face part and restart the sums for the meridional
+C     faces (see xSum*)
+        DO j=1,sNy
+         DO i=1,sNx
+          xSumO(i,j) = sumOut (i,j)
+          xSumI(i,j) = sumIn  (i,j)
+          xInT (i,j) = inTheta(i,j)
+          xInS (i,j) = inSalt (i,j)
+          xRcT (i,j) = recvT  (i,j)
+          xRcS (i,j) = recvS  (i,j)
+          xTdT (i,j) = bbl_TendTheta(i,j,bi,bj)
+          xTdS (i,j) = bbl_TendSalt (i,j,bi,bj)
+          sumOut (i,j) = 0. _d 0
+          sumIn  (i,j) = 0. _d 0
+          inTheta(i,j) = 0. _d 0
+          inSalt (i,j) = 0. _d 0
+          recvT  (i,j) = 0. _d 0
+          recvS  (i,j) = 0. _d 0
+          bbl_TendTheta(i,j,bi,bj) = 0. _d 0
+          bbl_TendSalt (i,j,bi,bj) = 0. _d 0
+         ENDDO
+        ENDDO
+#ifdef ALLOW_PTRACERS
+        IF ( bbl_doPtracers ) THEN
+         DO iTr=1,PTRACERS_numInUse
+          DO j=1,sNy
+           DO i=1,sNx
+            xInP(i,j,iTr) = inPtr(i,j,iTr)
+            xRcP(i,j,iTr) = recvP(i,j,iTr)
+            xTdP(i,j,iTr) = bbl_TendPtr(i,j,bi,bj,iTr)
+            inPtr(i,j,iTr) = 0. _d 0
+            recvP(i,j,iTr) = 0. _d 0
+            bbl_TendPtr(i,j,bi,bj,iTr) = 0. _d 0
+           ENDDO
+          ENDDO
+         ENDDO
+        ENDIF
+#endif /* ALLOW_PTRACERS */
         DO j=1,sNy+1
          DO i=1,sNx
           IF ( volY(i,j) .GT. 0. ) THEN
@@ -633,18 +876,67 @@ C     residual water moves dVol*(bblTracer_d - resTracer_r).
            ENDIF
            CALL BBL_FACE_APPLY(
      I          volY(i,j), i, jd, i, jr, bi, bj,
-     I          thk, resTheta, resSalt,
-     U          sumOut, sumIn, inTheta, inSalt,
+     I          thk, exT, exS,
+     U          sumOut, sumIn, inTheta, inSalt, recvT, recvS,
      I          myThid )
 #ifdef ALLOW_PTRACERS
            IF ( bbl_doPtracers ) CALL BBL_FACE_APPLY_PTR(
-     I          volY(i,j), i, jd, i, jr, bi, bj, thk, resThk,
-     U          inPtr,
+     I          volY(i,j), i, jd, i, jr, bi, bj, thk, resThk, exPg,
+     U          inPtr, recvP,
      I          myThid )
 #endif /* ALLOW_PTRACERS */
           ENDIF
          ENDDO
         ENDDO
+C     total = (west + east) + (south + north)
+        DO j=1,sNy
+         DO i=1,sNx
+          sumOut (i,j) = xSumO(i,j) + sumOut (i,j)
+          sumIn  (i,j) = xSumI(i,j) + sumIn  (i,j)
+          inTheta(i,j) = xInT (i,j) + inTheta(i,j)
+          inSalt (i,j) = xInS (i,j) + inSalt (i,j)
+          recvT  (i,j) = xRcT (i,j) + recvT  (i,j)
+          recvS  (i,j) = xRcS (i,j) + recvS  (i,j)
+          bbl_TendTheta(i,j,bi,bj) = xTdT(i,j)
+     &                             + bbl_TendTheta(i,j,bi,bj)
+          bbl_TendSalt (i,j,bi,bj) = xTdS(i,j)
+     &                             + bbl_TendSalt (i,j,bi,bj)
+         ENDDO
+        ENDDO
+#ifdef ALLOW_PTRACERS
+        IF ( bbl_doPtracers ) THEN
+         DO iTr=1,PTRACERS_numInUse
+          DO j=1,sNy
+           DO i=1,sNx
+            inPtr(i,j,iTr) = xInP(i,j,iTr) + inPtr(i,j,iTr)
+            recvP(i,j,iTr) = xRcP(i,j,iTr) + recvP(i,j,iTr)
+            bbl_TendPtr(i,j,bi,bj,iTr) = xTdP(i,j,iTr)
+     &                                 + bbl_TendPtr(i,j,bi,bj,iTr)
+           ENDDO
+          ENDDO
+         ENDDO
+        ENDIF
+#endif /* ALLOW_PTRACERS */
+
+C--   Two-cell host: keep the BBL state before the lateral update.
+        DO j=1,sNy
+         DO i=1,sNx
+          eOld (i,j) = bbl_eta  (i,j,bi,bj)
+          bTOld(i,j) = bbl_theta(i,j,bi,bj)
+          bSOld(i,j) = bbl_salt (i,j,bi,bj)
+         ENDDO
+        ENDDO
+#ifdef ALLOW_PTRACERS
+        IF ( bbl_doPtracers ) THEN
+         DO iTr=1,PTRACERS_numInUse
+          DO j=1,sNy
+           DO i=1,sNx
+            bPOld(i,j,iTr) = bbl_ptr(i,j,bi,bj,iTr)
+           ENDDO
+          ENDDO
+         ENDDO
+        ENDIF
+#endif /* ALLOW_PTRACERS */
 
 C--   Adjust bbl thickness and tracer properties of interior cells.
         DO j=1,sNy
@@ -727,7 +1019,13 @@ C     stable adjoint: no sensitivity through the entrainment speed
          DO j=1,sNy
           DO i=1,sNx
            kBot = bbl_kBot(i,j,bi,bj)
-           IF ( kBot.GT.0 .AND. bbl_eta(i,j,bi,bj).GT.0. ) THEN
+           twoCell = bbl_kTop(i,j,bi,bj).LT.kBot
+           IF ( twoCell .AND. bbl_eta(i,j,bi,bj).GT.0. ) THEN
+C     two-cell host: entrain from the residual stack in the final
+C     host update below
+            dEtaH(i,j) = MAX( 0. _d 0, MIN( wEnt(i,j)*dTtracerLev(kBot),
+     &                        thkH(i,j) - bbl_eta(i,j,bi,bj) ) )
+           ELSEIF ( kBot.GT.0 .AND. bbl_eta(i,j,bi,bj).GT.0. ) THEN
             kBotDt = dTtracerLev(kBot)
             dEta = MIN( wEnt(i,j)*kBotDt,
      &                  thk(i,j) - bbl_eta(i,j,bi,bj) )
@@ -765,6 +1063,167 @@ C     residual water after this step's BBL tendency of the cell
           ENDDO
          ENDDO
         ENDIF
+C--   Two-cell host: BBL entrainment and the T/S of both host levels.
+C     The residual stack after the lateral exchange is, bottom to top:
+C     the water received from receivers (vOut, content recvT/S), then
+C     the frozen residual stack without its lowest vIn (given away).
+C     Entrainment takes dEtaH from the bottom of that stack. The final
+C     BBL (bottom up, uniform T/S) and the remaining stack then fill
+C     the two levels, and the tendencies follow from the change of
+C     each level content. The bottom level also gets the brine
+C     content brT/brS from pkg/salt_plume, so it is included here.
+        DO j=1,sNy
+         DO i=1,sNx
+          kBot = bbl_kBot(i,j,bi,bj)
+          IF ( bbl_kTop(i,j,bi,bj).LT.kBot .AND. ( sumOut(i,j).GT.0.
+     &         .OR. sumIn(i,j).GT.0. .OR. dEtaH(i,j).GT.0.
+     &         .OR. brT(i,j,bi,bj).NE.0. .OR. brS(i,j,bi,bj).NE.0. ) )
+     &         THEN
+           kBotDt = dTtracerLev(kBot)
+           CALL BBL_HOST_STACK( i, j, bi, bj,
+     I          eOld(i,j), bTOld(i,j), bSOld(i,j),
+     I          brT(i,j,bi,bj), brS(i,j,bi,bj),
+     O          h1, h2, r1, r2, q1T, q2T, q1S, q2S,
+     O          o1T, o2T, o1S, o2S,
+     I          myThid )
+C     level contents (per area) at the start of the step, with brine
+           c1T = tLoc(i,j)*h1 + brT(i,j,bi,bj)
+           c1S = sLoc(i,j)*h1 + brS(i,j,bi,bj)
+           c2T = theta(i,j,kBot-1,bi,bj)*h2
+           c2S = salt (i,j,kBot-1,bi,bj)*h2
+           vIn  = sumIn (i,j)*recip_rA(i,j,bi,bj)
+           vOut = sumOut(i,j)*recip_rA(i,j,bi,bj)
+C     a BBL thinner than 1e-4 m after the lateral update was reset above
+C     (bbl_eta = 0): its water (vD, content cDT/cDS) joins the bottom of
+C     the residual stack
+           vD  = 0. _d 0
+           cDT = 0. _d 0
+           cDS = 0. _d 0
+           IF ( bbl_eta(i,j,bi,bj).EQ.0. ) THEN
+            vD = MAX( 0. _d 0, eOld(i,j) - vOut + vIn )
+            IF ( vD.GT.0. ) THEN
+             cDT = ( eOld(i,j) - vOut )*bTOld(i,j)
+     &           + inTheta(i,j)*recip_rA(i,j,bi,bj)
+             cDS = ( eOld(i,j) - vOut )*bSOld(i,j)
+     &           + inSalt (i,j)*recip_rA(i,j,bi,bj)
+            ENDIF
+           ENDIF
+C     entrained water: first from the received water, then from the
+C     frozen stack above what was given away
+           xO = MIN( dEtaH(i,j), vOut )
+           aT = 0. _d 0
+           aS = 0. _d 0
+           IF ( vOut.GT.0. ) THEN
+            aT = recvT(i,j)*recip_rA(i,j,bi,bj)/vOut
+            aS = recvS(i,j)*recip_rA(i,j,bi,bj)/vOut
+           ENDIF
+           s0 = vIn + dEtaH(i,j) - xO
+           CALL BBL_STACK_SLICE( vIn, dEtaH(i,j)-xO, r1, r2,
+     &                           q1T, q2T, cT )
+           CALL BBL_STACK_SLICE( vIn, dEtaH(i,j)-xO, r1, r2,
+     &                           q1S, q2S, cS )
+C     final BBL (after the lateral update above, plus entrainment)
+           eF = bbl_eta(i,j,bi,bj) + dEtaH(i,j)
+           IF ( eF.GT.0. ) THEN
+            bTF = ( bbl_eta(i,j,bi,bj)*bbl_theta(i,j,bi,bj)
+     &            + xO*aT + cT ) / eF
+            bSF = ( bbl_eta(i,j,bi,bj)*bbl_salt (i,j,bi,bj)
+     &            + xO*aS + cS ) / eF
+           ELSE
+            bTF = bbl_theta(i,j,bi,bj)
+            bSF = bbl_salt (i,j,bi,bj)
+           ENDIF
+           eF1 = MIN( eF, h1 )
+           eF2 = MAX( 0. _d 0, eF - h1 )
+C     remaining stack: reset BBL water (vD), received water left (vA),
+C     then the frozen stack from s0 up; its lowest w1 = h1 - eF1 fills
+C     level 1
+           vA = vOut - xO
+           w1 = h1 - eF1
+           CALL BBL_STACK_SLICE( s0, r1+r2-s0, r1, r2, q1T, q2T, fTotT )
+           CALL BBL_STACK_SLICE( s0, r1+r2-s0, r1, r2, q1S, q2S, fTotS )
+           fTotT = fTotT + vA*aT + cDT
+           fTotS = fTotS + vA*aS + cDS
+           f1T = 0. _d 0
+           f1S = 0. _d 0
+           IF ( vD.GT.0. ) THEN
+            aD  = MIN( w1, vD )
+            f1T = aD*cDT/vD
+            f1S = aD*cDS/vD
+            w1  = w1 - aD
+           ENDIF
+           f1T = f1T + MIN( w1, vA )*aT
+           f1S = f1S + MIN( w1, vA )*aS
+           IF ( w1.GT.vA ) THEN
+            CALL BBL_STACK_SLICE( s0, w1-vA, r1, r2, q1T, q2T, cT )
+            CALL BBL_STACK_SLICE( s0, w1-vA, r1, r2, q1S, q2S, cS )
+            f1T = f1T + cT
+            f1S = f1S + cS
+           ENDIF
+C     content outside the stack (o_k) stays in level k
+           f1T   = f1T   + o1T
+           f1S   = f1S   + o1S
+           fTotT = fTotT + o1T + o2T
+           fTotS = fTotS + o1S + o2S
+           bbl_TendTheta (i,j,bi,bj) = ( bTF*eF1 + f1T - c1T )
+     &                                 / ( h1*kBotDt )
+           bbl_TendSalt  (i,j,bi,bj) = ( bSF*eF1 + f1S - c1S )
+     &                                 / ( h1*kBotDt )
+           bbl_TendTheta2(i,j,bi,bj) = ( bTF*eF2 + fTotT - f1T - c2T )
+     &                                 / ( h2*kBotDt )
+           bbl_TendSalt2 (i,j,bi,bj) = ( bSF*eF2 + fTotS - f1S - c2S )
+     &                                 / ( h2*kBotDt )
+#ifdef ALLOW_PTRACERS
+C     passive tracers: the same host update as T/S
+           IF ( bbl_doPtracers ) THEN
+            dtP = PTRACERS_dTLev(kBot)
+            DO iTr=1,PTRACERS_numInUse
+             c1P = pTracer(i,j,kBot  ,bi,bj,iTr)*h1
+             c2P = pTracer(i,j,kBot-1,bi,bj,iTr)*h2
+             CALL BBL_HOST_STACK1( h1, h2, eOld(i,j), bPOld(i,j,iTr),
+     I            c1P, c2P,
+     O            r1, r2, q1P, q2P, o1P, o2P )
+             aP = 0. _d 0
+             IF ( vOut.GT.0. )
+     &            aP = recvP(i,j,iTr)*recip_rA(i,j,bi,bj)/vOut
+             CALL BBL_STACK_SLICE( vIn, dEtaH(i,j)-xO, r1, r2,
+     &                             q1P, q2P, cP )
+             bPF = bbl_ptr(i,j,bi,bj,iTr)
+             IF ( eF.GT.0. ) bPF = ( bbl_eta(i,j,bi,bj)
+     &            *bbl_ptr(i,j,bi,bj,iTr) + xO*aP + cP ) / eF
+             cDP = 0. _d 0
+             IF ( vD.GT.0. ) cDP = ( eOld(i,j) - vOut )*bPOld(i,j,iTr)
+     &                           + inPtr(i,j,iTr)*recip_rA(i,j,bi,bj)
+             CALL BBL_STACK_SLICE( s0, r1+r2-s0, r1, r2,
+     &                             q1P, q2P, fTotP )
+             fTotP = fTotP + vA*aP + cDP + o1P + o2P
+             wP  = h1 - eF1
+             f1P = 0. _d 0
+             IF ( vD.GT.0. ) THEN
+              f1P = MIN( wP, vD )*cDP/vD
+              wP  = wP - MIN( wP, vD )
+             ENDIF
+             f1P = f1P + MIN( wP, vA )*aP
+             IF ( wP.GT.vA ) THEN
+              CALL BBL_STACK_SLICE( s0, wP-vA, r1, r2, q1P, q2P, cP )
+              f1P = f1P + cP
+             ENDIF
+             f1P = f1P + o1P
+             bbl_TendPtr (i,j,bi,bj,iTr) = ( bPF*eF1 + f1P - c1P )
+     &                                     / ( h1*dtP )
+             bbl_TendPtr2(i,j,bi,bj,iTr) = ( bPF*eF2 + fTotP - f1P
+     &                                       - c2P ) / ( h2*dtP )
+             bbl_ptr(i,j,bi,bj,iTr) = bPF
+            ENDDO
+           ENDIF
+#endif /* ALLOW_PTRACERS */
+           bbl_eta  (i,j,bi,bj) = eF
+           bbl_theta(i,j,bi,bj) = bTF
+           bbl_salt (i,j,bi,bj) = bSF
+          ENDIF
+         ENDDO
+        ENDDO
+
 #ifdef ALLOW_DIAGNOSTICS
         IF ( useDiagnostics ) CALL DIAGNOSTICS_FILL( wEnt, 'BBLwEnt ',
      &                                   0, 1, 2, bi, bj, myThid )
@@ -779,11 +1238,17 @@ C--   end bi,bj loops.
       CALL EXCH_XY_RL( bbl_salt     , myThid )
       CALL EXCH_XY_RL( bbl_TendTheta, myThid )
       CALL EXCH_XY_RL( bbl_TendSalt , myThid )
+      IF ( bbl_hostMinThk.GT.0. ) THEN
+       CALL EXCH_XY_RL( bbl_TendTheta2, myThid )
+       CALL EXCH_XY_RL( bbl_TendSalt2 , myThid )
+      ENDIF
 #ifdef ALLOW_PTRACERS
       IF ( bbl_doPtracers ) THEN
        DO iTr=1,PTRACERS_numInUse
         CALL EXCH_XY_RL( bbl_ptr    (1-OLx,1-OLy,1,1,iTr), myThid )
         CALL EXCH_XY_RL( bbl_TendPtr(1-OLx,1-OLy,1,1,iTr), myThid )
+        IF ( bbl_hostMinThk.GT.0. )
+     &   CALL EXCH_XY_RL( bbl_TendPtr2(1-OLx,1-OLy,1,1,iTr), myThid )
        ENDDO
       ENDIF
 #endif /* ALLOW_PTRACERS */
@@ -811,6 +1276,18 @@ C     volume-weighted sum of its tendencies over the domain should be 0.
      &                     + ABS(bbl_TendTheta(i,j,bi,bj))*vol
            tileAbsS(bi,bj) = tileAbsS(bi,bj)
      &                     + ABS(bbl_TendSalt(i,j,bi,bj))*vol
+           IF ( bbl_kTop(i,j,bi,bj).LT.k ) THEN
+            vol = rA(i,j,bi,bj)*drF(k-1)*hFacC(i,j,k-1,bi,bj)
+     &          * dTtracerLev(k-1)
+            tileSumT(bi,bj) = tileSumT(bi,bj)
+     &                      + bbl_TendTheta2(i,j,bi,bj)*vol
+            tileSumS(bi,bj) = tileSumS(bi,bj)
+     &                      + bbl_TendSalt2(i,j,bi,bj)*vol
+            tileAbsT(bi,bj) = tileAbsT(bi,bj)
+     &                      + ABS(bbl_TendTheta2(i,j,bi,bj))*vol
+            tileAbsS(bi,bj) = tileAbsS(bi,bj)
+     &                      + ABS(bbl_TendSalt2(i,j,bi,bj))*vol
+           ENDIF
           ENDIF
          ENDDO
         ENDDO
@@ -844,6 +1321,14 @@ C     volume-weighted sum of its tendencies over the domain should be 0.
      &                       + bbl_TendPtr(i,j,bi,bj,iTr)*vol
              tileAbsT(bi,bj) = tileAbsT(bi,bj)
      &                       + ABS(bbl_TendPtr(i,j,bi,bj,iTr))*vol
+             IF ( bbl_kTop(i,j,bi,bj).LT.k ) THEN
+              vol = rA(i,j,bi,bj)*drF(k-1)*hFacC(i,j,k-1,bi,bj)
+     &            * PTRACERS_dTLev(k-1)
+              tileSumT(bi,bj) = tileSumT(bi,bj)
+     &                        + bbl_TendPtr2(i,j,bi,bj,iTr)*vol
+              tileAbsT(bi,bj) = tileAbsT(bi,bj)
+     &                        + ABS(bbl_TendPtr2(i,j,bi,bj,iTr))*vol
+             ENDIF
             ENDIF
            ENDDO
           ENDDO
@@ -873,7 +1358,7 @@ C     !INTERFACE:
       SUBROUTINE BBL_FACE_APPLY(
      I        dVol, id, jd, ir, jr, bi, bj,
      I        thk, resTheta, resSalt,
-     U        sumOut, sumIn, inTheta, inSalt,
+     U        sumOut, sumIn, inTheta, inSalt, recvT, recvS,
      I        myThid )
 
 C     !DESCRIPTION:
@@ -903,6 +1388,7 @@ C     sumOut    :: total volume a cell gives away
 C     sumIn     :: total volume a cell receives
 C     inTheta   :: received theta content
 C     inSalt    :: received salt content
+C     recvT,S   :: T/S content of the residual water a donor receives
 C     myThid    :: my Thread Id number
       _RL     dVol
       INTEGER id, jd, ir, jr, bi, bj
@@ -913,6 +1399,8 @@ C     myThid    :: my Thread Id number
       _RL     sumIn   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       _RL     inTheta (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       _RL     inSalt  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     recvT   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     recvS   (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       INTEGER myThid
 CEOP
 
@@ -940,6 +1428,8 @@ C     (conservative, and consistent with the bbl_eta update).
        bbl_TendSalt (id,jd,bi,bj) = bbl_TendSalt (id,jd,bi,bj)
      &      - tendS / rA(id,jd,bi,bj) / thk(id,jd)
        sumOut(id,jd) = sumOut(id,jd) + dVol
+       recvT (id,jd) = recvT (id,jd) + dVol*resTheta(ir,jr)
+       recvS (id,jd) = recvS (id,jd) + dVol*resSalt (ir,jr)
       ENDIF
       IF ( inR ) THEN
        tendT = dVol * (bbl_theta(id,jd,bi,bj) - resTheta(ir,jr)) / dtR
@@ -992,6 +1482,7 @@ CEOP
 
 C     !LOCAL VARIABLES:
       INTEGER i, j, kBot
+      _RL     h2
 
         DO j=1-OLy,sNy+OLy
          DO i=1-OLx,sNx+OLx
@@ -999,6 +1490,23 @@ C     !LOCAL VARIABLES:
           tLoc(i,j)   = theta(i,j,kBot,bi,bj)
           sLoc(i,j)   = salt (i,j,kBot,bi,bj)
           thk(i,j)    = drF(kBot) * hFacC(i,j,kBot,bi,bj)
+          IF ( bbl_kTop(i,j,bi,bj).LT.bbl_kBot(i,j,bi,bj) ) THEN
+C     two-cell host: residual volume and mean T/S over both cells
+           h2 = drF(kBot-1) * hFacC(i,j,kBot-1,bi,bj)
+           resThk(i,j) = thk(i,j) + h2 - bbl_eta(i,j,bi,bj)
+           IF ( resThk(i,j).GT.0. ) THEN
+            resTheta(i,j) = ( tLoc(i,j)*thk(i,j)
+     &           + theta(i,j,kBot-1,bi,bj)*h2
+     &           - bbl_theta(i,j,bi,bj)*bbl_eta(i,j,bi,bj) )/resThk(i,j)
+            resSalt (i,j) = ( sLoc(i,j)*thk(i,j)
+     &           + salt (i,j,kBot-1,bi,bj)*h2
+     &           - bbl_salt (i,j,bi,bj)*bbl_eta(i,j,bi,bj) )/resThk(i,j)
+           ELSE
+            resThk  (i,j) = 0. _d 0
+            resTheta(i,j) = tLoc(i,j)
+            resSalt (i,j) = sLoc(i,j)
+           ENDIF
+          ELSE
           resThk(i,j) = thk(i,j) - bbl_eta(i,j,bi,bj)
           IF ( bbl_kBot(i,j,bi,bj).GT.0 .AND. resThk(i,j).GT.0. ) THEN
            resTheta(i,j) = ( tLoc(i,j)*thk(i,j)
@@ -1009,6 +1517,7 @@ C     !LOCAL VARIABLES:
            resThk  (i,j) = 0. _d 0
            resTheta(i,j) = tLoc(i,j)
            resSalt (i,j) = sLoc(i,j)
+          ENDIF
           ENDIF
           rhoLoc(i,j) = rhoInSitu(i,j,kBot,bi,bj)
           IF ( kBot .EQ. Nr ) THEN
@@ -1059,7 +1568,11 @@ C     !INPUT/OUTPUT PARAMETERS:
 CEOP
 
 C     !LOCAL VARIABLES:
+C     xO, xI    :: zonal-face part of sumOut, sumIn (summed first, then
+C                  the meridional part is added: mirror-exact in x, y)
       INTEGER i, j, id, jd, ir, jr
+      _RL     xO (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+      _RL     xI (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
 
       DO j=1-OLy,sNy+OLy
        DO i=1-OLx,sNx+OLx
@@ -1093,6 +1606,14 @@ C     the receiver residual volume (as in the original scheme).
           ENDIF
          ENDDO
         ENDDO
+        DO j=1-OLy,sNy+OLy
+         DO i=1-OLx,sNx+OLx
+          xO(i,j) = sumOut(i,j)
+          xI(i,j) = sumIn (i,j)
+          sumOut(i,j) = 0. _d 0
+          sumIn (i,j) = 0. _d 0
+         ENDDO
+        ENDDO
         DO j=2-OLy,sNy+OLy
          DO i=1-OLx,sNx+OLx
           IF ( dirY(i,j) .NE. 0 ) THEN
@@ -1113,6 +1634,12 @@ C     the receiver residual volume (as in the original scheme).
           ENDIF
          ENDDO
         ENDDO
+        DO j=1-OLy,sNy+OLy
+         DO i=1-OLx,sNx+OLx
+          sumOut(i,j) = xO(i,j) + sumOut(i,j)
+          sumIn (i,j) = xI(i,j) + sumIn (i,j)
+         ENDDO
+        ENDDO
 
       RETURN
       END
@@ -1123,8 +1650,8 @@ C     !ROUTINE: BBL_FACE_APPLY_PTR
 
 C     !INTERFACE:
       SUBROUTINE BBL_FACE_APPLY_PTR(
-     I        dVol, id, jd, ir, jr, bi, bj, thk, resThk,
-     U        inPtr,
+     I        dVol, id, jd, ir, jr, bi, bj, thk, resThk, exPg,
+     U        inPtr, recvP,
      I        myThid )
 
 C     !DESCRIPTION:
@@ -1155,16 +1682,20 @@ C     ir,jr     :: receiver cell indices
 C     bi,bj     :: tile indices
 C     thk       :: thickness of bottommost wet grid cell
 C     resThk    :: thickness of residual (non-BBL) volume
+C     exPg      :: residual tracer a two-cell host receiver gives away
 C     inPtr     :: received passive tracer content
+C     recvP     :: tracer content of the residual water a donor receives
 C     myThid    :: my Thread Id number
       _RL     dVol
       INTEGER id, jd, ir, jr, bi, bj
       _RL     thk     (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       _RL     resThk  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
 #ifdef ALLOW_PTRACERS
+      _RL     exPg (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy,PTRACERS_num)
       _RL     inPtr   (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
+      _RL     recvP   (1-OLx:sNx+OLx,1-OLy:sNy+OLy,PTRACERS_num)
 #else
-      _RL     inPtr(1)
+      _RL     exPg(1), inPtr(1), recvP(1)
 #endif
       INTEGER myThid
 CEOP
@@ -1194,7 +1725,10 @@ C     same expressions as resTheta in BBL_BOTTOM_STATE
        ELSE
         resP = pTracer(ir,jr,kR,bi,bj,iTr)
        ENDIF
+       IF ( bbl_kTop(ir,jr,bi,bj).LT.bbl_kBot(ir,jr,bi,bj) )
+     &      resP = exPg(ir,jr,bi,bj,iTr)
        IF ( inD ) THEN
+        recvP(id,jd,iTr) = recvP(id,jd,iTr) + dVol*resP
         tendP = dVol * (bbl_ptr(id,jd,bi,bj,iTr) - resP)
      &        / PTRACERS_dTLev(kD)
         bbl_TendPtr(id,jd,bi,bj,iTr) = bbl_TendPtr(id,jd,bi,bj,iTr)
@@ -1210,6 +1744,167 @@ C     same expressions as resTheta in BBL_BOTTOM_STATE
        ENDIF
       ENDDO
 #endif /* ALLOW_PTRACERS */
+
+      RETURN
+      END
+
+C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
+CBOP
+C     !ROUTINE: BBL_HOST_STACK
+
+C     !INTERFACE:
+      SUBROUTINE BBL_HOST_STACK( i, j, bi, bj,
+     I        eta, bT, bS, brT, brS,
+     O        h1, h2, r1, r2, q1T, q2T, q1S, q2S,
+     O        o1T, o2T, o1S, o2S,
+     I        myThid )
+
+C     !DESCRIPTION:
+C     Residual stack of a two-cell BBL host (levels kBot-1 and kBot).
+C     The BBL (thickness eta, T/S bT/bS) fills the bottom cell first.
+C     Level k keeps residual thickness r_k and T/S content q_k (per
+C     area); the bottom cell content includes the brine brT/brS.
+C     A level that the BBL fills to round-off (r_k < 1e-9 of the cell)
+C     has no residual water: its content (o_k, per area: round-off, or
+C     a mismatch from other processes) stays in level k and is not
+C     exchanged, so the host conserves T/S exactly. Only round-off may
+C     be cut here: a larger cut takes real residual water out of the
+C     volume budget of the stack (cone test: S out of range).
+
+C     !USES:
+      IMPLICIT NONE
+#include "SIZE.h"
+#include "EEPARAMS.h"
+#include "PARAMS.h"
+#include "GRID.h"
+#include "DYNVARS.h"
+#include "BBL.h"
+
+C     !INPUT/OUTPUT PARAMETERS:
+      INTEGER i, j, bi, bj, myThid
+      _RL     eta, bT, bS, brT, brS
+      _RL     h1, h2, r1, r2, q1T, q2T, q1S, q2S
+      _RL     o1T, o2T, o1S, o2S
+CEOP
+
+C     !LOCAL VARIABLES:
+      INTEGER kBot
+      _RL     e1, e2, t1, t2, s1, s2
+
+      kBot = bbl_kBot(i,j,bi,bj)
+      h1 = drF(kBot  ) * hFacC(i,j,kBot  ,bi,bj)
+      h2 = drF(kBot-1) * hFacC(i,j,kBot-1,bi,bj)
+      e1 = MIN( eta, h1 )
+      e2 = MIN( MAX( 0. _d 0, eta - h1 ), h2 )
+      r1 = h1 - e1
+      r2 = h2 - e2
+      IF ( r1.LT.1. _d -9*h1 ) r1 = 0. _d 0
+      IF ( r2.LT.1. _d -9*h2 ) r2 = 0. _d 0
+      t1 = theta(i,j,kBot  ,bi,bj)*h1 + brT
+      s1 = salt (i,j,kBot  ,bi,bj)*h1 + brS
+      t2 = theta(i,j,kBot-1,bi,bj)*h2
+      s2 = salt (i,j,kBot-1,bi,bj)*h2
+      q1T = t1 - bT*e1
+      q1S = s1 - bS*e1
+      q2T = t2 - bT*e2
+      q2S = s2 - bS*e2
+      o1T = 0. _d 0
+      o1S = 0. _d 0
+      o2T = 0. _d 0
+      o2S = 0. _d 0
+      IF ( r1.EQ.0. ) THEN
+       o1T = q1T
+       o1S = q1S
+       q1T = 0. _d 0
+       q1S = 0. _d 0
+      ENDIF
+      IF ( r2.EQ.0. ) THEN
+       o2T = q2T
+       o2S = q2S
+       q2T = 0. _d 0
+       q2S = 0. _d 0
+      ENDIF
+
+      RETURN
+      END
+
+C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
+CBOP
+C     !ROUTINE: BBL_STACK_SLICE
+
+C     !INTERFACE:
+      SUBROUTINE BBL_STACK_SLICE( s0, v, r1, r2, q1, q2, cont )
+
+C     !DESCRIPTION:
+C     Tracer content (per area) of the slice [s0, s0+v] of a residual
+C     stack: level-1 water (thickness r1, content q1) at the bottom,
+C     level-2 water (r2, q2) above it. The slice is clipped to the stack.
+
+C     !USES:
+      IMPLICIT NONE
+
+C     !INPUT/OUTPUT PARAMETERS:
+      _RL     s0, v, r1, r2, q1, q2, cont
+CEOP
+
+C     !LOCAL VARIABLES:
+      _RL     a, b
+
+      cont = 0. _d 0
+      IF ( v.LE.0. ) RETURN
+C     part in level 1
+      a = MAX( 0. _d 0, MIN( s0+v, r1 ) - MAX( s0, 0. _d 0 ) )
+      IF ( a.GT.0. .AND. r1.GT.0. ) cont = cont + a*q1/r1
+C     part in level 2
+      b = MAX( 0. _d 0, MIN( s0+v, r1+r2 ) - MAX( s0, r1 ) )
+      IF ( b.GT.0. .AND. r2.GT.0. ) cont = cont + b*q2/r2
+
+      RETURN
+      END
+
+C---+----1----+----2----+----3----+----4----+----5----+----6----+----7-|--+----|
+CBOP
+C     !ROUTINE: BBL_HOST_STACK1
+
+C     !INTERFACE:
+      SUBROUTINE BBL_HOST_STACK1( h1, h2, eta, bP, c1, c2,
+     O                            r1, r2, q1, q2, o1, o2 )
+
+C     !DESCRIPTION:
+C     Residual stack of a two-cell BBL host for one tracer (as in
+C     BBL_HOST_STACK): cell contents c1 (bottom cell, thickness h1) and
+C     c2 (cell above, h2) per area, BBL thickness eta and tracer bP. A
+C     level that the BBL fills to round-off keeps its content in o_k.
+
+C     !USES:
+      IMPLICIT NONE
+
+C     !INPUT/OUTPUT PARAMETERS:
+      _RL     h1, h2, eta, bP, c1, c2
+      _RL     r1, r2, q1, q2, o1, o2
+CEOP
+
+C     !LOCAL VARIABLES:
+      _RL     e1, e2
+
+      e1 = MIN( eta, h1 )
+      e2 = MIN( MAX( 0. _d 0, eta - h1 ), h2 )
+      r1 = h1 - e1
+      r2 = h2 - e2
+      IF ( r1.LT.1. _d -9*h1 ) r1 = 0. _d 0
+      IF ( r2.LT.1. _d -9*h2 ) r2 = 0. _d 0
+      q1 = c1 - bP*e1
+      q2 = c2 - bP*e2
+      o1 = 0. _d 0
+      o2 = 0. _d 0
+      IF ( r1.EQ.0. ) THEN
+       o1 = q1
+       q1 = 0. _d 0
+      ENDIF
+      IF ( r2.EQ.0. ) THEN
+       o2 = q2
+       q2 = 0. _d 0
+      ENDIF
 
       RETURN
       END

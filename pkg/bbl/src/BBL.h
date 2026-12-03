@@ -36,6 +36,10 @@ C                    BBL as at iteration 0 (BBL T/S = bottom cell, zero
 C                    thickness, or bbl_*File if set)
 C     bbl_doPtracers :: the BBL also carries the passive tracers of
 C                    pkg/ptracers (default: .TRUE. when usePTRACERS)
+C     bbl_hostMinThk :: (m) where the bottommost wet cell is thinner than
+C                    this, the BBL may also fill the wet cell above it
+C                    (two-cell host; the BBL fills the bottom cell
+C                    first). 0 (default) = one cell, as before
 C     bbl_skipIceCavity :: no BBL in ice-shelf cavity columns (kSurfC > 1);
 C                    default .FALSE. In thin LLC90 cavity columns the
 C                    BBL couples to the ice-shelf melt and the adjoint
@@ -49,9 +53,11 @@ C                    grows without bound (Getz Ice Shelf, Oct 2026)
       _RL                 bbl_wvel, bbl_hvel, bbl_initEta
       _RL                 bbl_nofCoeff, bbl_fMin
       _RL                 bbl_gpTaper, bbl_tauMix, bbl_uDet
+      _RL                 bbl_hostMinThk
       COMMON /BBL_PARM_R/ bbl_wvel, bbl_hvel, bbl_initEta,
      &                    bbl_nofCoeff, bbl_fMin,
-     &                    bbl_gpTaper, bbl_tauMix, bbl_uDet
+     &                    bbl_gpTaper, bbl_tauMix, bbl_uDet,
+     &                    bbl_hostMinThk
 
 C     file names for initial conditions:
       CHARACTER*(MAX_LEN_FNAM) bbl_thetaFile
@@ -68,8 +74,12 @@ C     BBL 2-dim. fields
 
 C     bbl_kBot :: bottom level of the BBL of each column: kLowC, or 0
 C                 (no BBL) in ice-shelf cavities if bbl_skipIceCavity
+C     bbl_kTop :: top level of the BBL host: bbl_kBot - 1 where the
+C                 bottommost cell is thinner than bbl_hostMinThk and the
+C                 cell above is wet (two-cell host), else bbl_kBot
       INTEGER bbl_kBot  (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
-      COMMON /BBL_KBOT/ bbl_kBot
+      INTEGER bbl_kTop  (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      COMMON /BBL_KBOT/ bbl_kBot, bbl_kTop
 
 C     BBL lateral-exchange limiter factors (scratch, valid in halos
 C     after EXCH): fraction of the face volumes a cell may give / take
@@ -77,10 +87,14 @@ C     after EXCH): fraction of the face volumes a cell may give / take
       _RL bbl_sclIn (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       COMMON /BBL_LIMITER/ bbl_sclOut, bbl_sclIn
 
-C     BBL tendency terms
+C     BBL tendency terms: bbl_TendTheta/Salt of level bbl_kBot,
+C     bbl_TendTheta2/Salt2 of level bbl_kTop of a two-cell host
       _RL bbl_TendTheta(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL bbl_TendSalt(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
-      COMMON /BBL_TENDENCY/ bbl_TendTheta, bbl_TendSalt
+      _RL bbl_TendTheta2(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL bbl_TendSalt2 (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      COMMON /BBL_TENDENCY/ bbl_TendTheta, bbl_TendSalt,
+     &                      bbl_TendTheta2, bbl_TendSalt2
 
 #endif /* ALLOW_BBL */
 

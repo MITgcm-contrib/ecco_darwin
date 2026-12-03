@@ -16,6 +16,10 @@ C     !USES:
 #include "EEPARAMS.h"
 #include "PARAMS.h"
 #include "BBL.h"
+#ifdef ALLOW_PTRACERS
+#include "PTRACERS_SIZE.h"
+#include "PTRACERS_PARAMS.h"
+#endif /* ALLOW_PTRACERS */
 
 C     !INPUT PARAMETERS:
 C     myThid   :: my Thread Id number
@@ -26,6 +30,7 @@ CEOP
 C     !LOCAL VARIABLES:
 C     msgBuf   :: Informational/error message buffer
       CHARACTER*(MAX_LEN_MBUF) msgBuf
+      INTEGER k
 
       _BEGIN_MASTER(myThid)
 
@@ -56,6 +61,8 @@ C--  Print out some key parameters :
      &  'bbl_gpTaper =', ' /* g-prime taper scale (m/s^2) */')
        CALL WRITE_0D_RL( bbl_tauMix, INDEX_NONE,
      &  'bbl_tauMix =', ' /* dissolution timescale (s) */')
+       CALL WRITE_0D_RL( bbl_hostMinThk, INDEX_NONE,
+     &  'bbl_hostMinThk =', ' /* two-cell host below this (m) */')
        CALL WRITE_0D_L ( bbl_coldStart, INDEX_NONE,
      &  'bbl_coldStart =', ' /* restart without pickup_bbl */')
        CALL WRITE_0D_L ( bbl_doPtracers, INDEX_NONE,
@@ -117,6 +124,39 @@ C    (in cs32x15 tests: bbl_eta ~150 m, summed transport ~500 Sv)
         STOP 'ABNORMAL END: S/R BBL_CHECK'
       ENDIF
 #endif
+C    two-cell host: both host levels (and the passive tracers) must
+C    have the same tracer time step
+#ifdef ALLOW_PTRACERS
+      IF ( bbl_hostMinThk.GT.0. .AND. bbl_doPtracers ) THEN
+       DO k=1,Nr
+        IF ( PTRACERS_dTLev(k).NE.dTtracerLev(k) ) THEN
+         WRITE(msgBuf,'(2A)') 'BBL_CHECK: bbl_hostMinThk > 0 with ',
+     &        'bbl_doPtracers needs PTRACERS_dTLev = dTtracerLev'
+         CALL PRINT_ERROR( msgBuf, myThid )
+         STOP 'ABNORMAL END: S/R BBL_CHECK'
+        ENDIF
+       ENDDO
+      ENDIF
+#endif /* ALLOW_PTRACERS */
+C    the two-cell host moves T/S between its levels each step; inside
+C    Adams-Bashforth the extrapolated tendency overshoots (cone test:
+C    S below its initial range), so it needs forcing_In_AB=.FALSE.
+      IF ( bbl_hostMinThk.GT.0. .AND. tracForcingOutAB.NE.1 ) THEN
+        WRITE(msgBuf,'(2A)') 'BBL_CHECK: bbl_hostMinThk > 0 needs ',
+     &       'tracForcingOutAB=1 (forcing_In_AB=.FALSE.)'
+        CALL PRINT_ERROR( msgBuf, myThid )
+        STOP 'ABNORMAL END: S/R BBL_CHECK'
+      ENDIF
+      IF ( bbl_hostMinThk.GT.0. ) THEN
+       DO k=2,Nr
+        IF ( dTtracerLev(k).NE.dTtracerLev(1) ) THEN
+         WRITE(msgBuf,'(2A)') 'BBL_CHECK: bbl_hostMinThk > 0 needs ',
+     &        'the same dTtracerLev at all levels'
+         CALL PRINT_ERROR( msgBuf, myThid )
+         STOP 'ABNORMAL END: S/R BBL_CHECK'
+        ENDIF
+       ENDDO
+      ENDIF
       IF ( bbl_selectEntrain.LT.0 .OR. bbl_selectEntrain.GT.1 ) THEN
         WRITE(msgBuf,'(A,I4)')
      &       'BBL_CHECK: invalid bbl_selectEntrain =', bbl_selectEntrain

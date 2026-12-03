@@ -51,6 +51,8 @@ C     Initialize arrays in common blocks.
           bbl_eta(i,j,bi,bj)       = 0. _d 0
           bbl_TendTheta(i,j,bi,bj) = 0. _d 0
           bbl_TendSalt (i,j,bi,bj) = 0. _d 0
+          bbl_TendTheta2(i,j,bi,bj) = 0. _d 0
+          bbl_TendSalt2 (i,j,bi,bj) = 0. _d 0
          ENDDO
         ENDDO
 #ifdef ALLOW_PTRACERS
@@ -61,6 +63,7 @@ C     pickup_bbl below); pkg/ptracers is initialised before pkg/bbl
           DO i=1-OLx,sNx+OLx
            kBot = max(1,kLowC(i,j,bi,bj))
            bbl_TendPtr(i,j,bi,bj,iTr) = 0. _d 0
+           bbl_TendPtr2(i,j,bi,bj,iTr) = 0. _d 0
            bbl_ptr(i,j,bi,bj,iTr) = 0. _d 0
            IF ( bbl_doPtracers .AND. iTr.LE.PTRACERS_numInUse )
      &          bbl_ptr(i,j,bi,bj,iTr) = pTracer(i,j,kBot,bi,bj,iTr)

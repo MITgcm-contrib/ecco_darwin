@@ -25,7 +25,7 @@ CEOP
 
 C     !LOCAL VARIABLES:
 C     === Local variables ===
-      INTEGER bi, bj, i, j
+      INTEGER bi, bj, i, j, kBot
 
 C     Bottom level of the BBL: kLowC, or 0 (no BBL) in ice-shelf cavity
 C     columns (top wet level kSurfC > 1) if bbl_skipIceCavity
@@ -36,6 +36,15 @@ C     columns (top wet level kSurfC > 1) if bbl_skipIceCavity
           bbl_kBot(i,j,bi,bj) = kLowC(i,j,bi,bj)
           IF ( bbl_skipIceCavity .AND. kLowC(i,j,bi,bj).GT.0
      &         .AND. kSurfC(i,j,bi,bj).GT.1 ) bbl_kBot(i,j,bi,bj) = 0
+C     two-cell host where the bottommost cell is thin and the cell
+C     above is wet
+          kBot = bbl_kBot(i,j,bi,bj)
+          bbl_kTop(i,j,bi,bj) = kBot
+          IF ( kBot.GT.1 .AND. bbl_hostMinThk.GT.0. ) THEN
+           IF ( drF(kBot)*hFacC(i,j,kBot,bi,bj).LT.bbl_hostMinThk
+     &          .AND. kSurfC(i,j,bi,bj).LE.kBot-1 )
+     &          bbl_kTop(i,j,bi,bj) = kBot - 1
+          ENDIF
          ENDDO
         ENDDO
        ENDDO
