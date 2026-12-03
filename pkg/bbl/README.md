@@ -13,10 +13,15 @@ This package replaces the earlier, undocumented MITgcm pkg/bbl of the same name;
 
 Author: Dustin Carroll (SJSU / JPL), 2026. Method, parameters, diagnostics and the
 full list of tests: `src/README_pkg_bbl.md`. `src/` is MITgcm branch `bbl-c68g`, commit
-`c65728705` (2026-12-03).
+`d6c17fd35` (2026-12-03).
 
 ## New in this version (2026-12-03)
 
+- Drag-based downslope speed (`bbl_nofDragCd`, default 0 = off; needs `bbl_useNofSpeed`): the
+  downslope part of the Nof speed comes from the steady streamtube balance with quadratic bottom
+  drag (Smith 1975, Killworth 1977), using the BBL thickness, instead of the constant
+  `bbl_nofCoeff`. Off is bit-identical; on, it conserves heat, salt and all 36 Darwin tracers to
+  round-off (ECCO-Darwin v06 3°) and the TAF adjoint matches finite differences to ≤ 1.1e-5.
 - Entrainment relative to the resolved flow (`bbl_entRelVel = .TRUE.`; default `.FALSE.`): the speed
   in the Turner entrainment is the BBL velocity relative to the model's own bottom velocity across each
   face, instead of relative to water at rest. Off is bit-identical to the previous version; on, it

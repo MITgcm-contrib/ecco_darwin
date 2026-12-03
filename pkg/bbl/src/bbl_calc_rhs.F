@@ -155,7 +155,7 @@ C     tracer before the lateral update
       _RL     etaNew, tmpVol
       _RL     velX (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL     velY (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
-      _RL     fLoc
+      _RL     fLoc, uNof, hDon, dlt, sinB
       _RL     uEnt, gPrime, riB, dEta, cellT, cellS, kBotDt
       _RL     wEnt (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
       _RL     rampFld (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
@@ -398,9 +398,25 @@ C     downslope fraction of the Nof speed g'*slope/f, g' from the
 C     density contrast and slope from the BBL tops of the two cells
              fLoc = MAX( bbl_fMin,
      &            ABS( fCori(i-1,j,bi,bj) + fCori(i,j,bi,bj) )*halfRL )
-             velX(i,j,bi,bj) = MIN( bbl_hvel, bbl_nofCoeff
+             IF ( bbl_nofDragCd.GT.0. ) THEN
+C     downslope part from the drag balance; h of the donor cell
+              uNof = gravity*recip_rhoConst*ABS(deltaRho)
+     &             * ABS(deltaDpt)*recip_dxC(i,j,bi,bj) / fLoc
+              IF ( dirX(i,j,bi,bj).EQ.1 ) THEN
+               hDon = MAX( bbl_nofDragHmin, eta0(i-1,j,bi,bj) )
+              ELSE
+               hDon = MAX( bbl_nofDragHmin, eta0(i,j,bi,bj) )
+              ENDIF
+              dlt  = bbl_nofDragCd*uNof / ( fLoc*hDon )
+              sinB = 2. _d 0*dlt
+     &             / ( 1. _d 0 + SQRT( 1. _d 0 + 4. _d 0*dlt*dlt ) )
+              uNof = uNof*sinB*SQRT( 1. _d 0 - sinB*sinB )
+              velX(i,j,bi,bj) = MIN( bbl_hvel, bbl_nofCoeff*uNof )
+             ELSE
+              velX(i,j,bi,bj) = MIN( bbl_hvel, bbl_nofCoeff
      &            * gravity*recip_rhoConst*ABS(deltaRho)
      &            * ABS(deltaDpt)*recip_dxC(i,j,bi,bj) / fLoc )
+             ENDIF
             ENDIF
            ENDIF
           ENDIF
@@ -443,9 +459,24 @@ C--   Meridional faces (j-1|j), same as above.
             IF ( bbl_useNofSpeed ) THEN
              fLoc = MAX( bbl_fMin,
      &            ABS( fCori(i,j-1,bi,bj) + fCori(i,j,bi,bj) )*halfRL )
-             velY(i,j,bi,bj) = MIN( bbl_hvel, bbl_nofCoeff
+             IF ( bbl_nofDragCd.GT.0. ) THEN
+              uNof = gravity*recip_rhoConst*ABS(deltaRho)
+     &             * ABS(deltaDpt)*recip_dyC(i,j,bi,bj) / fLoc
+              IF ( dirY(i,j,bi,bj).EQ.1 ) THEN
+               hDon = MAX( bbl_nofDragHmin, eta0(i,j-1,bi,bj) )
+              ELSE
+               hDon = MAX( bbl_nofDragHmin, eta0(i,j,bi,bj) )
+              ENDIF
+              dlt  = bbl_nofDragCd*uNof / ( fLoc*hDon )
+              sinB = 2. _d 0*dlt
+     &             / ( 1. _d 0 + SQRT( 1. _d 0 + 4. _d 0*dlt*dlt ) )
+              uNof = uNof*sinB*SQRT( 1. _d 0 - sinB*sinB )
+              velY(i,j,bi,bj) = MIN( bbl_hvel, bbl_nofCoeff*uNof )
+             ELSE
+              velY(i,j,bi,bj) = MIN( bbl_hvel, bbl_nofCoeff
      &            * gravity*recip_rhoConst*ABS(deltaRho)
      &            * ABS(deltaDpt)*recip_dyC(i,j,bi,bj) / fLoc )
+             ENDIF
             ENDIF
            ENDIF
           ENDIF

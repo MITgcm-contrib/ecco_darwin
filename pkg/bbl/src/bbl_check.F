@@ -63,6 +63,10 @@ C--  Print out some key parameters :
      &  'bbl_tauMix =', ' /* dissolution timescale (s) */')
        CALL WRITE_0D_RL( bbl_hostMinThk, INDEX_NONE,
      &  'bbl_hostMinThk =', ' /* two-cell host below this (m) */')
+       CALL WRITE_0D_RL( bbl_nofDragCd, INDEX_NONE,
+     &  'bbl_nofDragCd =', ' /* drag Cd of the Nof speed, 0: off */')
+       CALL WRITE_0D_RL( bbl_nofDragHmin, INDEX_NONE,
+     &  'bbl_nofDragHmin =', ' /* min BBL thickness in delta (m) */')
        CALL WRITE_0D_RL( bbl_resolvedThk, INDEX_NONE,
      &  'bbl_resolvedThk =', ' /* no BBL speed at or below (m) */')
        CALL WRITE_0D_RL( bbl_unresolvedThk, INDEX_NONE,
@@ -162,6 +166,17 @@ C    S below its initial range), so it needs forcing_In_AB=.FALSE.
          STOP 'ABNORMAL END: S/R BBL_CHECK'
         ENDIF
        ENDDO
+      ENDIF
+      IF ( bbl_nofDragCd.GT.0. .AND. .NOT.bbl_useNofSpeed ) THEN
+        WRITE(msgBuf,'(2A)') 'BBL_CHECK: bbl_nofDragCd > 0 needs ',
+     &       'bbl_useNofSpeed = .TRUE.'
+        CALL PRINT_ERROR( msgBuf, myThid )
+        STOP 'ABNORMAL END: S/R BBL_CHECK'
+      ENDIF
+      IF ( bbl_nofDragCd.GT.0. .AND. bbl_nofDragHmin.LE.0. ) THEN
+        WRITE(msgBuf,'(A)') 'BBL_CHECK: bbl_nofDragHmin must be > 0'
+        CALL PRINT_ERROR( msgBuf, myThid )
+        STOP 'ABNORMAL END: S/R BBL_CHECK'
       ENDIF
       IF ( bbl_resolvedThk.GT.0. .AND.
      &     bbl_unresolvedThk.LE.bbl_resolvedThk ) THEN

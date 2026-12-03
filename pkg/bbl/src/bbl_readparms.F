@@ -35,6 +35,7 @@ C     iUnit      :: Work variable for IO unit number
      &     bbl_selectEntrain, bbl_selectDetrain, bbl_uDet,
      &     bbl_gpTaper, bbl_tauMix, bbl_hostMinThk,
      &     bbl_resolvedThk, bbl_unresolvedThk,
+     &     bbl_nofDragCd, bbl_nofDragHmin,
      &     bbl_coldStart, bbl_doPtracers, bbl_skipIceCavity,
      &     bbl_entRelVel,
      &     bbl_thetaFile, bbl_saltFile, bbl_etaFile
@@ -68,6 +69,8 @@ C--   Default values for BBL
       bbl_hostMinThk = 0. _d 0
       bbl_resolvedThk   = 0. _d 0
       bbl_unresolvedThk = 0. _d 0
+      bbl_nofDragCd   = 0. _d 0
+      bbl_nofDragHmin = 1. _d 0
       bbl_coldStart = .FALSE.
       bbl_doPtracers = usePTRACERS
       bbl_skipIceCavity = .FALSE.

@@ -249,6 +249,16 @@ entrainment and brine use the water next to the BBL top. Default 0: one cell. Ne
 passive tracers also `PTRACERS_dTLev` equal to `dTtracerLev`. Cone tests: `tests/cone/host/README.md`
 in the BBL project.
 
+Drag-based downslope speed (optional, `bbl_nofDragCd > 0`, needs `bbl_useNofSpeed`): without
+friction a dense plume follows the isobaths at the Nof speed U_N = g' slope / f; bottom drag turns
+it downslope. From the steady streamtube balance (Smith 1975, Killworth 1977; Pratt & Whitehead
+lecture notes eqs. 2.12.24-26), sin(b)/cos(b)^2 = delta = Cd U_N / (|f| h), with b the angle to the
+isobaths, Cd = `bbl_nofDragCd` and h the BBL thickness of the donor cell (at least
+`bbl_nofDragHmin`, default 1 m). The face speed becomes `bbl_nofCoeff` x U_N cos(b) sin(b), at
+most 0.5 U_N (at delta = sqrt(2)). Default 0: `bbl_nofCoeff` x U_N as before. Assumes a plume of
+uniform thickness and no entrainment in the balance. Cone: 20-step export 0.60-0.77 of the default;
+TAF gradient check (`global_oce_latlon`) <= 1.1e-5.
+
 Entrainment relative to the resolved flow (optional, `bbl_entRelVel = .TRUE.`): the speed in the
 Turner entrainment becomes the largest |BBL face velocity - resolved velocity of that face| over the
 cell's active faces, with the resolved velocity (`uVel`/`vVel`) taken at the shallower bottom level of

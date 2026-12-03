@@ -10,6 +10,13 @@ C     bbl_nofCoeff:: fraction of the Nof speed gPrime*slope/f that drains
 C                    downslope (default 1; Campin & Goosse 1999 / MOM
 C                    use 1/3, which gave too little export in tests)
 C     bbl_fMin    :: lower bound of |f| in the speed (1/s)
+C     bbl_nofDragCd :: quadratic drag coefficient for the downslope part of
+C                    the Nof speed (streamtube balance, Pratt & Whitehead
+C                    eqs. 2.12.24-26): u = U_N*cos(b)*sin(b) with
+C                    sin(b)/cos(b)^2 = delta = Cd*U_N/(|f|*h), h the BBL
+C                    thickness of the donor cell (at least bbl_nofDragHmin);
+C                    0 (default) = off (u = bbl_nofCoeff*U_N)
+C     bbl_nofDragHmin :: (m) lower bound of h in delta (default 1 m)
 C     bbl_selectEntrain :: entrainment of ambient water into the BBL
 C                    0 = none; 1 = Turner (1986) E(Ri), w_E = E*U, with
 C                    Ri = gPrime*bbl_eta/U^2 and U the BBL speed
@@ -69,11 +76,13 @@ C                    grows without bound (Getz Ice Shelf, Oct 2026)
       _RL                 bbl_gpTaper, bbl_tauMix, bbl_uDet
       _RL                 bbl_hostMinThk
       _RL                 bbl_resolvedThk, bbl_unresolvedThk
+      _RL                 bbl_nofDragCd, bbl_nofDragHmin
       COMMON /BBL_PARM_R/ bbl_wvel, bbl_hvel, bbl_initEta,
      &                    bbl_nofCoeff, bbl_fMin,
      &                    bbl_gpTaper, bbl_tauMix, bbl_uDet,
      &                    bbl_hostMinThk,
-     &                    bbl_resolvedThk, bbl_unresolvedThk
+     &                    bbl_resolvedThk, bbl_unresolvedThk,
+     &                    bbl_nofDragCd, bbl_nofDragHmin
 
 C     file names for initial conditions:
       CHARACTER*(MAX_LEN_FNAM) bbl_thetaFile
