@@ -22,6 +22,8 @@ full list of tests: `src/README_pkg_bbl.md`. `src/` is MITgcm branch `bbl-c68g`,
   drag (Smith 1975, Killworth 1977), using the BBL thickness, instead of the constant
   `bbl_nofCoeff`. Off is bit-identical; on, it conserves heat, salt and all 36 Darwin tracers to
   round-off (ECCO-Darwin v06 3°) and the TAF adjoint matches finite differences to ≤ 1.1e-5.
+  It is meant for steep or well-resolved slopes: at 1° (ECCO LLC90) the Nof speed is small, so the
+  drag keeps little of it and the Southern Ocean BBL exchange drops from 5.5 to 0.9 Sv.
 - Entrainment relative to the resolved flow (`bbl_entRelVel = .TRUE.`; default `.FALSE.`): the speed
   in the Turner entrainment is the BBL velocity relative to the model's own bottom velocity across each
   face, instead of relative to water at rest. Off is bit-identical to the previous version; on, it

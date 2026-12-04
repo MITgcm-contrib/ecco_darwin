@@ -257,7 +257,10 @@ isobaths, Cd = `bbl_nofDragCd` and h the BBL thickness of the donor cell (at lea
 `bbl_nofDragHmin`, default 1 m). The face speed becomes `bbl_nofCoeff` x U_N cos(b) sin(b), at
 most 0.5 U_N (at delta = sqrt(2)). Default 0: `bbl_nofCoeff` x U_N as before. Assumes a plume of
 uniform thickness and no entrainment in the balance. Cone: 20-step export 0.60-0.77 of the default;
-TAF gradient check (`global_oce_latlon`) <= 1.1e-5.
+TAF gradient check (`global_oce_latlon`) <= 1.1e-5. Use it where delta reaches ~1 (steep or
+well-resolved slopes). At small delta the speed falls to about Cd U_N^2 / (|f| h): in ECCO v4r5
+LLC90 (1 deg), U_N south of 60S is ~1e-4 m/s (median), delta ~3e-5, and with Cd = 1e-3 the
+Southern Ocean BBL exchange drops from 5.5 to 0.9 Sv (1992).
 
 Entrainment relative to the resolved flow (optional, `bbl_entRelVel = .TRUE.`): the speed in the
 Turner entrainment becomes the largest |BBL face velocity - resolved velocity of that face| over the
