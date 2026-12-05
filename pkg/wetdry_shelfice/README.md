@@ -162,12 +162,18 @@ here gives the same results (fix 2 is off with the default parameters).
 
 ## Known problems and open items
 
-- 3-D set-up with the grounding line at an angle to the grid
-  (`input_3d`, `TILT=1`): fails after 22–54 steps from a 2-dt oscillation
-  in thin (about 0.5 m) columns at stair-step corners of the grounding
-  line. A grounding line along a grid line is stable.
+The 3-D set-up with the grounding line at an angle to the grid
+(`code_3d` + `input_3d`, `TILT=1`, stair-step grounding line) failed in
+October 2026 after 22–54 steps. With this code it runs all 288 steps
+(checked 2026-12-05): with the defaults and with `wdDragDepth=2.`,
+`wdRelaxSolve=.TRUE.`, peak speed 0.49 and 0.61 m/s, budget error at
+most 1.2e-15 of the volume.
+
 - The grounding line lags the flotation line by up to 3 rows in
-  `wetdry_shelfice`.
+  `wetdry_shelfice`. The thin-water damping makes the lag larger: in the
+  3-D set-up, 1572 columns are still dry at 24 h with `wdDragDepth=2.`
+  and `wdRelaxSolve=.TRUE.`, vs. 1320 with the defaults (1862 at the
+  start).
 - Fix 2 ran 40 yrs from t = 0, but a restart from the pre-fix year-13
   state failed at step 48.
 - With `wdRelaxSolve=.TRUE.` the fill cap acts on every face under ice
