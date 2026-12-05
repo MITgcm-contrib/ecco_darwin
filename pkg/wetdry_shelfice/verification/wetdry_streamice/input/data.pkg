@@ -1,0 +1,8 @@
+# Packages
+ &PACKAGES
+ useOBCS       = .TRUE.,
+ useShelfIce   = .TRUE.,
+ useStreamIce  = .TRUE.,
+ useDiagnostics= .TRUE.,
+ useWETDRY     = .TRUE.,
+ &

@@ -1,0 +1,14 @@
+# hourly snapshots; a file labeled n holds the state after step n+1
+ &DIAGNOSTICS_LIST
+ fields(1:6,1) = 'ETAN    ','WDdepth ','WDdryC  ','WDmaskS ','SHI_mass',
+                 'SHIfwFlx',
+ fileName(1) = 'wdSnap',
+ frequency(1) = -3600.,
+ timePhase(1) = 0.,
+ fields(1:2,2) = 'VVEL    ','PHIHYD  ',
+ fileName(2) = 'dynSnap',
+ frequency(2) = -3600.,
+ timePhase(2) = 0.,
+ &
+ &DIAG_STATIS_PARMS
+ &

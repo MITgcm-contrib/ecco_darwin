@@ -1,0 +1,37 @@
+# wetdry_shelfice: 2-D (y-z) marine ice sheet, dy = 1 km, dz = 20 m. An
+# imposed mass loss thins the grounded ice over 50-80 km; the ice inland of the
+# grounding line (50 km) falls below flotation (see gendata.py).
+# input.melt: warm water (+1 C, 34.5) and melt on; grounded ice on the
+# film must not melt (WETDRY_SHELFICE_DRY).
+ &PARM01
+ debugLevel=-1,
+ eosType='LINEAR', tAlpha=2.E-4, sBeta=7.6E-4, tRef=40*1.0, sRef=40*34.5,
+ rhoConst=1030., rhoNil=1030., gravity=9.81, f0=0., beta=0.,
+ viscAh=100., viscAr=1.E-3, diffKhS=10., diffKrS=1.E-5, diffKhT=10., diffKrT=1.E-5,
+ no_slip_sides=.FALSE., no_slip_bottom=.FALSE.,
+ bottomDragQuadratic=2.5E-3, selectImplicitDrag=2, implicitViscosity=.TRUE.,
+ rigidLid=.FALSE., implicitFreeSurface=.TRUE., exactConserv=.TRUE.,
+ useRealFreshWaterFlux=.TRUE.,
+ nonlinFreeSurf=4, select_rStar=2,
+ hFacMin=0.01, hFacMinDr=0.01, hFacInf=0.001, hFacSup=2.0,
+ momStepping=.TRUE., vectorInvariantMomentum=.TRUE., upwindShear=.TRUE.,
+ tempStepping=.TRUE., tempAdvScheme=33, tempImplVertAdv=.TRUE., saltStepping=.TRUE., saltAdvScheme=33,
+ implicitDiffusion=.TRUE., staggerTimeStep=.TRUE.,
+ momImplVertAdv=.TRUE., saltImplVertAdv=.TRUE.,
+ tempVertAdvScheme=1, saltVertAdvScheme=1,
+ readBinaryPrec=64, writeBinaryPrec=64, globalFiles=.TRUE.,
+ &
+ &PARM02
+ cg2dMaxIters=1000, cg2dTargetResidual=1.E-13,
+ &
+ &PARM03
+ nIter0=0, nTimeSteps=288, deltaT=300., abEps=0.1,
+ dumpFreq=0., monitorSelect=2, monitorFreq=3600.,
+ &
+ &PARM04
+ usingCartesianGrid=.TRUE., delX=1*1000., delY=100*1000.,
+ delR=40*20.,
+ &
+ &PARM05
+ bathyFile='bathy.bin', pSurfInitFile='eta.bin',
+ &

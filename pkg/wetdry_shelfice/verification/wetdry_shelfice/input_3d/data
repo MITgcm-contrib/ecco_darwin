@@ -1,0 +1,35 @@
+# wetdry_shelfice 3-D: 40 x 100 x 40, dx = dy = 1 km, dz = 20 m. An
+# imposed mass loss thins the grounded ice within 30 km of the grounding line
+# (y = 45-55 km, at an angle to the grid); see gendata.py.
+# Barotropic: uniform density, no melt.
+ &PARM01
+ debugLevel=-1,
+ eosType='LINEAR', tAlpha=0., sBeta=0., tRef=40*-1.9, sRef=40*34.4,
+ rhoConst=1030., rhoNil=1030., gravity=9.81, f0=0., beta=0.,
+ viscAh=100., viscAr=1.E-3, diffKhS=10., diffKrS=1.E-5,
+ no_slip_sides=.FALSE., no_slip_bottom=.FALSE.,
+ bottomDragQuadratic=2.5E-3, selectImplicitDrag=2, implicitViscosity=.TRUE.,
+ rigidLid=.FALSE., implicitFreeSurface=.TRUE., exactConserv=.TRUE.,
+ useRealFreshWaterFlux=.TRUE.,
+ nonlinFreeSurf=4, select_rStar=2,
+ hFacMin=0.01, hFacMinDr=0.01, hFacInf=0.001, hFacSup=2.0,
+ momStepping=.TRUE., vectorInvariantMomentum=.TRUE., upwindShear=.TRUE.,
+ tempStepping=.FALSE., saltStepping=.TRUE., saltAdvScheme=33,
+ implicitDiffusion=.TRUE., staggerTimeStep=.TRUE.,
+ momImplVertAdv=.TRUE., saltImplVertAdv=.TRUE., saltVertAdvScheme=1,
+ readBinaryPrec=64, writeBinaryPrec=64, globalFiles=.TRUE.,
+ &
+ &PARM02
+ cg2dMaxIters=1000, cg2dTargetResidual=1.E-13,
+ &
+ &PARM03
+ nIter0=0, nTimeSteps=288, deltaT=300., abEps=0.1,
+ dumpFreq=0., monitorSelect=2, monitorFreq=3600.,
+ &
+ &PARM04
+ usingCartesianGrid=.TRUE., delX=40*1000., delY=100*1000.,
+ delR=40*20.,
+ &
+ &PARM05
+ bathyFile='bathy.bin', pSurfInitFile='eta.bin',
+ &

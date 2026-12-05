@@ -1,0 +1,5 @@
+ &PACKAGES
+ useShelfIce=.TRUE.,
+ useDiagnostics=.TRUE.,
+ useWETDRY=.TRUE.,
+ &

@@ -1,0 +1,9 @@
+ &SHELFICE_PARM01
+ SHELFICEtopoFile='shelficeTopo.bin',
+ SHELFICEmassFile='shelficeMass.bin',
+ SHELFICEMassStepping=.TRUE.,
+ SHELFICEDynMassOnly=.FALSE.,
+ SHELFICEMassDynTendFile='shelfice_dMdt.bin',
+ SHELFICEconserve=.TRUE.,
+ SHELFICEselectDragQuadr=1,
+ &

@@ -1,0 +1,13 @@
+ &DIAGNOSTICS_LIST
+ fields(1:7,1) = 'SHIfwFlx','SHI_mass','SI_Thick','SI_float',
+                 'ETAN    ','WDdepth ','SI_Vvel ',
+ fileName(1) = 'dailySnap',
+ frequency(1) = -86400.,
+ timePhase(1) = 0.,
+ fields(1:1,2) = 'THETA   ',
+ fileName(2) = 'thetaSnap',
+ frequency(2) = -86400.,
+ timePhase(2) = 0.,
+ &
+ &DIAG_STATIS_PARMS
+ &

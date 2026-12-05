@@ -1,0 +1,19 @@
+# ===================================
+# | Parameters for SHELFICE package |
+# ===================================
+ &SHELFICE_PARM01
+ SHELFICEconserve   = .TRUE.,
+ SHELFICEboundaryLayer = .TRUE.,
+# SHELFICErealFWflux =.TRUE., <-- as been replaced by "SHI_withBL_realFWflux"
+ SHI_withBL_realFWflux = .TRUE.,
+ SHI_withBL_uStarTopDz = .TRUE.,
+ SHELFICEuseGammaFrict = .TRUE.,
+ SHELFICEDragQuadratic = 0.0015,
+ shiCdrag = 0.0015,
+# SHELFICEheatTransCoeff = 0.,
+# SHELFICEsaltTransCoeff = 0.,
+ SHELFICEMassStepping = .TRUE.,
+ SHELFICEtopoFile = 'shelftopo.round.bin',
+ SHELFICEmassFile = 'shelficemassinit.bin',
+ SHELFICEwriteState = .TRUE.,
+ &
