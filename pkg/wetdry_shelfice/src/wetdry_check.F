@@ -126,6 +126,8 @@ C--  Print out some key parameters :
      &  ' /* thin-water damping also in the 2-D solve */')
       CALL WRITE_0D_RL( wdHeadOpen, INDEX_NONE, 'wdHeadOpen =',
      &  ' /* head margin to open a face into film under ice (m) */')
+      CALL WRITE_0D_RL( wdFillFrac, INDEX_NONE, 'wdFillFrac =',
+     &  ' /* max depth gain per step of a filled column under ice */')
       CALL WRITE_0D_L( wdUpwindFace, INDEX_NONE, 'wdUpwindFace =',
      &  ' /* NLFS face thickness from upwind surface */')
       CALL WRITE_0D_L( wdDryForcing, INDEX_NONE, 'wdDryForcing =',

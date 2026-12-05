@@ -81,6 +81,9 @@ C                       by this [m]; default wdCritDepth
 C     wdLiftFac     :: with wdIceLift, the face depth is at most the depth
 C                       of the other column plus wdLiftFac times the head
 C                       difference (how far the ice can lift in a step)
+C     wdFillFrac    :: with wdRelaxSolve, under ice: limit on the depth
+C                       gain per step of a column that a face fills, as
+C                       a fraction of its depth; default 0.05
       _RL wdMinDepth
       _RL wdCritDepth
       _RL wdDragDepth
@@ -92,7 +95,7 @@ C                       difference (how far the ice can lift in a step)
       _RL wdMaxSpeed
       _RL wdManningN, wdDragMax, wdMaxFroude
       _RL wdManningT1, wdManningT2
-      _RL wdLiftFac, wdHeadOpen
+      _RL wdLiftFac, wdHeadOpen, wdFillFrac
       CHARACTER*(MAX_LEN_FNAM) wdManningFile
       LOGICAL wdConserveVol, wdCarryVel, wdUpwindFace
       LOGICAL wdDryForcing, wdIceLift, wdRelaxSolve
@@ -102,7 +105,8 @@ C                       difference (how far the ice can lift in a step)
      &     wdKPPDepth, wdKPPCapDepth,
      &     wdSmoothWidth, wdMonFreq, wdMaxSpeed,
      &     wdManningN, wdDragMax, wdMaxFroude,
-     &     wdManningT1, wdManningT2, wdLiftFac, wdHeadOpen
+     &     wdManningT1, wdManningT2, wdLiftFac, wdHeadOpen,
+     &     wdFillFrac
       COMMON /WETDRY_PARAMS_C/ wdManningFile
       COMMON /WETDRY_PARAMS_L/
      &     wdConserveVol, wdCarryVel, wdUpwindFace,

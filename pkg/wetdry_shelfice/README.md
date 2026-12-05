@@ -20,8 +20,8 @@ is a separate copy of the package, not an update of `pkg/wetdry`:
   Do not copy both folders into one MITgcm tree: both are `pkg/wetdry`.
 - The hooks are against MITgcm `master` at commit `d8d9ba887` ("More
   flexible read mflds", #1034), not `d861cd501` as for `pkg/wetdry`.
-- Source: local branch `wetdry-shelfice` at `94b7e9f64`, plus "fix 2" in
-  `wetdry_update_masks.F` (see below). Fix 2 is not on that branch yet.
+- Source: local branch `wetdry-shelfice` at `5512f8bb5` (fix 2 and
+  `wdFillFrac` included).
 
 ## What is in this folder
 
@@ -92,12 +92,11 @@ relaxation of a face that fills a film column under ice:
 
 - the relaxation depth counts the depth that the head difference can lift
   the lower column to (else the factor is 0 and the column never fills);
-- a fill-rate cap keeps the depth gain per step below `fillFrac` = 0.05 of
-  the column depth. **The cap is active only with `wdRelaxSolve=.TRUE.`**
+- a fill-rate cap keeps the depth gain per step below `wdFillFrac`
+  (`data.wetdry`, default 0.05) of the column depth. **The cap is active only with `wdRelaxSolve=.TRUE.`**
 
 The first part is active only with `wdDragDepth > wdMinDepth` (the
-thin-water ramp). `fillFrac` is a Fortran `PARAMETER` (0.05), not yet a
-`data.wetdry` parameter.
+thin-water ramp).
 
 Why the cap needs `wdRelaxSolve`: the cap scales u\* (`gU`, `gV`), which
 holds the ice-load pressure force. Without `wdRelaxSolve` the 2-D
@@ -171,10 +170,8 @@ here gives the same results (fix 2 is off with the default parameters).
   `wetdry_shelfice`.
 - Fix 2 ran 40 yrs from t = 0, but a restart from the pre-fix year-13
   state failed at step 48.
-- `fillFrac` should be a run-time parameter.
 - With `wdRelaxSolve=.TRUE.` the fill cap acts on every face under ice
   where the heads differ, not only on faces that fill a film column. It
   slowed the flow under the floating shelf in `wetdry_streamice` (peak
   0.098 vs. 0.172 m/s without the cap). Limiting it to faces into film
   columns is untested.
-- `WETDRY_CHECK` still stops the run with shelfice remeshing.

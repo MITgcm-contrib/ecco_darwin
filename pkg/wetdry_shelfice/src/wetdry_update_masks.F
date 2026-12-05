@@ -86,7 +86,7 @@ C              retreat until the stored head is metres
 C     fCap  :: upper limit of the relaxation factor of a face that fills
 C              a lower-head column under ice: the column depth grows by
 C              about g*dt^2/dx^2 * factor * (head difference) * (face
-C              depth) in a step; keep that below fillFrac of its depth
+C              depth) in a step; keep that below wdFillFrac of its depth
 C              (else a column with metres of stored head goes from the
 C              film to metres of water in a few steps)
 C              Only with wdRelaxSolve: the cap scales u* (gU,gV), which
@@ -95,9 +95,8 @@ C              the 2-D solve is not scaled, so the cap weakens only the
 C              force that keeps water out of grounded columns, and the
 C              grounding line runs ahead of the flotation line
 C              (verification/wetdry_shelfice: 27 columns flood in 9 h)
-C     fillFrac :: that fraction (to do: run-time parameter)
-      _RL fCap, fillFrac
-      PARAMETER ( fillFrac = 0.05 _d 0 )
+C              The fraction is wdFillFrac (data.wetdry).
+      _RL fCap
       _RL nFlipsTile(nSx,nSy)
       _RL nFlips
 C     openW/S :: 1 where the face opened at this call (else 0)
@@ -195,7 +194,7 @@ C     squeeze out more water than the film holds)
      &                  sLev(iB,j) - R_low(iB,j,bi,bj)
      &                  + wdLiftFac*( pHead(iA,j) - pHead(iB,j) ) )
             IF ( wdRelaxSolve .AND.
-     &           pHead(iA,j).GT.pHead(iB,j) ) fCap = fillFrac
+     &           pHead(iA,j).GT.pHead(iB,j) ) fCap = wdFillFrac
      &        *MAX( sLev(iB,j)-R_low(iB,j,bi,bj), wdMinDepth )
      &        /( gravity*deltaTFreeSurf*deltaTFreeSurf
      &           *recip_dxC(i,j,bi,bj)*recip_dxC(i,j,bi,bj)
@@ -274,7 +273,7 @@ C     the two heads differ by centimetres at a grounding line)
      &                  sLev(i,jB) - R_low(i,jB,bi,bj)
      &                  + wdLiftFac*( pHead(i,jA) - pHead(i,jB) ) )
             IF ( wdRelaxSolve .AND.
-     &           pHead(i,jA).GT.pHead(i,jB) ) fCap = fillFrac
+     &           pHead(i,jA).GT.pHead(i,jB) ) fCap = wdFillFrac
      &        *MAX( sLev(i,jB)-R_low(i,jB,bi,bj), wdMinDepth )
      &        /( gravity*deltaTFreeSurf*deltaTFreeSurf
      &           *recip_dyC(i,j,bi,bj)*recip_dyC(i,j,bi,bj)

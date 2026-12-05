@@ -38,7 +38,7 @@ C     iUnit      :: Work variable for IO unit number
      &       wdManningFile, wdManningT1, wdManningT2,
      &       wdConserveVol, wdCarryVel,
      &       wdUpwindFace, wdDryForcing, wdIceLift, wdLiftFac,
-     &       wdRelaxSolve, wdHeadOpen
+     &       wdRelaxSolve, wdHeadOpen, wdFillFrac
 
       IF ( .NOT.useWETDRY ) THEN
 C-    pkg wetdry is not used
@@ -87,6 +87,7 @@ C-    the minimum (NLFS) or mean (r*) surface throttles the shoreline flux
       wdLiftFac     = 1. _d 0
       wdRelaxSolve  = .FALSE.
       wdHeadOpen    = UNSET_RL
+      wdFillFrac    = 0.05 _d 0
 
       WRITE(msgBuf,'(A)') 'WETDRY_READPARMS: opening data.wetdry'
       CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,
