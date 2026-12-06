@@ -87,7 +87,7 @@ C-    the minimum (NLFS) or mean (r*) surface throttles the shoreline flux
       wdLiftFac     = 1. _d 0
       wdRelaxSolve  = .FALSE.
       wdHeadOpen    = UNSET_RL
-      wdFillFrac    = 0.05 _d 0
+      wdFillFrac    = 0.2 _d 0
 
       WRITE(msgBuf,'(A)') 'WETDRY_READPARMS: opening data.wetdry'
       CALL PRINT_MESSAGE( msgBuf, standardMessageUnit,

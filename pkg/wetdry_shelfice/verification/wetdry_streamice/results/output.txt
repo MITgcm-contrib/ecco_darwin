@@ -8,7 +8,7 @@
 (PID.TID 0000.0001) // MITgcmUV version:  checkpoint69r
 (PID.TID 0000.0001) // Build user:        carrolld
 (PID.TID 0000.0001) // Build host:        Mac.attlocal.net
-(PID.TID 0000.0001) // Build date:        Sat Dec  5 13:01:55 PST 2026
+(PID.TID 0000.0001) // Build date:        Sun Dec  6 01:41:21 PST 2026
 (PID.TID 0000.0001) 
 (PID.TID 0000.0001) // =======================================================
 (PID.TID 0000.0001) // Execution Environment parameter file "eedata"
@@ -2464,6 +2464,9 @@
 (PID.TID 0000.0001)     ;
 (PID.TID 0000.0001) wdHeadOpen = /* head margin to open a face into film under ice (m) */
 (PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdFillFrac = /* max depth gain per step of a filled column under ice */
+(PID.TID 0000.0001)                 2.000000000000000E-01
 (PID.TID 0000.0001)     ;
 (PID.TID 0000.0001) wdUpwindFace = /* NLFS face thickness from upwind surface */
 (PID.TID 0000.0001)                   T
@@ -18245,201 +18248,201 @@
 (PID.TID 0000.0001) // =======================================================
 (PID.TID 0000.0001) %CHECKPOINT      2880 ckptA
 (PID.TID 0000.0001)   Seconds in section "ALL                    [THE_MODEL_MAIN]":
-(PID.TID 0000.0001)           User time:   67.106907159090042
-(PID.TID 0000.0001)         System time:  0.21667699515819550
-(PID.TID 0000.0001)     Wall clock time:   67.716426134109497
+(PID.TID 0000.0001)           User time:   63.607121255248785
+(PID.TID 0000.0001)         System time:   9.6847002394497395E-002
+(PID.TID 0000.0001)     Wall clock time:   63.724278926849365
 (PID.TID 0000.0001)          No. starts:           1
 (PID.TID 0000.0001)           No. stops:           1
 (PID.TID 0000.0001)   Seconds in section "INITIALISE_FIXED       [THE_MODEL_MAIN]":
-(PID.TID 0000.0001)           User time:   9.9130002781748772E-003
-(PID.TID 0000.0001)         System time:   8.2570007070899010E-003
-(PID.TID 0000.0001)     Wall clock time:   1.9375085830688477E-002
+(PID.TID 0000.0001)           User time:   1.1398000642657280E-002
+(PID.TID 0000.0001)         System time:   1.1246001347899437E-002
+(PID.TID 0000.0001)     Wall clock time:   2.4662971496582031E-002
 (PID.TID 0000.0001)          No. starts:           1
 (PID.TID 0000.0001)           No. stops:           1
 (PID.TID 0000.0001)   Seconds in section "THE_MAIN_LOOP          [THE_MODEL_MAIN]":
-(PID.TID 0000.0001)           User time:   67.096986157819629
-(PID.TID 0000.0001)         System time:  0.20840899460017681
-(PID.TID 0000.0001)     Wall clock time:   67.697040081024170
+(PID.TID 0000.0001)           User time:   63.595711439847946
+(PID.TID 0000.0001)         System time:   8.5600001737475395E-002
+(PID.TID 0000.0001)     Wall clock time:   63.699604988098145
 (PID.TID 0000.0001)          No. starts:           1
 (PID.TID 0000.0001)           No. stops:           1
 (PID.TID 0000.0001)   Seconds in section "INITIALISE_VARIA    [THE_MAIN_LOOP]":
-(PID.TID 0000.0001)           User time:   6.1860010027885437E-003
-(PID.TID 0000.0001)         System time:   4.4609997421503067E-003
-(PID.TID 0000.0001)     Wall clock time:   1.2376070022583008E-002
+(PID.TID 0000.0001)           User time:   7.8480001538991928E-003
+(PID.TID 0000.0001)         System time:   7.4680000543594360E-003
+(PID.TID 0000.0001)     Wall clock time:   2.4461030960083008E-002
 (PID.TID 0000.0001)          No. starts:           1
 (PID.TID 0000.0001)           No. stops:           1
 (PID.TID 0000.0001)   Seconds in section "MAIN LOOP           [THE_MAIN_LOOP]":
-(PID.TID 0000.0001)           User time:   67.090794159099460
-(PID.TID 0000.0001)         System time:  0.20394499599933624
-(PID.TID 0000.0001)     Wall clock time:   67.684655189514160
+(PID.TID 0000.0001)           User time:   63.587851624935865
+(PID.TID 0000.0001)         System time:   7.8129002824425697E-002
+(PID.TID 0000.0001)     Wall clock time:   63.675132989883423
 (PID.TID 0000.0001)          No. starts:           1
 (PID.TID 0000.0001)           No. stops:           1
 (PID.TID 0000.0001)   Seconds in section "MAIN_DO_LOOP        [THE_MAIN_LOOP]":
-(PID.TID 0000.0001)           User time:   67.082222722470760
-(PID.TID 0000.0001)         System time:  0.20349202305078506
-(PID.TID 0000.0001)     Wall clock time:   67.675582647323608
+(PID.TID 0000.0001)           User time:   63.579567424952984
+(PID.TID 0000.0001)         System time:   7.7786965295672417E-002
+(PID.TID 0000.0001)     Wall clock time:   63.666612386703491
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "FORWARD_STEP        [MAIN_DO_LOOP]":
-(PID.TID 0000.0001)           User time:   67.065091583877802
-(PID.TID 0000.0001)         System time:  0.20262100175023079
-(PID.TID 0000.0001)     Wall clock time:   67.657485485076904
+(PID.TID 0000.0001)           User time:   63.563475135713816
+(PID.TID 0000.0001)         System time:   7.7064039185643196E-002
+(PID.TID 0000.0001)     Wall clock time:   63.649717092514038
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "DO_STATEVARS_DIAGS  [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   6.3629696145653725E-002
-(PID.TID 0000.0001)         System time:   3.9949975907802582E-003
-(PID.TID 0000.0001)     Wall clock time:   6.8504095077514648E-002
+(PID.TID 0000.0001)           User time:   4.5168053358793259E-002
+(PID.TID 0000.0001)         System time:   3.0349604785442352E-003
+(PID.TID 0000.0001)     Wall clock time:   4.9232006072998047E-002
 (PID.TID 0000.0001)          No. starts:        8640
 (PID.TID 0000.0001)           No. stops:        8640
 (PID.TID 0000.0001)   Seconds in section "LOAD_FIELDS_DRIVER  [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   2.8073623776435852E-002
-(PID.TID 0000.0001)         System time:   1.3139452785253525E-003
-(PID.TID 0000.0001)     Wall clock time:   2.9510498046875000E-002
+(PID.TID 0000.0001)           User time:   2.6576064527034760E-002
+(PID.TID 0000.0001)         System time:   1.0480601340532303E-003
+(PID.TID 0000.0001)     Wall clock time:   2.7592420578002930E-002
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "EXTERNAL_FLDS_LOAD [LOAD_FLDS_DRIVER]":
-(PID.TID 0000.0001)           User time:   8.4723439067602158E-003
-(PID.TID 0000.0001)         System time:   4.6799145638942719E-004
-(PID.TID 0000.0001)     Wall clock time:   8.9499950408935547E-003
+(PID.TID 0000.0001)           User time:   8.0535933375358582E-003
+(PID.TID 0000.0001)         System time:   3.6294199526309967E-004
+(PID.TID 0000.0001)     Wall clock time:   8.3987712860107422E-003
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "DO_ATMOSPHERIC_PHYS [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   8.3554890006780624E-003
-(PID.TID 0000.0001)         System time:   4.3894909322261810E-004
-(PID.TID 0000.0001)     Wall clock time:   8.8841915130615234E-003
+(PID.TID 0000.0001)           User time:   7.9968161880970001E-003
+(PID.TID 0000.0001)         System time:   3.8601830601692200E-004
+(PID.TID 0000.0001)     Wall clock time:   8.4061622619628906E-003
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "DO_OCEANIC_PHYS     [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   2.6321391183882952
-(PID.TID 0000.0001)         System time:   7.0868376642465591E-003
-(PID.TID 0000.0001)     Wall clock time:   2.6549158096313477
+(PID.TID 0000.0001)           User time:   2.5109660364687443
+(PID.TID 0000.0001)         System time:   2.4770461022853851E-003
+(PID.TID 0000.0001)     Wall clock time:   2.5139019489288330
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "SHELFICE_THERMODYNAMICS [DO_OCEANIC_PHYS]":
-(PID.TID 0000.0001)           User time:  0.10022382438182831
-(PID.TID 0000.0001)         System time:   7.3901191353797913E-004
-(PID.TID 0000.0001)     Wall clock time:  0.10153722763061523
+(PID.TID 0000.0001)           User time:   8.4305956959724426E-002
+(PID.TID 0000.0001)         System time:   5.0807371735572815E-004
+(PID.TID 0000.0001)     Wall clock time:   8.5034608840942383E-002
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "STREAMICE_TIMESTEP [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:  0.56235199049115181
-(PID.TID 0000.0001)         System time:   1.0502099990844727E-002
-(PID.TID 0000.0001)     Wall clock time:  0.57591581344604492
+(PID.TID 0000.0001)           User time:  0.52793673798441887
+(PID.TID 0000.0001)         System time:   8.1828460097312927E-003
+(PID.TID 0000.0001)     Wall clock time:  0.53618192672729492
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "STREAMICE_VEL_SOLVE":
-(PID.TID 0000.0001)           User time:  0.28636233508586884
-(PID.TID 0000.0001)         System time:   7.7597796916961670E-004
-(PID.TID 0000.0001)     Wall clock time:  0.28767824172973633
+(PID.TID 0000.0001)           User time:  0.28071419522166252
+(PID.TID 0000.0001)         System time:   4.5097246766090393E-004
+(PID.TID 0000.0001)     Wall clock time:  0.28116512298583984
 (PID.TID 0000.0001)          No. starts:          20
 (PID.TID 0000.0001)           No. stops:          20
 (PID.TID 0000.0001)   Seconds in section "STREAMICE_CG_SOLVE":
-(PID.TID 0000.0001)           User time:  0.21760029532015324
-(PID.TID 0000.0001)         System time:   3.5196915268898010E-004
-(PID.TID 0000.0001)     Wall clock time:  0.21833872795104980
+(PID.TID 0000.0001)           User time:  0.21354625001549721
+(PID.TID 0000.0001)         System time:   2.5098212063312531E-004
+(PID.TID 0000.0001)     Wall clock time:  0.21381187438964844
 (PID.TID 0000.0001)          No. starts:          86
 (PID.TID 0000.0001)           No. stops:          86
 (PID.TID 0000.0001)   Seconds in section "STREAMICE_ADVECT_THICKNESS":
-(PID.TID 0000.0001)           User time:  0.13985100388526917
-(PID.TID 0000.0001)         System time:   5.6210849434137344E-003
-(PID.TID 0000.0001)     Wall clock time:  0.14637732505798340
+(PID.TID 0000.0001)           User time:  0.12705135345458984
+(PID.TID 0000.0001)         System time:   4.6968776732683182E-003
+(PID.TID 0000.0001)     Wall clock time:  0.13165426254272461
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "DYNAMICS            [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   27.257921040058136
-(PID.TID 0000.0001)         System time:   5.5399183183908463E-002
-(PID.TID 0000.0001)     Wall clock time:   27.508464097976685
+(PID.TID 0000.0001)           User time:   26.065619796514511
+(PID.TID 0000.0001)         System time:   9.5410440117120743E-003
+(PID.TID 0000.0001)     Wall clock time:   26.077716112136841
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "WETDRY_UPDATE_MASKS [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:  0.76512023806571960
-(PID.TID 0000.0001)         System time:   2.0390488207340240E-003
-(PID.TID 0000.0001)     Wall clock time:  0.77554225921630859
+(PID.TID 0000.0001)           User time:  0.72183263301849365
+(PID.TID 0000.0001)         System time:   6.7797675728797913E-004
+(PID.TID 0000.0001)     Wall clock time:  0.72341418266296387
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "UPDATE_R_STAR       [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   1.1755816638469696
-(PID.TID 0000.0001)         System time:   2.8639733791351318E-003
-(PID.TID 0000.0001)     Wall clock time:   1.1854772567749023
+(PID.TID 0000.0001)           User time:   1.1233311593532562
+(PID.TID 0000.0001)         System time:   6.7995488643646240E-004
+(PID.TID 0000.0001)     Wall clock time:   1.1246118545532227
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "UPDATE_CG2D         [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:  0.33213561773300171
-(PID.TID 0000.0001)         System time:   1.1180154979228973E-003
-(PID.TID 0000.0001)     Wall clock time:  0.33507561683654785
+(PID.TID 0000.0001)           User time:  0.31200551986694336
+(PID.TID 0000.0001)         System time:   4.5097991824150085E-004
+(PID.TID 0000.0001)     Wall clock time:  0.31295537948608398
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "SOLVE_FOR_PRESSURE  [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   2.2104706466197968
-(PID.TID 0000.0001)         System time:   7.2450842708349228E-003
-(PID.TID 0000.0001)     Wall clock time:   2.2283055782318115
+(PID.TID 0000.0001)           User time:   2.0890031754970551
+(PID.TID 0000.0001)         System time:   2.9459297657012939E-003
+(PID.TID 0000.0001)     Wall clock time:   2.0939230918884277
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "MOM_CORRECTION_STEP [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:  0.61960798501968384
-(PID.TID 0000.0001)         System time:   2.0341444760560989E-003
-(PID.TID 0000.0001)     Wall clock time:  0.62725377082824707
+(PID.TID 0000.0001)           User time:  0.58817294239997864
+(PID.TID 0000.0001)         System time:   5.5597350001335144E-004
+(PID.TID 0000.0001)     Wall clock time:  0.58935976028442383
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "WETDRY_LIMIT_OUTFLOW   [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   1.0791988372802734
-(PID.TID 0000.0001)         System time:   2.8969068080186844E-003
-(PID.TID 0000.0001)     Wall clock time:   1.0888724327087402
+(PID.TID 0000.0001)           User time:  0.96543475985527039
+(PID.TID 0000.0001)         System time:   6.5501034259796143E-004
+(PID.TID 0000.0001)     Wall clock time:  0.96636843681335449
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "INTEGR_CONTINUITY   [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:  0.99317884445190430
-(PID.TID 0000.0001)         System time:   2.4409461766481400E-003
-(PID.TID 0000.0001)     Wall clock time:   1.0002622604370117
+(PID.TID 0000.0001)           User time:  0.93326532840728760
+(PID.TID 0000.0001)         System time:   7.1102380752563477E-004
+(PID.TID 0000.0001)     Wall clock time:  0.93442988395690918
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "WETDRY_APPLY_FLOOR     [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   4.9807429313659668E-002
-(PID.TID 0000.0001)         System time:   7.2504021227359772E-004
-(PID.TID 0000.0001)     Wall clock time:   5.1176071166992188E-002
+(PID.TID 0000.0001)           User time:   4.4575750827789307E-002
+(PID.TID 0000.0001)         System time:   4.7194585204124451E-004
+(PID.TID 0000.0001)     Wall clock time:   4.5225143432617188E-002
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "CALC_R_STAR         [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   5.9350311756134033E-002
-(PID.TID 0000.0001)         System time:   5.7091750204563141E-004
-(PID.TID 0000.0001)     Wall clock time:   6.0840606689453125E-002
+(PID.TID 0000.0001)           User time:   5.4296582937240601E-002
+(PID.TID 0000.0001)         System time:   3.4298375248908997E-004
+(PID.TID 0000.0001)     Wall clock time:   5.4885149002075195E-002
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "BLOCKING_EXCHANGES  [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   3.0691784918308258
-(PID.TID 0000.0001)         System time:   6.8719144910573959E-003
-(PID.TID 0000.0001)     Wall clock time:   3.0941221714019775
+(PID.TID 0000.0001)           User time:   2.9298385381698608
+(PID.TID 0000.0001)         System time:   1.6010031104087830E-003
+(PID.TID 0000.0001)     Wall clock time:   2.9321613311767578
 (PID.TID 0000.0001)          No. starts:        5760
 (PID.TID 0000.0001)           No. stops:        5760
 (PID.TID 0000.0001)   Seconds in section "THERMODYNAMICS      [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   20.424797445535660
-(PID.TID 0000.0001)         System time:   4.3690256774425507E-002
-(PID.TID 0000.0001)     Wall clock time:   20.556987285614014
+(PID.TID 0000.0001)           User time:   19.114268213510513
+(PID.TID 0000.0001)         System time:   8.5460096597671509E-003
+(PID.TID 0000.0001)     Wall clock time:   19.124917507171631
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "TRC_CORRECTION_STEP [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   5.4696567654609680
-(PID.TID 0000.0001)         System time:   1.0347032919526100E-002
-(PID.TID 0000.0001)     Wall clock time:   5.5179529190063477
+(PID.TID 0000.0001)           User time:   5.2540568113327026
+(PID.TID 0000.0001)         System time:   2.0209290087223053E-003
+(PID.TID 0000.0001)     Wall clock time:   5.2569351196289062
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "MONITOR             [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   2.2060692310333252E-002
-(PID.TID 0000.0001)         System time:   1.0100118815898895E-003
-(PID.TID 0000.0001)     Wall clock time:   2.2931814193725586E-002
+(PID.TID 0000.0001)           User time:   2.0848840475082397E-002
+(PID.TID 0000.0001)         System time:   8.0507248640060425E-004
+(PID.TID 0000.0001)     Wall clock time:   2.1729469299316406E-002
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "DO_THE_MODEL_IO     [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   1.3828694820404053E-002
-(PID.TID 0000.0001)         System time:   1.1106923222541809E-002
-(PID.TID 0000.0001)     Wall clock time:   2.5550127029418945E-002
+(PID.TID 0000.0001)           User time:   1.2121677398681641E-002
+(PID.TID 0000.0001)         System time:   1.0787986218929291E-002
+(PID.TID 0000.0001)     Wall clock time:   2.9418945312500000E-002
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001)   Seconds in section "DO_WRITE_PICKUP     [FORWARD_STEP]":
-(PID.TID 0000.0001)           User time:   9.6147954463958740E-003
-(PID.TID 0000.0001)         System time:   3.3560413867235184E-003
-(PID.TID 0000.0001)     Wall clock time:   1.2960433959960938E-002
+(PID.TID 0000.0001)           User time:   9.0025663375854492E-003
+(PID.TID 0000.0001)         System time:   3.1689256429672241E-003
+(PID.TID 0000.0001)     Wall clock time:   1.2526512145996094E-002
 (PID.TID 0000.0001)          No. starts:        2880
 (PID.TID 0000.0001)           No. stops:        2880
 (PID.TID 0000.0001) // ======================================================

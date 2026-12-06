@@ -20,8 +20,8 @@ is a separate copy of the package, not an update of `pkg/wetdry`:
   Do not copy both folders into one MITgcm tree: both are `pkg/wetdry`.
 - The hooks are against MITgcm `master` at commit `d8d9ba887` ("More
   flexible read mflds", #1034), not `d861cd501` as for `pkg/wetdry`.
-- Source: local branch `wetdry-shelfice` at `5512f8bb5` (fix 2 and
-  `wdFillFrac` included).
+- Source: local branch `wetdry-shelfice` at `0596fbbd4` (fix 2,
+  `wdFillFrac` and fix 3 included).
 
 ## What is in this folder
 
@@ -93,7 +93,8 @@ relaxation of a face that fills a film column under ice:
 - the relaxation depth counts the depth that the head difference can lift
   the lower column to (else the factor is 0 and the column never fills);
 - a fill-rate cap keeps the depth gain per step below `wdFillFrac`
-  (`data.wetdry`, default 0.05) of the column depth. **The cap is active only with `wdRelaxSolve=.TRUE.`**
+  (`data.wetdry`, default 0.2 since fix 3; the 40-yr runs used 0.05) of
+  the column depth. **The cap is active only with `wdRelaxSolve=.TRUE.`**
 
 The first part is active only with `wdDragDepth > wdMinDepth` (the
 thin-water ramp).
@@ -112,6 +113,30 @@ so they ran the same code path as this folder. With the defaults
 (`wdDragDepth=0`, `wdRelaxSolve=.FALSE.`), fix 2 does nothing:
 `wetdry_shelfice` gives the same monitor output as without fix 2.
 
+### Fix 3 (2026-12-06, in `src/wetdry_update_masks.F` and `wdFillFrac`)
+
+With the thin-water ramp on (`wdDragDepth=2.`, `wdRelaxSolve=.TRUE.`), the
+grounding line lagged the flotation line: in the 3-D set-up, 291 columns
+were afloat but still dry at 23 h, vs. 25 without the ramp. The relax
+depth of a grounding-line face took the ice base of the higher-head
+column above the crest as a limit. Where that ice base is below the next
+bed, the depth was negative, the relax factor 0, and the face carried no
+flow (all 38 lagging faces, head difference about 4.8 m). Fix 3:
+
+- leaves that limit out, as the `wdIceLift` face depth already does (the
+  water lifts the ice);
+- sets the `wdFillFrac` default to 0.2: at 0.05 the fill cap then held
+  the grounding line back (344 columns).
+
+| Ramp on, at 23 h | Afloat but dry, 3-D | Afloat but dry, 2-D | Peak speed, 3-D |
+|---|---|---|---|
+| no ramp (defaults) | 25 | 1 | 0.49 m/s |
+| fix 2 | 291 | 10 | 0.61 m/s |
+| fix 3 | 52 | 1 | 0.49 m/s |
+
+No run wets grounded ice. With the defaults the output does not change
+(all 5 reference outputs and the 3-D set-up: identical monitor output).
+
 ## Long-run test: MISOMIP with STREAMICE (not in this folder)
 
 Set-up from Dan Goldberg (Edinburgh): coupled STREAMICE + shelfice,
@@ -128,6 +153,13 @@ z levels + shelfice remeshing. Results, 40 yrs, 2 nodes on Pleiades:
   grounding line.
 - Film columns still held up to 1.7 m of head for a few years
   (yr 3–10) before they opened.
+
+These 40-yr runs used fix 2 (`wdFillFrac=0.05`). **Fix 3 check**
+(36 x 20 m, t = 0 to yr 15, 2026-12-06): the run passes yr 13.8, with
+1 face flip, no outflow limiter, peak daily u 0.25 m/s (fix 2: 0.24) and
+a budget error of 2.9e-13 of the volume. Melt stays within 7% of fix 2
+in every year (yr 10: 18.9 vs. 20.3 Gt/yr; yr 15: 46.8 vs. 45.6). The
+largest head stored under film falls from 1.66 m to 0.22 m (yr 10).
 
 **z\* with OBCS needs a sea-level restore.** Without it, open-ocean sea
 level drifted by 8.3 m in 40 yrs. The MISOMIP runs used the KS16 restore
@@ -158,26 +190,27 @@ folder. Other compilers and machines will not match to all digits.
 
 The tables in `verification/wetdry_shelfice/README.md` come from the
 branch code before fix 2. For the 2-D runs that README lists, the code
-here gives the same results (fix 2 is off with the default parameters).
+here gives the same results (fix 2 and fix 3 are off with the default
+parameters). Its "lag behind flotation" assumes a sea level of 0: the
+closed domain loses up to 1.2 m of sea level as the cavity fills, and
+against the model's own sea level the 2-D lag is 0–1 rows.
 
 ## Known problems and open items
 
 The 3-D set-up with the grounding line at an angle to the grid
 (`code_3d` + `input_3d`, `TILT=1`, stair-step grounding line) failed in
 October 2026 after 22–54 steps. With this code it runs all 288 steps
-(checked 2026-12-05): with the defaults and with `wdDragDepth=2.`,
-`wdRelaxSolve=.TRUE.`, peak speed 0.49 and 0.61 m/s, budget error at
-most 1.2e-15 of the volume.
+(checked 2026-12-05 and, with fix 3, 2026-12-06): with the defaults
+and with `wdDragDepth=2.`, `wdRelaxSolve=.TRUE.`, peak speed 0.49 m/s,
+budget error at most 1.2e-15 of the volume.
 
-- The grounding line lags the flotation line by up to 3 rows in
-  `wetdry_shelfice`. The thin-water damping makes the lag larger: in the
-  3-D set-up, 1572 columns are still dry at 24 h with `wdDragDepth=2.`
-  and `wdRelaxSolve=.TRUE.`, vs. 1320 with the defaults (1862 at the
-  start).
+The grounding-line lag is fixed (fix 3, above).
+
 - Fix 2 ran 40 yrs from t = 0, but a restart from the pre-fix year-13
   state failed at step 48.
 - With `wdRelaxSolve=.TRUE.` the fill cap acts on every face under ice
   where the heads differ, not only on faces that fill a film column. It
-  slowed the flow under the floating shelf in `wetdry_streamice` (peak
-  0.098 vs. 0.172 m/s without the cap). Limiting it to faces into film
+  slowed the flow under the floating shelf in `wetdry_streamice` with
+  `wdRelaxSolve=.TRUE.` and `wdFillFrac=0.05` (peak 0.098 vs. 0.172 m/s
+  without the cap; not rechecked at 0.2). Limiting it to faces into film
   columns is untested.

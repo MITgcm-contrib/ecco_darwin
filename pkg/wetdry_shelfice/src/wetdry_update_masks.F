@@ -81,7 +81,12 @@ C              ice (wdIceLift) the lower-head column counts with the
 C              depth the head difference can lift it to. Else a column
 C              on the film never takes water (hRmp = wdMinDepth gives a
 C              relaxation factor of 0) and a grounding line cannot
-C              retreat until the stored head is metres
+C              retreat until the stored head is meters. As for the face
+C              depth, the ice base of the higher-head column is not a
+C              limit (the water lifts the ice): with it, the depth is
+C              negative wherever that ice base is below the next bed,
+C              and the grounding line lags the flotation line (3-D
+C              wetdry_shelfice with wdDragDepth=2: 291 vs. 25 columns)
       _RL hRlx
 C     fCap  :: upper limit of the relaxation factor of a face that fills
 C              a lower-head column under ice: the column depth grows by
@@ -189,7 +194,7 @@ C     squeeze out more water than the film holds)
      &          ( pHead(i-1,j).GT.sLev(i-1,j) .OR.
      &            pHead(i,j).GT.sLev(i,j) ) ) THEN
             iB = 2*i - 1 - iA
-            hRlx = MIN( hf, sLev(iA,j) - zbf,
+            hRlx = MIN( hf,
      &                  sLev(iA,j) - R_low(iA,j,bi,bj),
      &                  sLev(iB,j) - R_low(iB,j,bi,bj)
      &                  + wdLiftFac*( pHead(iA,j) - pHead(iB,j) ) )
@@ -268,7 +273,7 @@ C     the two heads differ by centimetres at a grounding line)
      &          ( pHead(i,j-1).GT.sLev(i,j-1) .OR.
      &            pHead(i,j).GT.sLev(i,j) ) ) THEN
             jB = 2*j - 1 - jA
-            hRlx = MIN( hf, sLev(i,jA) - zbf,
+            hRlx = MIN( hf,
      &                  sLev(i,jA) - R_low(i,jA,bi,bj),
      &                  sLev(i,jB) - R_low(i,jB,bi,bj)
      &                  + wdLiftFac*( pHead(i,jA) - pHead(i,jB) ) )

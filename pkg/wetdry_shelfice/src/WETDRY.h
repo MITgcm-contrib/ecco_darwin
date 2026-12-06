@@ -83,7 +83,7 @@ C                       of the other column plus wdLiftFac times the head
 C                       difference (how far the ice can lift in a step)
 C     wdFillFrac    :: with wdRelaxSolve, under ice: limit on the depth
 C                       gain per step of a column that a face fills, as
-C                       a fraction of its depth; default 0.05
+C                       a fraction of its depth; default 0.2
       _RL wdMinDepth
       _RL wdCritDepth
       _RL wdDragDepth
