@@ -206,11 +206,13 @@ budget error at most 1.2e-15 of the volume.
 
 The grounding-line lag is fixed (fix 3, above).
 
+The fill cap acts on every face under ice where the heads differ, not
+only on faces that fill a film column. At `wdFillFrac=0.05` this slowed
+the flow under the floating shelf in `wetdry_streamice` (peak 0.098 vs.
+0.172 m/s without the cap, with `wdRelaxSolve=.TRUE.`). At the default
+0.2 the cap has no effect there (checked 2026-12-06: the floating-only
+run gives the same monitor output as without the cap; the `gl` run has
+the same dry columns and peak speed).
+
 - Fix 2 ran 40 yrs from t = 0, but a restart from the pre-fix year-13
   state failed at step 48.
-- With `wdRelaxSolve=.TRUE.` the fill cap acts on every face under ice
-  where the heads differ, not only on faces that fill a film column. It
-  slowed the flow under the floating shelf in `wetdry_streamice` with
-  `wdRelaxSolve=.TRUE.` and `wdFillFrac=0.05` (peak 0.098 vs. 0.172 m/s
-  without the cap; not rechecked at 0.2). Limiting it to faces into film
-  columns is untested.
