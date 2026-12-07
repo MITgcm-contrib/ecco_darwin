@@ -14,6 +14,21 @@ Author: Dustin Carroll (SJSU / JPL), 2026. Developed against MITgcm
 64-bit budget pickup, branch `wetdry-budget64`), plus the 2026-11-23 fix in
 `wetdry_dry_forcing.F` (see below).
 
+## MITgcm version
+
+This package works with MITgcm **checkpoint69t** (tag of 2026-11-30): the
+hooks in `mitgcm_changes/` are complete files at checkpoint69t, and
+`wetdry_hooks.patch` applies to it. MITgcm changes with time, so the hooks will need
+updates for later checkpoints. If the patch does not apply to your MITgcm,
+merge the files in `mitgcm_changes/` by hand (see "Install").
+
+Port from `d861cd501` to checkpoint69t (2026-12-06): one hook in
+`model/src/packages_boot.F` moved next to the new `useATM2d` switch for
+retired packages; the source in `src/` did not change. All 19 test runs (7
+experiments) give the same monitor output on checkpoint69t as on
+`d861cd501` (arm64, gfortran), also with the 64-bit budget pickup merged
+(these tests do not restart from a pickup).
+
 ## Update 2026-11-23: evaporation on dry columns
 
 - `wetdry_dry_forcing.F`: with `useRealFreshWaterFlux` and `staggerTimeStep`, `PmEpR` holds the
@@ -99,7 +114,7 @@ wetdry/
   src/                 the package itself (pkg/wetdry): 18 .F files, WETDRY.h,
                        WETDRY_OPTIONS.h
   mitgcm_changes/      MITgcm files changed to call the package
-    wetdry_hooks.patch    the changes as one patch against d861cd501
+    wetdry_hooks.patch    the changes as one patch against checkpoint69t
     model/ pkg/        the same 25 files, complete, at their MITgcm paths
                        (16 core/gmredi/kpp/mom_vecinv + 9 pkg/seaice)
   verification/        7 test experiments, 19 runs with their variants
@@ -111,8 +126,8 @@ wetdry/
 
 ## Install
 
-From the top of an MITgcm checkout (tested with `d861cd501`; the patch
-touches 23 files and usually applies to nearby versions too):
+From the top of an MITgcm checkout (tested with checkpoint69t; the patch
+touches 25 files and may not apply to older versions):
 
 ```sh
 cp -r <path>/wetdry/src  pkg/wetdry
@@ -121,7 +136,7 @@ cp -r <path>/wetdry/verification/wetdry_* verification/
 ```
 
 If the patch does not apply, copy the files from `mitgcm_changes/model` and
-`mitgcm_changes/pkg` instead (they are complete files at d861cd501) and
+`mitgcm_changes/pkg` instead (they are complete files at checkpoint69t) and
 merge by hand. Then add `wetdry` to your experiment's `code/packages.conf`,
 `useWETDRY=.TRUE.` to `data.pkg`, and a `data.wetdry` (namelist `WETDRY_PARM01`).
 

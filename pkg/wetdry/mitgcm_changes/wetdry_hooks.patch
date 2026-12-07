@@ -1,8 +1,8 @@
 diff --git a/model/inc/PARAMS.h b/model/inc/PARAMS.h
-index 60dee2a2b..0dd795cf3 100644
+index 2c4a619be..0f83f22be 100644
 --- a/model/inc/PARAMS.h
 +++ b/model/inc/PARAMS.h
-@@ -1090,6 +1090,7 @@ C-- Logical flags for selecting packages
+@@ -1089,6 +1089,7 @@ C-- Logical flags for selecting packages
        LOGICAL useMNC
        LOGICAL useRunClock
        LOGICAL useEMBED_FILES
@@ -10,9 +10,9 @@ index 60dee2a2b..0dd795cf3 100644
        LOGICAL useMYPACKAGE
        COMMON /PARM_PACKAGES/
       &        useGAD, useOBCS, useSHAP_FILT, useZONAL_FILT,
-@@ -1104,7 +1105,7 @@ C-- Logical flags for selecting packages
+@@ -1103,7 +1104,7 @@ C-- Logical flags for selecting packages
       &        useStreamIce, useICEFRONT, useThSIce, useLand,
-      &        useATM2d, useAIM, useAtm_Phys, useFizhi, useGridAlt,
+      &        useAIM, useAtm_Phys, useFizhi, useGridAlt,
       &        useDiagnostics, useREGRID, useLayers, useMNC,
 -     &        useRunClock, useEMBED_FILES,
 +     &        useRunClock, useEMBED_FILES, useWETDRY,
@@ -180,26 +180,26 @@ index 32d3c23d4..0bc8a7478 100644
         ENDIF
        ENDIF
 diff --git a/model/src/packages_boot.F b/model/src/packages_boot.F
-index 4ec2a4968..1f2bee91b 100644
+index 2bc67b204..96ad6e6ba 100644
 --- a/model/src/packages_boot.F
 +++ b/model/src/packages_boot.F
-@@ -95,6 +95,7 @@ C     data.pkg namelists
+@@ -96,6 +96,7 @@ C     data.pkg namelists
       &          useMNC,
       &          useRunClock,
       &          useEMBED_FILES,
 +     &          useWETDRY,
-      &          useMYPACKAGE
+      &          useMYPACKAGE,
+      &          useATM2d
  
-       _BEGIN_MASTER(myThid)
-@@ -161,6 +162,7 @@ c     useGAD          =.FALSE.
+@@ -163,6 +164,7 @@ c     useGAD          =.FALSE.
        useMNC          =.FALSE.
        useRunClock     =.FALSE.
        useEMBED_FILES  =.FALSE.
 +      useWETDRY          =.FALSE.
        useMYPACKAGE    =.FALSE.
- 
- C-    Adjust default to account for pkgs without run-time On/Off switch
-@@ -427,6 +429,9 @@ C----- pkgs with a standard "usePKG" On/Off switch in "data.pkg":
+ C-    retired pkgs:
+       useATM2d        =.FALSE.
+@@ -455,6 +457,9 @@ C----- pkgs with a standard "usePKG" On/Off switch in "data.pkg":
  #ifdef ALLOW_EMBED_FILES
        CALL PACKAGES_PRINT_MSG( useEMBED_FILES,'EMBED_FILES', ' ' )
  #endif
@@ -210,10 +210,10 @@ index 4ec2a4968..1f2bee91b 100644
        CALL PACKAGES_PRINT_MSG( useMYPACKAGE,  'MYPACKAGE',   ' ' )
  #endif
 diff --git a/model/src/packages_check.F b/model/src/packages_check.F
-index 7e3e7271a..1ee9dd229 100644
+index 971cef7ef..f1e58f7b8 100644
 --- a/model/src/packages_check.F
 +++ b/model/src/packages_check.F
-@@ -504,6 +504,12 @@ C---  Continue with standard packages (with standard usePKG flag)
+@@ -500,6 +500,12 @@ C---  Continue with standard packages (with standard usePKG flag)
       &                  'EMBED_FILES', ' ', myThid )
  #endif
  
@@ -227,10 +227,10 @@ index 7e3e7271a..1ee9dd229 100644
        IF ( useMYPACKAGE ) CALL MYPACKAGE_CHECK( myThid )
  #else
 diff --git a/model/src/packages_init_fixed.F b/model/src/packages_init_fixed.F
-index c65218047..216923593 100644
+index a6c90cfdc..f3681b56e 100644
 --- a/model/src/packages_init_fixed.F
 +++ b/model/src/packages_init_fixed.F
-@@ -638,6 +638,15 @@ C--   needs to be called after the OASIS_INIT
+@@ -623,6 +623,15 @@ C--   needs to be called after the OASIS_INIT
        ENDIF
  #endif
  
@@ -247,10 +247,10 @@ index c65218047..216923593 100644
        IF (useMYPACKAGE) THEN
  # ifdef ALLOW_DEBUG
 diff --git a/model/src/packages_init_variables.F b/model/src/packages_init_variables.F
-index 8aaa8004f..64146801f 100644
+index 47586c99c..d769d6121 100644
 --- a/model/src/packages_init_variables.F
 +++ b/model/src/packages_init_variables.F
-@@ -545,6 +545,12 @@ C--   Initialise the 2-Way Nesting packages variables
+@@ -534,6 +534,12 @@ C--   Initialise the 2-Way Nesting packages variables
        ENDIF
  #endif /* COMPONENT_MODULE */
  
@@ -797,7 +797,7 @@ index 2480649fb..31e66a2c3 100644
  
        RETURN
 diff --git a/pkg/seaice/seaice_readparms.F b/pkg/seaice/seaice_readparms.F
-index 519bea957..70d0a3942 100644
+index c60faf570..50cdb4235 100644
 --- a/pkg/seaice/seaice_readparms.F
 +++ b/pkg/seaice/seaice_readparms.F
 @@ -117,6 +117,7 @@ C--   SEAICE parameters

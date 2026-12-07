@@ -18,17 +18,33 @@ is a separate copy of the package, not an update of `pkg/wetdry`:
   has **no sea-ice code**. `pkg/wetdry` in this repository is the
   development version **with** sea ice (landfast and grounded sea ice).
   Do not copy both folders into one MITgcm tree: both are `pkg/wetdry`.
-- The hooks are against MITgcm `master` at commit `d8d9ba887` ("More
-  flexible read mflds", #1034), not `d861cd501` as for `pkg/wetdry`.
+- The hooks were made against MITgcm `master` at commit `d8d9ba887`
+  ("More flexible read mflds", #1034) and work with checkpoint69t
+  (see "MITgcm version").
 - Source: local branch `wetdry-shelfice` at `0596fbbd4` (fix 2,
   `wdFillFrac` and fix 3 included).
+
+## MITgcm version
+
+This package works with MITgcm **checkpoint69t** (tag of 2026-11-30): the
+hooks in `mitgcm_changes/` are complete files at checkpoint69t, and
+`wetdry_shelfice_hooks.patch` applies to it. MITgcm changes with time, so the hooks will need
+updates for later checkpoints. If the patch does not apply to your MITgcm,
+merge the files in `mitgcm_changes/` by hand (see "Install").
+
+Port from `d8d9ba887` to checkpoint69t (2026-12-06): the hook files and
+the patch did not change. `wetdry_shelfice` (3 runs) gives the same
+monitor output on both. `wetdry_streamice` changes, because MITgcm #1009
+(STREAMICE strain rates, 2026-11-13) changes the ice flow: with #1009
+removed, checkpoint69t gives the same output as `d8d9ba887`. The `gl` run
+now has 0 face flips instead of 3.
 
 ## What is in this folder
 
 | Path | Content |
 |---|---|
 | `src/` | the package: copy it to `pkg/wetdry` in your MITgcm tree |
-| `mitgcm_changes/` | 17 changed MITgcm files (complete files at `d8d9ba887`) and `wetdry_shelfice_hooks.patch` |
+| `mitgcm_changes/` | 17 changed MITgcm files (complete files at checkpoint69t) and `wetdry_shelfice_hooks.patch` |
 | `verification/wetdry_shelfice` | 2-D grounding line that retreats as the ice thins (plus a 3-D set-up) |
 | `verification/wetdry_streamice` | pkg/streamice + pkg/shelfice + pkg/wetdry channel in r\* (`input`: floating ice; `input.gl`: grounding line) |
 
@@ -40,7 +56,7 @@ the NaN, ifort stopped at step 1).
 
 ## Install
 
-From the top of an MITgcm tree at `d8d9ba887`:
+From the top of an MITgcm tree at checkpoint69t:
 
 ```sh
 git apply <path>/wetdry_shelfice/mitgcm_changes/wetdry_shelfice_hooks.patch
@@ -53,7 +69,7 @@ If the patch does not apply to your MITgcm, copy the files from
 Then add `wetdry` to `code/packages.conf`, `useWETDRY=.TRUE.` to
 `data.pkg`, and a `data.wetdry` (namelist `WETDRY_PARM01`).
 
-Checked on 2026-12-05: the patch applies to a clean `d8d9ba887` tree, and
+Checked on 2026-12-06: the patch applies to a clean checkpoint69t tree, and
 both tests build and run with gfortran on arm64 (see "Tests").
 
 ## What changes under ice
@@ -178,14 +194,16 @@ From MITgcm's `verification/` directory, after the install above:
 | Experiment | Runs | What it shows (end of run) |
 |---|---|---|
 | `wetdry_shelfice` | main, `melt`, `strat` (288 steps, 24 h) | grounded ice thins: dry columns 49 → 35, peak speed 0.45 m/s, volume budget error ≤ 2e-16 of the volume |
-| `wetdry_streamice` | main (floating ice only), `gl` (grounding line), 2880 steps each | `gl`: dry columns 87 → 0 as the ice goes afloat, 3 face flips; budget error ≤ 2.1e-15 of the volume |
+| `wetdry_streamice` | main (floating ice only), `gl` (grounding line), 2880 steps each | `gl`: dry columns 87 → 0 as the ice goes afloat, 0 face flips (3 before MITgcm #1009); budget error ≤ 2.1e-15 of the volume |
 
 `wetdry_shelfice/input.pool` and `code_3d` + `input_3d` are not testreport
 runs: see that experiment's README to make and run them.
 
-Reference outputs (`results/`): made on 2026-12-05 on arm64 (Apple
+Reference outputs (`results/`): `wetdry_streamice` made on 2026-12-06 from
+checkpoint69t, `wetdry_shelfice` on 2026-12-05 from `d8d9ba887` (same
+output on checkpoint69t); all on arm64 (Apple
 silicon) with conda-forge gfortran and the optfile
-`darwin_arm64_gfortran_conda`, from a clean `d8d9ba887` tree plus this
+`darwin_arm64_gfortran_conda`, from a clean MITgcm tree plus this
 folder. Other compilers and machines will not match to all digits.
 
 The tables in `verification/wetdry_shelfice/README.md` come from the
