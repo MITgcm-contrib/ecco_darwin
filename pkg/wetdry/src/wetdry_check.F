@@ -308,9 +308,12 @@ C-    f is then inside the advection term that wetdry ramps off in thin water
         CALL PRINT_ERROR( msgBuf, myThid )
         errCount = errCount + 1
       ENDIF
-      IF ( implicDiv2DFlow.LT.oneRL ) THEN
-C-    etaH halos are then not updated before WETDRY_APPLY_FLOOR
-        WRITE(msgBuf,'(A)') 'WETDRY_CHECK: needs implicDiv2DFlow=1'
+      IF ( implicDiv2DFlow.LE.zeroRL ) THEN
+C-    0 < implicDiv2DFlow < 1 (e.g. Crank-Nicolson, 0.5-0.6) is supported:
+C     UPDATE_ETAH then exchanges etaH, and etaH(n+1)=etaH(n)+dt*dEtaHdt
+C     for any value, as the outflow limiter and the floor assume.
+C     implicDiv2DFlow=0 is not tested.
+        WRITE(msgBuf,'(A)') 'WETDRY_CHECK: needs implicDiv2DFlow > 0'
         CALL PRINT_ERROR( msgBuf, myThid )
         errCount = errCount + 1
       ENDIF

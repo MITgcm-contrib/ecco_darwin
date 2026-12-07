@@ -831,3 +831,41 @@ index 02db47a00..32f49034f 100644
        CALL WRITE_0D_L ( SEAICErestoreUnderIce, INDEX_NONE,
       & 'SEAICErestoreUnderIce  =', ' /* restore T and S under ice */')
  
+diff --git a/pkg/shelfice/shelfice_thermodynamics.F b/pkg/shelfice/shelfice_thermodynamics.F
+index ef141f0a4..c62dcdeaf 100644
+--- a/pkg/shelfice/shelfice_thermodynamics.F
++++ b/pkg/shelfice/shelfice_thermodynamics.F
+@@ -397,8 +397,8 @@ C    Average at u- and v- points over deltaR. use later to override uLoc/vLoc
+             drKp1 = drF(k)*( 1. _d 0 - _hFacW(i,j,k,bi,bj) )
+             drKp1 = MIN( drKp1, drF(kp1) * _hFacW(i,j,kp1,bi,bj) )
+             drKp1 = MAX( drKp1, 0. _d 0 )
+-            recip_drLoc = 1. _d 0
+-     &                  / ( drF(k)*_hFacW(i,j,k,bi,bj) + drKp1 )
++            recip_drLoc = drF(k)*_hFacW(i,j,k,bi,bj) + drKp1
++            IF ( recip_drLoc.GT.0. _d 0 ) recip_drLoc = 1. _d 0/recip_drLoc
+             uLoc(i,j) = ( drF(k)*_hFacW(i,j,k,bi,bj)*uVel(i,j,k,bi,bj)
+      &                  + drKp1*uVel(i,j,kp1,bi,bj)
+      &                  )*recip_drLoc
+@@ -418,8 +418,8 @@ c    &           )*recip_drLoc
+             drKp1 = drF(k)*( 1. _d 0 - _hFacS(i,j,k,bi,bj) )
+             drKp1 = MIN( drKp1, drF(kp1) * _hFacS(i,j,kp1,bi,bj) )
+             drKp1 = MAX( drKp1, 0. _d 0 )
+-            recip_drLoc = 1. _d 0
+-     &                  / ( drF(k)*_hFacS(i,j,k,bi,bj) + drKp1 )
++            recip_drLoc = drF(k)*_hFacS(i,j,k,bi,bj) + drKp1
++            IF ( recip_drLoc.GT.0. _d 0 ) recip_drLoc = 1. _d 0/recip_drLoc
+             vLoc(i,j) = ( drF(k)*_hFacS(i,j,k,bi,bj)*vVel(i,j,k,bi,bj)
+      &                  + drKp1*vVel(i,j,kp1,bi,bj)
+      &                  )*recip_drLoc
+@@ -694,6 +694,11 @@ C     endif (not) useISOMIPTD
+ C     end bi,bj loops
+        ENDDO
+       ENDDO
++#ifdef ALLOW_WETDRY
++C--   wetting-drying: no ice-ocean fluxes where the ice sits on the film
++      IF ( useWETDRY ) CALL WETDRY_SHELFICE_DRY( myThid )
++#endif /* ALLOW_WETDRY */
++
+ #ifdef ALLOW_AUTODIFF_TAMC
+ C     Avoid recomputing most of the routine body in the AD-code
+ CADJ STORE shelfIceFreshWaterFlux

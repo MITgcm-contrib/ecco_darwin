@@ -1,0 +1,2509 @@
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) //                      MITgcm UV
+(PID.TID 0000.0001) //                      =========
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) // execution environment starting up...
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // MITgcmUV version:  checkpoint69t
+(PID.TID 0000.0001) // Build user:        carrolld
+(PID.TID 0000.0001) // Build host:        Mac.attlocal.net
+(PID.TID 0000.0001) // Build date:        Sun Dec  6 19:39:00 PST 2026
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Execution Environment parameter file "eedata"
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) ># Example "eedata" file
+(PID.TID 0000.0001) ># Lines beginning "#" are comments
+(PID.TID 0000.0001) ># nTx - No. threads per process in X
+(PID.TID 0000.0001) ># nTy - No. threads per process in Y
+(PID.TID 0000.0001) > &EEPARMS
+(PID.TID 0000.0001) > nTx=1,
+(PID.TID 0000.0001) > nTy=1,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) ># Note: Some systems use & as the
+(PID.TID 0000.0001) ># namelist terminator. Other systems
+(PID.TID 0000.0001) ># use a / character (as shown here).
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Computational Grid Specification ( see files "SIZE.h" )
+(PID.TID 0000.0001) //                                  ( and "eedata"       )
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001)      nPx =    1 ; /* No. processes in X */
+(PID.TID 0000.0001)      nPy =    1 ; /* No. processes in Y */
+(PID.TID 0000.0001)      nSx =    2 ; /* No. tiles in X per process */
+(PID.TID 0000.0001)      nSy =    2 ; /* No. tiles in Y per process */
+(PID.TID 0000.0001)      sNx =   20 ; /* Tile size in X */
+(PID.TID 0000.0001)      sNy =   15 ; /* Tile size in Y */
+(PID.TID 0000.0001)      OLx =    3 ; /* Tile overlap distance in X */
+(PID.TID 0000.0001)      OLy =    3 ; /* Tile overlap distance in Y */
+(PID.TID 0000.0001)      nTx =    1 ; /* No. threads in X per process */
+(PID.TID 0000.0001)      nTy =    1 ; /* No. threads in Y per process */
+(PID.TID 0000.0001)       Nr =    5 ; /* No. levels in the vertical   */
+(PID.TID 0000.0001)       Nx =   40 ; /* Total domain size in X ( = nPx*nSx*sNx ) */
+(PID.TID 0000.0001)       Ny =   30 ; /* Total domain size in Y ( = nPy*nSy*sNy ) */
+(PID.TID 0000.0001)   nTiles =    4 ; /* Total no. tiles per process ( = nSx*nSy ) */
+(PID.TID 0000.0001)   nProcs =    1 ; /* Total no. processes ( = nPx*nPy ) */
+(PID.TID 0000.0001) nThreads =    1 ; /* Total no. threads per process ( = nTx*nTy ) */
+(PID.TID 0000.0001) usingMPI =    F ; /* Flag used to control whether MPI is in use */
+(PID.TID 0000.0001)                   /*  note: To execute a program with MPI calls */
+(PID.TID 0000.0001)                   /*  it must be launched appropriately e.g     */
+(PID.TID 0000.0001)                   /*  "mpirun -np 64 ......"                    */
+(PID.TID 0000.0001) useCoupler=   F ; /* Flag used to control communications with   */
+(PID.TID 0000.0001)                   /*  other model components, through a coupler */
+(PID.TID 0000.0001) useNest2W_parent =    F ;/* Control 2-W Nesting comm */
+(PID.TID 0000.0001) useNest2W_child  =    F ;/* Control 2-W Nesting comm */
+(PID.TID 0000.0001) debugMode =    F ; /* print debug msg. (sequence of S/R calls)  */
+(PID.TID 0000.0001) printMapIncludesZeros=    F ; /* print zeros in Std.Output maps */
+(PID.TID 0000.0001) maxLengthPrt1D=   65 /* maxLength of 1D array printed to StdOut */
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) // Mapping of tiles to threads
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) // -o- Thread   1, tiles (   1:   2,   1:   2)
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) // Tile <-> Tile connectvity table
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) // Tile number: 000001 (process no. = 000000)
+(PID.TID 0000.0001) //        WEST: Tile = 000002, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000001
+(PID.TID 0000.0001) //        EAST: Tile = 000002, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000001
+(PID.TID 0000.0001) //       SOUTH: Tile = 000003, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000002
+(PID.TID 0000.0001) //       NORTH: Tile = 000003, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000002
+(PID.TID 0000.0001) // Tile number: 000002 (process no. = 000000)
+(PID.TID 0000.0001) //        WEST: Tile = 000001, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000001
+(PID.TID 0000.0001) //        EAST: Tile = 000001, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000001
+(PID.TID 0000.0001) //       SOUTH: Tile = 000004, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000002
+(PID.TID 0000.0001) //       NORTH: Tile = 000004, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000002
+(PID.TID 0000.0001) // Tile number: 000003 (process no. = 000000)
+(PID.TID 0000.0001) //        WEST: Tile = 000004, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000002
+(PID.TID 0000.0001) //        EAST: Tile = 000004, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000002
+(PID.TID 0000.0001) //       SOUTH: Tile = 000001, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000001
+(PID.TID 0000.0001) //       NORTH: Tile = 000001, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000001
+(PID.TID 0000.0001) // Tile number: 000004 (process no. = 000000)
+(PID.TID 0000.0001) //        WEST: Tile = 000003, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000002
+(PID.TID 0000.0001) //        EAST: Tile = 000003, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000001, bj = 000002
+(PID.TID 0000.0001) //       SOUTH: Tile = 000002, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000001
+(PID.TID 0000.0001) //       NORTH: Tile = 000002, Process = 000000, Comm = put
+(PID.TID 0000.0001) //                bi = 000002, bj = 000001
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001)  INI_PARMS: opening model parameter file "data"
+(PID.TID 0000.0001)  OPEN_COPY_DATA_FILE: opening file data
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Parameter file "data"
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) ># wetdry_estuary_3d: tidal channel with drying flats (see gendata.py),
+(PID.TID 0000.0001) ># 1 M2 cycle. Flather boundary needs c*dt/dx < 1 (dt=15 s, dx=200 m).
+(PID.TID 0000.0001) > &PARM01
+(PID.TID 0000.0001) > debugLevel=-1,
+(PID.TID 0000.0001) > eosType='LINEAR', tAlpha=0., sBeta=7.4E-4, tRef=5*10., sRef=5*32.,
+(PID.TID 0000.0001) > rhoConst=1000., gravity=9.81, f0=1.E-4, beta=0.,
+(PID.TID 0000.0001) > viscAh=1., viscAr=1.E-4, diffKhS=0.1, diffKrS=1.E-5,
+(PID.TID 0000.0001) > no_slip_sides=.FALSE., no_slip_bottom=.FALSE.,
+(PID.TID 0000.0001) > bottomDragQuadratic=2.5E-3, implicitViscosity=.TRUE.,
+(PID.TID 0000.0001) > rigidLid=.FALSE., implicitFreeSurface=.TRUE., exactConserv=.TRUE.,
+(PID.TID 0000.0001) > nonlinFreeSurf=4, select_rStar=2,
+(PID.TID 0000.0001) > implicSurfPress=0.6, implicDiv2DFlow=0.6,
+(PID.TID 0000.0001) > hFacMin=0.01, hFacMinDr=0.1, hFacInf=0.001, hFacSup=2.0,
+(PID.TID 0000.0001) > momStepping=.TRUE., vectorInvariantMomentum=.TRUE., upwindShear=.TRUE.,
+(PID.TID 0000.0001) > tempStepping=.FALSE., saltStepping=.TRUE., saltAdvScheme=33,
+(PID.TID 0000.0001) > implicitDiffusion=.TRUE., staggerTimeStep=.TRUE.,
+(PID.TID 0000.0001) > readBinaryPrec=64, writeBinaryPrec=64, globalFiles=.TRUE.,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) > &PARM02
+(PID.TID 0000.0001) > cg2dMaxIters=500, cg2dTargetResidual=1.E-13,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) > &PARM03
+(PID.TID 0000.0001) > nIter0=0, nTimeSteps=2981, deltaT=15., abEps=0.1,
+(PID.TID 0000.0001) > dumpFreq=0., monitorSelect=2, monitorFreq=5589.,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) > &PARM04
+(PID.TID 0000.0001) > usingCartesianGrid=.TRUE., delR=5*2.6, dXspacing=200., dYspacing=200.,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) > &PARM05
+(PID.TID 0000.0001) > bathyFile='bathy.bin', pSurfInitFile='eta.bin', hydrogSaltFile='S.bin',
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001)  INI_PARMS ; starts to read PARM01
+(PID.TID 0000.0001)  INI_PARMS ; read PARM01 : OK
+(PID.TID 0000.0001)  INI_PARMS ; starts to read PARM02
+(PID.TID 0000.0001)  INI_PARMS ; read PARM02 : OK
+(PID.TID 0000.0001)  INI_PARMS ; starts to read PARM03
+(PID.TID 0000.0001)  INI_PARMS ; read PARM03 : OK
+(PID.TID 0000.0001)  INI_PARMS ; starts to read PARM04
+(PID.TID 0000.0001)  INI_PARMS ; read PARM04 : OK
+(PID.TID 0000.0001)  INI_PARMS ; starts to read PARM05
+(PID.TID 0000.0001)  INI_PARMS ; read PARM05 : OK
+(PID.TID 0000.0001)  INI_PARMS: finished reading file "data"
+(PID.TID 0000.0001)  PACKAGES_BOOT: opening data.pkg
+(PID.TID 0000.0001)  OPEN_COPY_DATA_FILE: opening file data.pkg
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Parameter file "data.pkg"
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) > &PACKAGES
+(PID.TID 0000.0001) > useOBCS=.TRUE.,
+(PID.TID 0000.0001) > useKPP=.TRUE.,
+(PID.TID 0000.0001) > useGMRedi=.TRUE.,
+(PID.TID 0000.0001) > useWETDRY=.TRUE.,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001)  PACKAGES_BOOT: finished reading data.pkg
+(PID.TID 0000.0001)  PACKAGES_BOOT: On/Off package Summary
+ --------  pkgs with a standard "usePKG" On/Off switch in "data.pkg":  --------
+ pkg/obcs                 compiled   and   used ( useOBCS                  = T )
+ pkg/kpp                  compiled   and   used ( useKPP                   = T )
+ pkg/gmredi               compiled   and   used ( useGMRedi                = T )
+ pkg/ptracers             compiled but not used ( usePTRACERS              = F )
+ pkg/diagnostics          compiled but not used ( useDiagnostics           = F )
+ pkg/wetdry               compiled   and   used ( useWETDRY                = T )
+ -------- pkgs without standard "usePKG" On/Off switch in "data.pkg":  --------
+ pkg/generic_advdiff      compiled   and   used ( useGAD                   = T )
+ pkg/mom_common           compiled   and   used ( momStepping              = T )
+ pkg/mom_vecinv           compiled   and   used ( +vectorInvariantMomentum = T )
+ pkg/mom_fluxform         compiled but not used ( & not vectorInvariantMom = F )
+ pkg/monitor              compiled   and   used ( monitorFreq > 0.         = T )
+ pkg/debug                compiled but not used ( debugMode                = F )
+ pkg/rw                   compiled   and   used
+ pkg/mdsio                compiled   and   used
+(PID.TID 0000.0001)  PACKAGES_BOOT: End of package Summary
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001)  OBCS_READPARMS: opening data.obcs
+(PID.TID 0000.0001)  OPEN_COPY_DATA_FILE: opening file data.obcs
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Parameter file "data.obcs"
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) > &OBCS_PARM01
+(PID.TID 0000.0001) > OB_Iwest=30*1,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001)  OBCS_READPARMS: finished reading data.obcs
+(PID.TID 0000.0001)  KPP_READPARMS: opening data.kpp
+(PID.TID 0000.0001)  OPEN_COPY_DATA_FILE: opening file data.kpp
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Parameter file "data.kpp"
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) > &KPP_PARM01
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001)  KPP_READPARMS ; starts to read KPP_PARM01
+(PID.TID 0000.0001)  KPP_READPARMS ; read KPP_PARM01 : OK
+(PID.TID 0000.0001)  KPP_READPARMS: finished reading data.kpp
+(PID.TID 0000.0001)  GM_READPARMS: opening data.gmredi
+(PID.TID 0000.0001)  OPEN_COPY_DATA_FILE: opening file data.gmredi
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Parameter file "data.gmredi"
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) > &GM_PARM01
+(PID.TID 0000.0001) > GM_background_K=10.,
+(PID.TID 0000.0001) > GM_taper_scheme='clipping',
+(PID.TID 0000.0001) > GM_maxSlope=1.E-2,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001)  GM_READPARMS: finished reading data.gmredi
+(PID.TID 0000.0001) WETDRY_READPARMS: opening data.wetdry
+(PID.TID 0000.0001)  OPEN_COPY_DATA_FILE: opening file data.wetdry
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Parameter file "data.wetdry"
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) > &WETDRY_PARM01
+(PID.TID 0000.0001) > wdMinDepth=0.05,
+(PID.TID 0000.0001) > wdCritDepth=0.10,
+(PID.TID 0000.0001) > wdMonFreq=5589.,
+(PID.TID 0000.0001) > /
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) WETDRY_READPARMS: finished reading data.wetdry
+(PID.TID 0000.0001) SET_PARMS: done
+(PID.TID 0000.0001) Enter INI_VERTICAL_GRID: setInterFDr=    T ; setCenterDr=    F
+(PID.TID 0000.0001) %MON XC_max                       =   7.9000000000000E+03
+(PID.TID 0000.0001) %MON XC_min                       =   1.0000000000000E+02
+(PID.TID 0000.0001) %MON XC_mean                      =   4.0000000000000E+03
+(PID.TID 0000.0001) %MON XC_sd                        =   2.3086792761230E+03
+(PID.TID 0000.0001) %MON XG_max                       =   7.8000000000000E+03
+(PID.TID 0000.0001) %MON XG_min                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON XG_mean                      =   3.9000000000000E+03
+(PID.TID 0000.0001) %MON XG_sd                        =   2.3086792761230E+03
+(PID.TID 0000.0001) %MON DXC_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXC_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXC_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXC_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON DXF_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXF_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXF_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXF_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON DXG_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXG_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXG_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXG_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON DXV_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXV_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXV_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DXV_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON YC_max                       =   5.9000000000000E+03
+(PID.TID 0000.0001) %MON YC_min                       =   1.0000000000000E+02
+(PID.TID 0000.0001) %MON YC_mean                      =   3.0000000000000E+03
+(PID.TID 0000.0001) %MON YC_sd                        =   1.7310882896798E+03
+(PID.TID 0000.0001) %MON YG_max                       =   5.8000000000000E+03
+(PID.TID 0000.0001) %MON YG_min                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON YG_mean                      =   2.9000000000000E+03
+(PID.TID 0000.0001) %MON YG_sd                        =   1.7310882896798E+03
+(PID.TID 0000.0001) %MON DYC_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYC_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYC_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYC_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON DYF_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYF_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYF_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYF_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON DYG_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYG_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYG_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYG_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON DYU_max                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYU_min                      =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYU_mean                     =   2.0000000000000E+02
+(PID.TID 0000.0001) %MON DYU_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON RA_max                       =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RA_min                       =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RA_mean                      =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RA_sd                        =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON RAW_max                      =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAW_min                      =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAW_mean                     =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAW_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON RAS_max                      =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAS_min                      =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAS_mean                     =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAS_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON RAZ_max                      =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAZ_min                      =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAZ_mean                     =   4.0000000000000E+04
+(PID.TID 0000.0001) %MON RAZ_sd                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleCS_max                  =   1.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleCS_min                  =   1.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleCS_mean                 =   1.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleCS_sd                   =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleSN_max                  =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleSN_min                  =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleSN_mean                 =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON AngleSN_sd                   =   0.0000000000000E+00
+(PID.TID 0000.0001) GAD_INIT_FIXED: GAD_OlMinSize=  2  0  1
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // ===================================
+(PID.TID 0000.0001) // GAD parameters :
+(PID.TID 0000.0001) // ===================================
+(PID.TID 0000.0001) tempAdvScheme =   /* Temp. Horiz.Advection scheme selector */
+(PID.TID 0000.0001)                       2
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempVertAdvScheme =   /* Temp. Vert. Advection scheme selector */
+(PID.TID 0000.0001)                       2
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempMultiDimAdvec =   /* use Muti-Dim Advec method for Temp */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempSOM_Advection = /* use 2nd Order Moment Advection for Temp */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) AdamsBashforthGt = /* apply Adams-Bashforth extrapolation on Gt */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) AdamsBashforth_T = /* apply Adams-Bashforth extrapolation on Temp */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltAdvScheme =   /* Salt. Horiz.advection scheme selector */
+(PID.TID 0000.0001)                      33
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltVertAdvScheme =   /* Salt. Vert. Advection scheme selector */
+(PID.TID 0000.0001)                      33
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltMultiDimAdvec =   /* use Muti-Dim Advec method for Salt */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltSOM_Advection = /* use 2nd Order Moment Advection for Salt */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) AdamsBashforthGs = /* apply Adams-Bashforth extrapolation on Gs */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) AdamsBashforth_S = /* apply Adams-Bashforth extrapolation on Salt */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) // ===================================
+(PID.TID 0000.0001) %MON fCori_max                    =   1.0000000000000E-04
+(PID.TID 0000.0001) %MON fCori_min                    =   1.0000000000000E-04
+(PID.TID 0000.0001) %MON fCori_mean                   =   1.0000000000000E-04
+(PID.TID 0000.0001) %MON fCori_sd                     =   4.2012834183813E-19
+(PID.TID 0000.0001) %MON fCoriG_max                   =   1.0000000000000E-04
+(PID.TID 0000.0001) %MON fCoriG_min                   =   1.0000000000000E-04
+(PID.TID 0000.0001) %MON fCoriG_mean                  =   1.0000000000000E-04
+(PID.TID 0000.0001) %MON fCoriG_sd                    =   4.2012834183813E-19
+(PID.TID 0000.0001) %MON fCoriCos_max                 =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON fCoriCos_min                 =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON fCoriCos_mean                =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON fCoriCos_sd                  =   0.0000000000000E+00
+(PID.TID 0000.0001) INI_CG2D: CG2D normalisation factor =  2.1512315800795959E-01
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Model configuration
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) // "Physical" paramters ( PARM01 in namelist )
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) buoyancyRelation = /* Type of relation to get Buoyancy */
+(PID.TID 0000.0001)               'OCEANIC'
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) fluidIsAir   =  /* fluid major constituent is Air */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) fluidIsWater =  /* fluid major constituent is Water */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) usingPCoords =  /* use p (or p*) vertical coordinate */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) usingZCoords =  /* use z (or z*) vertical coordinate */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tRef =   /* Reference temperature profile ( oC or K ) */
+(PID.TID 0000.0001)     5 @  1.000000000000000E+01              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) sRef =   /* Reference salinity profile ( g/kg ) */
+(PID.TID 0000.0001)     5 @  3.200000000000000E+01              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rhoRef =   /* Density vertical profile from (Ref,sRef)( kg/m^3 ) */
+(PID.TID 0000.0001)     5 @  9.998000000000000E+02              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dBdrRef = /* Vertical grad. of reference buoyancy [(m/s/r)^2] */
+(PID.TID 0000.0001)     5 @  0.000000000000000E+00              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useStrainTensionVisc= /* Use StrainTension Form of Viscous Operator */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useVariableVisc = /* Use variable horizontal viscosity */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useHarmonicVisc = /* Use harmonic horizontal viscosity */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useBiharmonicVisc= /* Use biharmonic horiz.  viscosity */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useSmag3D = /* Use isotropic 3-D Smagorinsky viscosity */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) viscAh  =   /* Lateral harmonic viscosity ( m^2/s ) */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) viscA4  =   /* Lateral biharmonic viscosity ( m^4/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) no_slip_sides =  /* Viscous BCs: No-slip sides */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) sideDragFactor = /* side-drag scaling factor (non-dim) */
+(PID.TID 0000.0001)                 2.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) viscArNr = /* vertical profile of vertical viscosity ( m^2/s )*/
+(PID.TID 0000.0001)     5 @  1.000000000000000E-04              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) no_slip_bottom =  /* Viscous BCs: No-slip bottom */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) bottomVisc_pCell = /* Partial-cell in bottom Visc. BC */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) bottomDragLinear = /* linear bottom-drag coefficient ( m/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) bottomDragQuadratic = /* quadratic bottom-drag coefficient (-) */
+(PID.TID 0000.0001)                 2.500000000000000E-03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectBotDragQuadr = /* select quadratic bottom drag options */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKhT =   /* Laplacian diffusion of heat laterally ( m^2/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffK4T =   /* Biharmonic diffusion of heat laterally ( m^4/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKhS =   /* Laplacian diffusion of salt laterally ( m^2/s ) */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffK4S =   /* Biharmonic diffusion of salt laterally ( m^4/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKrNrT = /* vertical profile of vertical diffusion of Temp ( m^2/s )*/
+(PID.TID 0000.0001)     5 @  0.000000000000000E+00              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKrNrS = /* vertical profile of vertical diffusion of Salt ( m^2/s )*/
+(PID.TID 0000.0001)     5 @  1.000000000000000E-05              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKrBL79surf = /* Surface diffusion for Bryan and Lewis 79 ( m^2/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKrBL79deep = /* Deep diffusion for Bryan and Lewis 1979 ( m^2/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKrBL79scl = /* Depth scale for Bryan and Lewis 1979 ( m ) */
+(PID.TID 0000.0001)                 2.000000000000000E+02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) diffKrBL79Ho = /* Turning depth for Bryan and Lewis 1979 ( m ) */
+(PID.TID 0000.0001)                -2.000000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) ivdc_kappa = /* Implicit Vertical Diffusivity for Convection ( m^2/s) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) hMixCriteria=  /* Criteria for mixed-layer diagnostic */
+(PID.TID 0000.0001)                -8.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dRhoSmall =  /* Parameter for mixed-layer diagnostic */
+(PID.TID 0000.0001)                 1.000000000000000E-06
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) hMixSmooth=  /* Smoothing parameter for mixed-layer diagnostic */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) eosType =  /* Type of Equation of State */
+(PID.TID 0000.0001)               'LINEAR'
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tAlpha = /* Linear EOS thermal expansion coefficient ( 1/oC ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) sBeta  = /* Linear EOS haline contraction coefficient ( 1/(g/kg) ) */
+(PID.TID 0000.0001)                 7.400000000000000E-04
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rhoNil    = /* Reference density for Linear EOS ( kg/m^3 ) */
+(PID.TID 0000.0001)                 9.998000000000000E+02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectP_inEOS_Zc = /* select pressure to use in EOS (0,1,2,3) */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     0= -g*rhoConst*z ; 1= pRef (from tRef,sRef); 2= Hyd P ; 3= Hyd+NH P
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) surf_pRef = /* Surface reference pressure ( Pa ) */
+(PID.TID 0000.0001)                 1.013250000000000E+05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) HeatCapacity_Cp =  /* Specific heat capacity ( J/kg/K ) */
+(PID.TID 0000.0001)                 3.994000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) celsius2K = /* 0 degree Celsius converted to Kelvin ( K ) */
+(PID.TID 0000.0001)                 2.731500000000000E+02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rhoConst  = /* Reference density (Boussinesq)  ( kg/m^3 ) */
+(PID.TID 0000.0001)                 1.000000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rhoFacC = /* normalized Reference density @ cell-Center (-) */
+(PID.TID 0000.0001)     5 @  1.000000000000000E+00              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rhoFacF = /* normalized Reference density @ W-Interface (-) */
+(PID.TID 0000.0001)     6 @  1.000000000000000E+00              /* K =  1:  6 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rhoConstFresh = /* Fresh-water reference density ( kg/m^3 ) */
+(PID.TID 0000.0001)                 1.000000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) gravity =   /* Gravitational acceleration ( m/s^2 ) */
+(PID.TID 0000.0001)                 9.810000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) gBaro =   /* Barotropic gravity ( m/s^2 ) */
+(PID.TID 0000.0001)                 9.810000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) gravFacC = /* gravity factor (vs surf.) @ cell-Center (-) */
+(PID.TID 0000.0001)     5 @  1.000000000000000E+00              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) gravFacF = /* gravity factor (vs surf.) @ W-Interface (-) */
+(PID.TID 0000.0001)     6 @  1.000000000000000E+00              /* K =  1:  6 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rotationPeriod =   /* Rotation Period ( s ) */
+(PID.TID 0000.0001)                 8.616400000000000E+04
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) omega =   /* Angular velocity ( rad/s ) */
+(PID.TID 0000.0001)                 7.292123516990375E-05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) f0 =   /* Reference coriolis parameter ( 1/s ) */
+(PID.TID 0000.0001)                 1.000000000000000E-04
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) beta =   /* Beta ( 1/(m.s) ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) fPrime =   /* Second coriolis parameter ( 1/s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rigidLid =   /* Rigid lid on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) implicitFreeSurface =   /* Implicit free surface on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) freeSurfFac =   /* Implicit free surface factor */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) implicSurfPress =  /* Surface Pressure implicit factor (0-1) */
+(PID.TID 0000.0001)                 6.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) implicDiv2DFlow =  /* Barot. Flow Div. implicit factor (0-1) */
+(PID.TID 0000.0001)                 6.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) uniformLin_PhiSurf = /* use uniform Bo_surf on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) uniformFreeSurfLev = /* free-surface level-index is uniform */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) sIceLoadFac =  /* scale factor for sIceLoad (0-1) */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) hFacMin =   /* minimum partial cell factor (hFac) */
+(PID.TID 0000.0001)                 1.000000000000000E-02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) hFacMinDr = /* minimum partial cell thickness ( m) */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) exactConserv = /* Update etaN from continuity Eq on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) linFSConserveTr = /* Tracer correction for Lin Free Surface on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) nonlinFreeSurf = /* Non-linear Free Surf. options (-1,0,1,2,3)*/
+(PID.TID 0000.0001)                       4
+(PID.TID 0000.0001)      -1,0= Off ; 1,2,3= On, 2=+rescale gU,gV, 3=+update cg2d solv.
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) hFacInf =   /* lower threshold for hFac (nonlinFreeSurf only)*/
+(PID.TID 0000.0001)                 1.000000000000000E-03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) hFacSup =   /* upper threshold for hFac (nonlinFreeSurf only)*/
+(PID.TID 0000.0001)                 2.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) select_rStar = /* r* Vertical coord. options (=0 r coord.; >0 uses r*)*/
+(PID.TID 0000.0001)                       2
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useRealFreshWaterFlux = /* Real Fresh Water Flux on/off flag*/
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) temp_EvPrRn = /* Temp. of Evap/Prec/R (UNSET=use local T)(oC)*/
+(PID.TID 0000.0001)                 1.234567000000000E+05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) salt_EvPrRn = /* Salin. of Evap/Prec/R (UNSET=use local S)(g/kg)*/
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectAddFluid = /* option for mass source/sink of fluid (=0: off) */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) temp_addMass = /* Temp. of addMass array (UNSET=use local T)(oC)*/
+(PID.TID 0000.0001)                 1.234567000000000E+05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) salt_addMass = /* Salin. of addMass array (UNSET=use local S)(g/kg)*/
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) convertFW2Salt = /* convert F.W. Flux to Salt Flux (-1=use local S)(g/kg)*/
+(PID.TID 0000.0001)                 3.500000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) use3Dsolver = /* use 3-D pressure solver on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) nonHydrostatic =  /* Non-Hydrostatic on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) nh_Am2 = /* Non-Hydrostatic terms scaling factor */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) implicitNHPress = /* Non-Hyd Pressure implicit factor (0-1)*/
+(PID.TID 0000.0001)                 6.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectNHfreeSurf = /* Non-Hyd (free-)Surface option */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) quasiHydrostatic = /* Quasi-Hydrostatic on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) calc_wVelocity = /* vertical velocity calculation on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momStepping =  /* Momentum equation on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) vectorInvariantMomentum= /* Vector-Invariant Momentum on/off */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momAdvection =  /* Momentum advection on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momViscosity =  /* Momentum viscosity on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momImplVertAdv= /* Momentum implicit vert. advection on/off*/
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) implicitViscosity = /* Implicit viscosity on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectImplicitDrag= /* Implicit bot Drag options (0,1,2)*/
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     0= Expl. ; 1= Impl. on provis. Vel ; 2= Fully Impl (with surf.P)
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useNHMTerms = /* Non-Hydrostatic Metric-Terms on/off */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useCoriolis =  /* Coriolis on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useCDscheme =  /* CD scheme on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectCoriMap = /* Coriolis Map options (0,1,2,3)*/
+(PID.TID 0000.0001)                       1
+(PID.TID 0000.0001)     0= f-Plane ; 1= Beta-Plane ; 2= Spherical ; 3= read from file
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) select3dCoriScheme= /* Scheme selector for 3-D Coriolis-Term */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)    = 0 : Off (ignore 3-D Coriolis Terms in Omega.Cos(Lat) )
+(PID.TID 0000.0001)    = 1 : original discretization ; = 2 : using averaged Transport
+(PID.TID 0000.0001)    = 3 : same as 2 with hFac in gW_Cor
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectCoriScheme= /* Scheme selector for Coriolis-Term */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)    = 0 : original discretization (simple averaging, no hFac)
+(PID.TID 0000.0001)    = 1 : Wet-point averaging (Jamar & Ozer 1986)
+(PID.TID 0000.0001)    = 2 : hFac weighted average (Angular Mom. conserving)
+(PID.TID 0000.0001)    = 3 : energy conserving scheme using hFac weighted average
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useAbsVorticity= /* V.I Works with f+zeta in Coriolis */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectVortScheme= /* V.I Scheme selector for Vorticity-Term */
+(PID.TID 0000.0001)                       1
+(PID.TID 0000.0001)    = 0 : enstrophy (Shallow-Water Eq.) conserving scheme by Sadourny, JAS 75
+(PID.TID 0000.0001)    = 1 : same as 0 with modified hFac
+(PID.TID 0000.0001)    = 2 : energy conserving scheme (used by Sadourny in JAS 75 paper)
+(PID.TID 0000.0001)    = 3 : energy (general) and enstrophy (2D, nonDiv.) conserving scheme
+(PID.TID 0000.0001)          from Sadourny (Burridge & Haseler, ECMWF Rep.4, 1977)
+(PID.TID 0000.0001)    = 4 : shift 1/hFac from Vorticity to gU,gV tend. (Ang.Mom. conserving)
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useJamartMomAdv= /* V.I Non-linear terms Jamart flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) upwindVorticity= /* V.I Upwind bias vorticity flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) highOrderVorticity= /* V.I High order vort. advect. flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) upwindShear= /* V.I Upwind vertical Shear advection flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectKEscheme= /* V.I Kinetic Energy scheme selector */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momForcing =  /* Momentum forcing on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momTidalForcing = /* Momentum Tidal forcing on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momPressureForcing =  /* Momentum pressure term on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) implicitIntGravWave= /* Implicit Internal Gravity Wave flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) staggerTimeStep =    /* Stagger time stepping on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) doResetHFactors = /* reset thickness factors @ each time-step */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) multiDimAdvection =  /* enable/disable Multi-Dim Advection */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useMultiDimAdvec =   /* Multi-Dim Advection is/is-not used */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) implicitDiffusion = /* Implicit Diffusion on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempStepping =  /* Temperature equation on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempAdvection = /* Temperature advection on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempImplVertAdv = /* Temp. implicit vert. advection on/off */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempForcing  =  /* Temperature forcing on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectPenetratingSW = /* short wave penetration selector */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) doThetaClimRelax = /* apply SST relaxation on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tempIsActiveTr = /* Temp. is a dynamically Active Tracer */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltStepping =  /* Salinity equation on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltAdvection = /* Salinity advection on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltImplVertAdv = /* Sali. implicit vert. advection on/off */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltForcing  =  /* Salinity forcing on/off flag */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) doSaltClimRelax = /* apply SSS relaxation on/off flag */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) saltIsActiveTr = /* Salt  is a dynamically Active Tracer */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  readBinaryPrec = /* Precision used for reading binary files */
+(PID.TID 0000.0001)                      64
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) writeBinaryPrec = /* Precision used for writing binary files */
+(PID.TID 0000.0001)                      64
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  rwSuffixType =   /* select format of mds file suffix */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)    = 0 : myIter (I10.10) ;   = 1 : 100*myTime (100th sec) ;
+(PID.TID 0000.0001)    = 2 : myTime (seconds);   = 3 : myTime/360 (10th of hr);
+(PID.TID 0000.0001)    = 4 : myTime/3600 (hours)
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  globalFiles = /* write "global" (=not per tile) files */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  useSingleCpuIO = /* only master MPI process does I/O */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  useSingleCpuInput = /* only master process reads input */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) /* debLev[*]  : level of debug & auxiliary message printing */
+(PID.TID 0000.0001) debLevZero =  0 ; /* level of disabled aux. msg printing */
+(PID.TID 0000.0001)    debLevA =  1 ; /* level of minimum  aux. msg printing */
+(PID.TID 0000.0001)    debLevB =  2 ; /* level of low aux. print (report read-file opening)*/
+(PID.TID 0000.0001)    debLevC =  3 ; /* level of moderate debug prt (most pkgs debug msg) */
+(PID.TID 0000.0001)    debLevD =  4 ; /* level of enhanced debug prt (add DEBUG_STATS prt) */
+(PID.TID 0000.0001)    debLevE =  5 ; /* level of extensive debug printing */
+(PID.TID 0000.0001) debugLevel =  /* select debug printing level */
+(PID.TID 0000.0001)                      -1
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  plotLevel =  /* select PLOT_FIELD printing level */
+(PID.TID 0000.0001)                      -1
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) // Elliptic solver(s) paramters ( PARM02 in namelist )
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) cg2dMaxIters =   /* Upper limit on 2d con. grad iterations  */
+(PID.TID 0000.0001)                     500
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) cg2dMinItersNSA =   /* Minimum number of iterations of 2d con. grad solver  */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) cg2dUseMinResSol= /* use cg2d last-iter(=0) / min-resid.(=1) solution */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) cg2dTargetResidual =   /* 2d con. grad target residual  */
+(PID.TID 0000.0001)                 1.000000000000000E-13
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) cg2dTargetResWunit =   /* CG2d target residual [W units] */
+(PID.TID 0000.0001)                -1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) cg2dPreCondFreq =   /* Freq. for updating cg2d preconditioner */
+(PID.TID 0000.0001)                       1
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useSRCGSolver =  /* use single reduction CG solver(s) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useNSACGSolver =  /* use not-self-adjoint CG solver */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) printResidualFreq = /* Freq. for printing CG residual */
+(PID.TID 0000.0001)                      -1
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) // Time stepping paramters ( PARM03 in namelist )
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) deltaTMom =   /* Momentum equation timestep ( s ) */
+(PID.TID 0000.0001)                 1.500000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) deltaTFreeSurf = /* FreeSurface equation timestep ( s ) */
+(PID.TID 0000.0001)                 1.500000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dTtracerLev =  /* Tracer equation timestep ( s ) */
+(PID.TID 0000.0001)     5 @  1.500000000000000E+01              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) deltaTClock  =   /* Model clock timestep ( s ) */
+(PID.TID 0000.0001)                 1.500000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) cAdjFreq =   /* Convective adjustment interval ( s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momForcingOutAB = /* =1: take Momentum Forcing out of Adams-Bash. stepping */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tracForcingOutAB = /* =1: take T,S,pTr Forcing out of Adams-Bash. stepping */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) momDissip_In_AB = /* put Dissipation Tendency in Adams-Bash. stepping */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) doAB_onGtGs = /* apply AB on Tendencies (rather than on T,S)*/
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) abEps =   /* Adams-Bashforth-2 stabilizing weight */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) applyExchUV_early = /* Apply EXCH to U,V earlier in time-step */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) pickupStrictlyMatch= /* stop if pickup do not strictly match */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) nIter0   =   /* Run starting timestep number */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) nTimeSteps = /* Number of timesteps */
+(PID.TID 0000.0001)                    2981
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) nEndIter =   /* Run ending timestep number */
+(PID.TID 0000.0001)                    2981
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) baseTime =   /* Model base time ( s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) startTime =  /* Run start time ( s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) endTime  =   /* Integration ending time ( s ) */
+(PID.TID 0000.0001)                 4.471500000000000E+04
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) pChkPtFreq = /* Permanent restart/pickup file interval ( s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) chkPtFreq  = /* Rolling restart/pickup file interval ( s ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) pickup_write_mdsio =   /* Model IO flag. */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) pickup_read_mdsio =   /* Model IO flag. */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) writePickupAtEnd =   /* Model IO flag. */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dumpFreq =   /* Model state write out interval ( s ). */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dumpInitAndLast= /* write out Initial & Last iter. model state */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) snapshot_mdsio =   /* Model IO flag. */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) monitorFreq =   /* Monitor output interval ( s ). */
+(PID.TID 0000.0001)                 5.589000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) monitorSelect = /* select group of variables to monitor */
+(PID.TID 0000.0001)                       2
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) monitor_stdio =   /* Model IO flag. */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) externForcingPeriod =   /* forcing period (s) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) externForcingCycle =   /* period of the cyle (s). */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tauThetaClimRelax =   /* relaxation time scale (s) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) tauSaltClimRelax =   /* relaxation time scale (s) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) latBandClimRelax =   /* max. Lat. where relaxation */
+(PID.TID 0000.0001)                 1.800000000000000E+04
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) // Gridding paramters ( PARM04 in namelist )
+(PID.TID 0000.0001) //
+(PID.TID 0000.0001) usingCartesianGrid = /* Cartesian coordinates flag ( True/False ) */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) usingCylindricalGrid = /* Cylindrical coordinates flag ( True/False ) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) usingSphericalPolarGrid = /* Spherical coordinates flag ( True/False ) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) usingCurvilinearGrid = /* Curvilinear coordinates flag ( True/False ) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useMin4hFacEdges = /* set hFacW,S as minimum of adjacent hFacC factor */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) interViscAr_pCell = /* account for partial-cell in interior vert. viscosity */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) interDiffKr_pCell = /* account for partial-cell in interior vert. diffusion */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) pCellMix_select = /* option to enhance mixing near surface & bottom */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) selectSigmaCoord = /* Hybrid-Sigma Vert. Coordinate option */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rSigmaBnd = /* r/sigma transition ( units of r ==  m ) */
+(PID.TID 0000.0001)                 1.234567000000000E+05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rkSign =   /* index orientation relative to vertical coordinate */
+(PID.TID 0000.0001)                -1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) gravitySign = /* gravity orientation relative to vertical coordinate */
+(PID.TID 0000.0001)                -1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) seaLev_Z =  /* reference height of sea-level [m] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) top_Pres =  /* reference pressure at the top [Pa] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) mass2rUnit = /* convert mass per unit area [kg/m2] to r-units [m] */
+(PID.TID 0000.0001)                 1.000000000000000E-03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rUnit2mass = /* convert r-units [m] to mass per unit area [kg/m2] */
+(PID.TID 0000.0001)                 1.000000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) drC =   /* C spacing ( units of r ) */
+(PID.TID 0000.0001)                 1.300000000000000E+00,      /* K =  1 */
+(PID.TID 0000.0001)     4 @  2.600000000000000E+00,             /* K =  2:  5 */
+(PID.TID 0000.0001)                 1.300000000000000E+00       /* K =  6 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) drF =   /* W spacing ( units of r ) */
+(PID.TID 0000.0001)     5 @  2.600000000000000E+00              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) delX = /* U spacing ( m - cartesian, degrees - spherical ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) delY = /* V spacing ( m - cartesian, degrees - spherical ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) xgOrigin = /* X-axis origin of West  edge (cartesian: m, lat-lon: deg) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) ygOrigin = /* Y-axis origin of South edge (cartesian: m, lat-lon: deg) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rSphere =  /* Radius ( ignored - cartesian, m - spherical ) */
+(PID.TID 0000.0001)                 6.370000000000000E+06
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) deepAtmosphere = /* Deep/Shallow Atmosphere flag (True/False) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) xC =  /* xC(:,1,:,1) : P-point X coord ( deg. or m if cartesian) */
+(PID.TID 0000.0001)                 1.000000000000000E+02,      /* I =  1 */
+(PID.TID 0000.0001)                 3.000000000000000E+02,      /* I =  2 */
+(PID.TID 0000.0001)                 5.000000000000000E+02,      /* I =  3 */
+(PID.TID 0000.0001)                 7.000000000000000E+02,      /* I =  4 */
+(PID.TID 0000.0001)                 9.000000000000000E+02,      /* I =  5 */
+(PID.TID 0000.0001)                 1.100000000000000E+03,      /* I =  6 */
+(PID.TID 0000.0001)                 1.300000000000000E+03,      /* I =  7 */
+(PID.TID 0000.0001)                 1.500000000000000E+03,      /* I =  8 */
+(PID.TID 0000.0001)                 1.700000000000000E+03,      /* I =  9 */
+(PID.TID 0000.0001)                 1.900000000000000E+03,      /* I = 10 */
+(PID.TID 0000.0001)                 2.100000000000000E+03,      /* I = 11 */
+(PID.TID 0000.0001)                 2.300000000000000E+03,      /* I = 12 */
+(PID.TID 0000.0001)                 2.500000000000000E+03,      /* I = 13 */
+(PID.TID 0000.0001)                 2.700000000000000E+03,      /* I = 14 */
+(PID.TID 0000.0001)                 2.900000000000000E+03,      /* I = 15 */
+(PID.TID 0000.0001)                 3.100000000000000E+03,      /* I = 16 */
+(PID.TID 0000.0001)                 3.300000000000000E+03,      /* I = 17 */
+(PID.TID 0000.0001)                 3.500000000000000E+03,      /* I = 18 */
+(PID.TID 0000.0001)                 3.700000000000000E+03,      /* I = 19 */
+(PID.TID 0000.0001)                 3.900000000000000E+03,      /* I = 20 */
+(PID.TID 0000.0001)                 4.100000000000000E+03,      /* I = 21 */
+(PID.TID 0000.0001)                 4.300000000000000E+03,      /* I = 22 */
+(PID.TID 0000.0001)                 4.500000000000000E+03,      /* I = 23 */
+(PID.TID 0000.0001)                 4.700000000000000E+03,      /* I = 24 */
+(PID.TID 0000.0001)                 4.900000000000000E+03,      /* I = 25 */
+(PID.TID 0000.0001)                 5.100000000000000E+03,      /* I = 26 */
+(PID.TID 0000.0001)                 5.300000000000000E+03,      /* I = 27 */
+(PID.TID 0000.0001)                 5.500000000000000E+03,      /* I = 28 */
+(PID.TID 0000.0001)                 5.700000000000000E+03,      /* I = 29 */
+(PID.TID 0000.0001)                 5.900000000000000E+03,      /* I = 30 */
+(PID.TID 0000.0001)                 6.100000000000000E+03,      /* I = 31 */
+(PID.TID 0000.0001)                 6.300000000000000E+03,      /* I = 32 */
+(PID.TID 0000.0001)                 6.500000000000000E+03,      /* I = 33 */
+(PID.TID 0000.0001)                 6.700000000000000E+03,      /* I = 34 */
+(PID.TID 0000.0001)                 6.900000000000000E+03,      /* I = 35 */
+(PID.TID 0000.0001)                 7.100000000000000E+03,      /* I = 36 */
+(PID.TID 0000.0001)                 7.300000000000000E+03,      /* I = 37 */
+(PID.TID 0000.0001)                 7.500000000000000E+03,      /* I = 38 */
+(PID.TID 0000.0001)                 7.700000000000000E+03,      /* I = 39 */
+(PID.TID 0000.0001)                 7.900000000000000E+03       /* I = 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) yC =  /* yC(1,:,1,:) : P-point Y coord ( deg. or m if cartesian) */
+(PID.TID 0000.0001)                 1.000000000000000E+02,      /* J =  1 */
+(PID.TID 0000.0001)                 3.000000000000000E+02,      /* J =  2 */
+(PID.TID 0000.0001)                 5.000000000000000E+02,      /* J =  3 */
+(PID.TID 0000.0001)                 7.000000000000000E+02,      /* J =  4 */
+(PID.TID 0000.0001)                 9.000000000000000E+02,      /* J =  5 */
+(PID.TID 0000.0001)                 1.100000000000000E+03,      /* J =  6 */
+(PID.TID 0000.0001)                 1.300000000000000E+03,      /* J =  7 */
+(PID.TID 0000.0001)                 1.500000000000000E+03,      /* J =  8 */
+(PID.TID 0000.0001)                 1.700000000000000E+03,      /* J =  9 */
+(PID.TID 0000.0001)                 1.900000000000000E+03,      /* J = 10 */
+(PID.TID 0000.0001)                 2.100000000000000E+03,      /* J = 11 */
+(PID.TID 0000.0001)                 2.300000000000000E+03,      /* J = 12 */
+(PID.TID 0000.0001)                 2.500000000000000E+03,      /* J = 13 */
+(PID.TID 0000.0001)                 2.700000000000000E+03,      /* J = 14 */
+(PID.TID 0000.0001)                 2.900000000000000E+03,      /* J = 15 */
+(PID.TID 0000.0001)                 3.100000000000000E+03,      /* J = 16 */
+(PID.TID 0000.0001)                 3.300000000000000E+03,      /* J = 17 */
+(PID.TID 0000.0001)                 3.500000000000000E+03,      /* J = 18 */
+(PID.TID 0000.0001)                 3.700000000000000E+03,      /* J = 19 */
+(PID.TID 0000.0001)                 3.900000000000000E+03,      /* J = 20 */
+(PID.TID 0000.0001)                 4.100000000000000E+03,      /* J = 21 */
+(PID.TID 0000.0001)                 4.300000000000000E+03,      /* J = 22 */
+(PID.TID 0000.0001)                 4.500000000000000E+03,      /* J = 23 */
+(PID.TID 0000.0001)                 4.700000000000000E+03,      /* J = 24 */
+(PID.TID 0000.0001)                 4.900000000000000E+03,      /* J = 25 */
+(PID.TID 0000.0001)                 5.100000000000000E+03,      /* J = 26 */
+(PID.TID 0000.0001)                 5.300000000000000E+03,      /* J = 27 */
+(PID.TID 0000.0001)                 5.500000000000000E+03,      /* J = 28 */
+(PID.TID 0000.0001)                 5.700000000000000E+03,      /* J = 29 */
+(PID.TID 0000.0001)                 5.900000000000000E+03       /* J = 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rcoord = /* P-point R coordinate (  units of r ) */
+(PID.TID 0000.0001)                -1.300000000000000E+00,      /* K =  1 */
+(PID.TID 0000.0001)                -3.900000000000000E+00,      /* K =  2 */
+(PID.TID 0000.0001)                -6.500000000000000E+00,      /* K =  3 */
+(PID.TID 0000.0001)                -9.100000000000000E+00,      /* K =  4 */
+(PID.TID 0000.0001)                -1.170000000000000E+01       /* K =  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rF =   /* W-Interf. R coordinate (  units of r ) */
+(PID.TID 0000.0001)                 0.000000000000000E+00,      /* K =  1 */
+(PID.TID 0000.0001)                -2.600000000000000E+00,      /* K =  2 */
+(PID.TID 0000.0001)                -5.200000000000000E+00,      /* K =  3 */
+(PID.TID 0000.0001)                -7.800000000000001E+00,      /* K =  4 */
+(PID.TID 0000.0001)                -1.040000000000000E+01,      /* K =  5 */
+(PID.TID 0000.0001)                -1.300000000000000E+01       /* K =  6 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) deepFacC = /* deep-model grid factor @ cell-Center (-) */
+(PID.TID 0000.0001)     5 @  1.000000000000000E+00              /* K =  1:  5 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) deepFacF = /* deep-model grid factor @ W-Interface (-) */
+(PID.TID 0000.0001)     6 @  1.000000000000000E+00              /* K =  1:  6 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rotateGrid = /* use rotated grid ( True/False ) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) phiEuler = /* Euler angle, rotation about original z-coordinate [rad] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) thetaEuler = /* Euler angle, rotation about new x-coordinate [rad] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) psiEuler = /* Euler angle, rotation about new z-coordinate [rad] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxF =  /* dxF(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxF =  /* dxF(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyF =  /* dyF(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyF =  /* dyF(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxG =  /* dxG(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxG =  /* dxG(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyG =  /* dyG(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyG =  /* dyG(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxC =  /* dxC(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxC =  /* dxC(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyC =  /* dyC(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyC =  /* dyC(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxV =  /* dxV(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dxV =  /* dxV(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyU =  /* dyU(:,1,:,1) ( units: m ) */
+(PID.TID 0000.0001)    40 @  2.000000000000000E+02              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) dyU =  /* dyU(1,:,1,:) ( units: m ) */
+(PID.TID 0000.0001)    30 @  2.000000000000000E+02              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rA  =  /* rA (:,1,:,1) ( units: m^2 ) */
+(PID.TID 0000.0001)    40 @  4.000000000000000E+04              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rA  =  /* rA (1,:,1,:) ( units: m^2 ) */
+(PID.TID 0000.0001)    30 @  4.000000000000000E+04              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rAw =  /* rAw(:,1,:,1) ( units: m^2 ) */
+(PID.TID 0000.0001)    40 @  4.000000000000000E+04              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rAw =  /* rAw(1,:,1,:) ( units: m^2 ) */
+(PID.TID 0000.0001)    30 @  4.000000000000000E+04              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rAs =  /* rAs(:,1,:,1) ( units: m^2 ) */
+(PID.TID 0000.0001)    40 @  4.000000000000000E+04              /* I =  1: 40 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rAs =  /* rAs(1,:,1,:) ( units: m^2 ) */
+(PID.TID 0000.0001)    30 @  4.000000000000000E+04              /* J =  1: 30 */
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) globalArea = /* Integrated horizontal Area (m^2) */
+(PID.TID 0000.0001)                 4.408000000000000E+07
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) rAc_3dMean = /* 3-D Averaged grid-cell Area (m^2) */
+(PID.TID 0000.0001)                 4.000000000000000E+04
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) n2dWetPts = /* Number of wet surface points (-) */
+(PID.TID 0000.0001)                 1.102000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) n3dWetPts = /* Number of wet grid points (-) */
+(PID.TID 0000.0001)                 3.008000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End of Model config. summary
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) == Packages configuration : Check & print summary ==
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) OBCS_CHECK: #define ALLOW_OBCS
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // OBCS_CHECK: OBCS configuration summary
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) useOBCSprescribe = /* prescribe OB values */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useOBCSbalance = /* balance the flow through OB */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OBCSfixTopo =  /* mod. topo to have zero gradient across boundaries. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OBCS_uvApplyFac = /* Factor to apply to U,V 2nd column/row */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OBCS_u1_adv_T = /* Temp uses upwind adv-scheme @ OB */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OBCS_u1_adv_S = /* Salt uses upwind adv-scheme @ OB */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OBCS_monitorFreq = /* monitor output frequency [s] */
+(PID.TID 0000.0001)                 5.589000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OBCS_monSelect = /* select group of variables to monitor */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OBCSprintDiags =  /* print some OBCS diagnostics. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useOBCStides = /* apply tidal forcing through OB */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useOrlanskiNorth =  /* use Orlanski for northern bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useOrlanskiSouth =  /* use Orlanski for southern bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useOrlanskiEast  =  /* use Orlanski for eastern bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useOrlanskiWest  =  /* use Orlanski for western bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useStevensNorth =  /* use Stevens for northern bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useStevensSouth =  /* use Stevens for southern bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useStevensEast  =  /* use Stevens for eastern bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useStevensWest  =  /* use Stevens for western bound. */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useStevensPhaseVel  =  /* include phase vel. term. */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useStevensAdvection  =  /* include advection term. */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) TrelaxStevens = /* relaxation time scale for theta ( s ). */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) SrelaxStevens = /* relaxation time scale for salinity ( s ). */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useOBCSSponge =  /* use sponge along boundaries */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useSeaiceSponge =  /* use sponge for sea ice variables */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) useSeaiceNeumann =  /* use Neumann conditions for sea ice variables */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) OB_indexNone = /* null value for OB index (i.e. no OB) */
+(PID.TID 0000.0001)                     -99
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End of OBCS config. summary
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) OBCS_CHECK: #define ALLOW_ORLANSKI
+(PID.TID 0000.0001) OBCS_CHECK: set-up OK
+(PID.TID 0000.0001) OBCS_CHECK: check Inside Mask and OB locations: OK
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) KPP_CHECK: #define ALLOW_KPP
+(PID.TID 0000.0001)  kpp_freq = /* frequency of KPP calculation */
+(PID.TID 0000.0001)                 1.500000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) KPP_ghatUseTotalDiffus= /* non-local term fct of total diffus */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) KPPuseDoubleDiff = /* include double diffusive contrib */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) KPPuseSWfrac3D = /* for light attenuation use SWfrac3D */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) LimitHblStable = /* limits depth of hbl if stable cond.*/
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  minKPPhbl = /* minimum KPPhbl value [m] */
+(PID.TID 0000.0001)                 1.300000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  epsln     = /* constant [-] */
+(PID.TID 0000.0001)                 9.999999999999999E-21
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  phepsi    = /* constant [-] */
+(PID.TID 0000.0001)                 1.000000000000000E-10
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  epsilon   = /* constant [-] */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  vonk      = /* Von Karmans constant [-] */
+(PID.TID 0000.0001)                 4.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  dB_dz     = /* maximum N^2 in mixed layer [s^-2] */
+(PID.TID 0000.0001)                 5.200000000000000E-05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  conc1     = /* scalar constant [-] */
+(PID.TID 0000.0001)                 5.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  conam     = /* scalar constant [-] */
+(PID.TID 0000.0001)                 1.257000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  concm     = /* scalar constant [-] */
+(PID.TID 0000.0001)                 8.380000000000001E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  conc2     = /* scalar constant [-] */
+(PID.TID 0000.0001)                 1.600000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  conas     = /* scalar constant [-] */
+(PID.TID 0000.0001)                -2.886000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  concs     = /* scalar constant [-] */
+(PID.TID 0000.0001)                 9.895999999999999E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  conc3     = /* scalar constant [-] */
+(PID.TID 0000.0001)                 1.600000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  zetam     = /* scalar constant [-] */
+(PID.TID 0000.0001)                -2.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  zetas     = /* scalar constant [-] */
+(PID.TID 0000.0001)                -1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  Ricr      = /* critical bulk Richardson Number [-] */
+(PID.TID 0000.0001)                 3.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  cekman    = /* coeff for Ekman depth [-] */
+(PID.TID 0000.0001)                 7.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  cmonob    = /* coeff for Monin-Obukhov depth [-] */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  concv     = /* buoyancy freq ratio [-] */
+(PID.TID 0000.0001)                 1.800000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  hbf       = /* solar radiation depth ratio [-] */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  zmin      = /* minimum for zehat in table [m3/s3] */
+(PID.TID 0000.0001)                -4.000000000000000E-07
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  zmax      = /* maximum for zehat in table [m3/s3] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  umin      = /* minimum for ustar in table [m/s] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  umax      = /* maximum for ustar in table [m/s] */
+(PID.TID 0000.0001)                 4.000000000000000E-02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) num_v_smooth_Ri = /* number of vertical smoothing */
+(PID.TID 0000.0001)                       0
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  Riinfty   = /* shear instability Ri number limit [-] */
+(PID.TID 0000.0001)                 7.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  BVSQcon   = /* Brunt-Vaisala squared (=N^2) [s^-2] */
+(PID.TID 0000.0001)                -2.000000000000000E-05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  difm0     = /* max viscosity from shear instab. [m2/s] */
+(PID.TID 0000.0001)                 5.000000000000000E-03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  difs0     = /* max diffusiv. from shear instab. [m2/s] */
+(PID.TID 0000.0001)                 5.000000000000000E-03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  dift0     = /* max diffusiv. from shear instab. [m2/s] */
+(PID.TID 0000.0001)                 5.000000000000000E-03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  difmcon   = /* convective viscosity [m2/s] */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  difscon   = /* convective diffusiv. [m2/s] */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  diftcon   = /* convective diffusiv. [m2/s] */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  Rrho0     = /* double diffusion density ratio [-] */
+(PID.TID 0000.0001)                 1.900000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  dsfmax    = /* max diffusiv. for salt fingering [m2/s] */
+(PID.TID 0000.0001)                 1.000000000000000E-02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  cstar     = /* coeff for non-locak transport [-] */
+(PID.TID 0000.0001)                 1.000000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) KPPwriteState = /* write KPP fields to file */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001)  kpp_dumpFreq = /* dump freq of KPP output */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) GMREDI_CHECK: #define GMREDI
+(PID.TID 0000.0001) GM_AdvForm =     /* if FALSE => use SkewFlux Form */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_InMomAsStress = /* if TRUE => apply as Eddy Stress */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_AdvSeparate = /* Calc Bolus & Euler Adv. separately */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_ExtraDiag =   /* Tensor Extra Diag (line 1&2) non 0 */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_isopycK =    /* Background Isopyc. Diffusivity [m^2/s] */
+(PID.TID 0000.0001)                 1.000000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_advec*K =    /* Backg. GM-Advec(=Bolus) Diffusivity [m^2/s] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_skewflx*K =  /* Background GM_SkewFlx Diffusivity [m^2/s] */
+(PID.TID 0000.0001)                 1.000000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_isoFac_calcK = /* Fraction of dynamic K added to Redi tensor */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_Kmin_horiz = /* Minimum Horizontal Diffusivity [m^2/s] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_Visbeck_alpha = /* Visbeck alpha coeff. [-] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_Small_Number =  /* epsilon used in slope calc */
+(PID.TID 0000.0001)                 9.999999999999999E-21
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_slopeSqCutoff = /* Slope^2 cut-off value */
+(PID.TID 0000.0001)                 1.000000000000000E+48
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_taper_scheme =  /* Type of Tapering/Clipping scheme */
+(PID.TID 0000.0001)               'clipping                                '
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_maxSlope =  /* Maximum Slope (Tapering/Clipping) */
+(PID.TID 0000.0001)                 1.000000000000000E-02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_facTrL2dz = /* Minimum Trans.Layer Thick. (factor of dz) */
+(PID.TID 0000.0001)                 1.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_facTrL2ML = /* Max.Trans.Layer Thick. (factor of MxL Depth)*/
+(PID.TID 0000.0001)                 5.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_maxTransLay = /* Maximum Transition Layer Thickness [m] */
+(PID.TID 0000.0001)                 5.000000000000000E+02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_UseBVP = /* if TRUE => use bvp a la Ferrari et al. (2010) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_BVP_ModeNumber = /* Vertical mode number for BVP wave speed */
+(PID.TID 0000.0001)                       1
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_BVP_cMin = /* Minimum wave speed for BVP [m/s] */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_useSubMeso = /* if TRUE => use Sub-Meso param. (B.Fox-Kemper) */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) subMeso_Ceff = /* efficiency coeff. of Mixed-Layer Eddies [-] */
+(PID.TID 0000.0001)                 7.000000000000001E-02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) subMeso_invTau = /* inverse of Sub-Meso mixing time-scale [/s] */
+(PID.TID 0000.0001)                 2.000000000000000E-06
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) subMeso_LfMin = /* minimum length-scale "Lf" [m] */
+(PID.TID 0000.0001)                 1.000000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) subMeso_Lmax = /* maximum grid-scale length [m] */
+(PID.TID 0000.0001)                 1.100000000000000E+05
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_useLeithQG = /* if TRUE => add QG Leith viscosity to GMRedi tensor */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GM_useGEOM = /* using GEOMETRIC */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) WETDRY_CHECK: #define ALLOW_WETDRY
+(PID.TID 0000.0001) wdMinDepth = /* thickness of the film kept in dry columns (m) */
+(PID.TID 0000.0001)                 5.000000000000000E-02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdCritDepth = /* face opens when surface > crest + this (m) */
+(PID.TID 0000.0001)                 1.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdDragDepth = /* velocity relaxed to 0 below this depth (m) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdAdvDepth = /* momentum advection ramped off below this depth (m) */
+(PID.TID 0000.0001)                 5.000000000000000E-01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdGMDepth = /* GM/Redi tapered off below this depth (m) */
+(PID.TID 0000.0001)                 2.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceDepth = /* sea-ice tilt force ramped off below this depth (m) */
+(PID.TID 0000.0001)                 2.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdLoadDepth = /* sea-ice load ramped on from wdCritDepth to this (m) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdLoadTau = /* relaxation time of the sea-ice load factor (s) */
+(PID.TID 0000.0001)                 3.600000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceMaxSlip = /* max ice speed relative to the current (m/s, 0: off) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceBondH = /* bed-frozen ice sealed while HEFF above (m) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdBondHead = /* bond lets go above this head over the ice (m, 0: off) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdPondMax = /* kept melt fills the sheet to this depth (m, 0: no cap) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdBondFormEnd = /* no new bond after this model time (s) */
+(PID.TID 0000.0001)                 1.000000000000000E+30
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdBondLag = /* head release only after this long (s, 0: at once) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdBondTau = /* released bond ramps off over this time (s) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceMinHeff = /* ice faces with less ice than this left out (m) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdKPPDepth = /* KPP non-local flux ramped off below this depth (m) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdKPPCapDepth = /* KPP non-local fraction capped at 1 below this (m) */
+(PID.TID 0000.0001)                 2.000000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdManningN = /* Manning n for depth-dependent drag (<=0: off) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdDragMax = /* upper limit of that drag coefficient */
+(PID.TID 0000.0001)                 5.000000000000000E-02
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdMaxFroude = /* cap |u| at this times sqrt(g D) (0: off) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdSmoothWidth = /* width of smooth face mask (m) */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdMonFreq = /* wetdry monitor frequency (s) */
+(PID.TID 0000.0001)                 5.589000000000000E+03
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdMaxSpeed = /* stop if an open-face speed exceeds this (m/s) */
+(PID.TID 0000.0001)                 3.000000000000000E+01
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdConserveVol = /* take film-floor volume from wet neighbours */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdCarryVel = /* opened face takes upstream u* */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdUpwindFace = /* NLFS face thickness from upwind surface */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdDryForcing = /* no surface forcing on dry columns */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceTopMelt = /* grounded ice (dry column) may still melt */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdTopMeltSheet = /* top melt of bonded ice stays on the ice */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdTopMeltFloat = /* floating ice keeps its top melt too */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceOBpack = /* ice-free faces near open boundaries stay in solver */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceSeal = /* bottom-fast (grounded loaded) ice seals the bed */
+(PID.TID 0000.0001)                   F
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdIceGround = /* sea ice grounded where draft > flow depth */
+(PID.TID 0000.0001)                   T
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdManningFile = /* extra Manning roughness map */
+(PID.TID 0000.0001)               ''
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdManningT1 = /* extra roughness full until this time [s] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) wdManningT2 = /* extra roughness gone at this time [s] */
+(PID.TID 0000.0001)                 0.000000000000000E+00
+(PID.TID 0000.0001)     ;
+(PID.TID 0000.0001) GAD_CHECK: #define ALLOW_GENERIC_ADVDIFF
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Check Model config. (CONFIG_CHECK):
+(PID.TID 0000.0001) // CONFIG_CHECK : Normal End
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) Start initial hydrostatic pressure computation
+(PID.TID 0000.0001) Pressure is predetermined for buoyancyRelation OCEANIC
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) %WETDRY_MON: iter=         0 nDry=       0 nFlips=       0 nLimit=       0 minDepth=  1.8750E-01
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.96476000E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0=  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) OBCS_WETDRY_OFFSHORE: obUpwindTS= T
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Model current state
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) 
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                     0
+(PID.TID 0000.0001) %MON time_secondsf                =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -1.5000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -1.5000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   3.5527136788005E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3536340755082E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   3.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.0952712416074E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   1.0859114225443E+00
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   1.3440017243977E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON pe_b_mean                    =   2.4760169180969E+00
+(PID.TID 0000.0001) %MON ke_max                       =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON ke_mean                      =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON ke_vol                       =   1.9647600000000E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON vort_r_max                   =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON vort_a_mean                  =   9.9999999999998E-05
+(PID.TID 0000.0001) %MON vort_a_sd                    =   2.0858978934811E-11
+(PID.TID 0000.0001) %MON vort_p_mean                  =   1.8177251999207E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   3.0878169545567E-04
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =   0.0000000000000E+00
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =   0.0000000000000E+00
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=       373 nDry=      33 nFlips=       0 nLimit=       0 minDepth=  9.7949E-02
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.82094832E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -1.43811679E+07  8.56816769E-08  4.36092331E-16
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                   373
+(PID.TID 0000.0001) %MON time_secondsf                =   5.5950000000000E+03
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5875192593599E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -1.8539361230169E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -1.8254832094346E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   4.2835216978695E-02
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   1.2748906695849E-03
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   3.2621632542093E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -3.8305028774241E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =  -1.1949689787170E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   6.6143987033775E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   5.0313365641191E-04
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   1.9118985720694E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -1.9753819171975E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =  -6.1079575406487E-04
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   4.3180414977003E-02
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   4.2084062658619E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   1.0354976783907E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -1.9195292257909E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =  -7.2486526761546E-05
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   1.5377952292483E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   4.8484649863679E-06
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   1.0658141036402E-14
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3478716604136E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   2.9997687486623E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.0895877305204E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   1.0401570695999E+00
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   1.1384925479563E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   2.8728771580681E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   1.4815364378981E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   1.3046461473244E-02
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   2.8728771580681E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   1.4815364378981E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   1.1074207071870E-02
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   1.3046461473244E-02
+(PID.TID 0000.0001) %MON pe_b_mean                    =   3.9570891450969E+00
+(PID.TID 0000.0001) %MON ke_max                       =   6.2478861735152E-02
+(PID.TID 0000.0001) %MON ke_mean                      =   1.0054975143092E-02
+(PID.TID 0000.0001) %MON ke_vol                       =   1.8217950223266E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =  -2.0834903574143E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   2.1651002507149E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   1.0004757651574E-04
+(PID.TID 0000.0001) %MON vort_a_sd                    =   1.9684213613178E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   1.9430408974649E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   1.3295195026533E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =  -1.2805531491530E-03
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =  -3.9024683321225E-03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =  -8.3269534342282E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =  -8.9948925528747E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =  -8.7956056603770E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   2.3055110844124E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =  -5.6446782814666E+03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=       745 nDry=     231 nFlips=       0 nLimit=       0 minDepth=  9.3712E-02
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.42235653E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -5.42403471E+07  7.45058060E-09  3.79210723E-17
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                   745
+(PID.TID 0000.0001) %MON time_secondsf                =   1.1175000000000E+04
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5875192593599E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -2.8821842102421E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -2.7294716525171E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   3.1180578097603E-01
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   3.2553902941742E-03
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   7.2242110134463E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -5.6141165406064E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =  -2.0261998154277E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   1.3561209940461E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   1.1011285230090E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   3.6179171939792E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -4.6424523893086E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =  -2.3931714917733E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   1.0636753730615E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   2.4652142887426E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   2.5191592791029E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -3.6958590446346E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =  -8.2962086584773E-05
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   3.3523501329783E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   1.2826230904103E-05
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   1.7763568394003E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3391883947326E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   2.9991401079809E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.0797448631126E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   9.2349215802093E-01
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   2.7558291412096E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   4.2105874054548E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   3.4818392919814E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   2.7878449220559E-02
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   4.2105874054548E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   3.4818392919814E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   2.1322263719046E-02
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   2.7878449220559E-02
+(PID.TID 0000.0001) %MON pe_b_mean                    =   1.1463441575557E+01
+(PID.TID 0000.0001) %MON ke_max                       =   1.3954879026886E-01
+(PID.TID 0000.0001) %MON ke_mean                      =   3.4400214726777E-02
+(PID.TID 0000.0001) %MON ke_vol                       =   1.4234874453797E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =  -3.6067033550943E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   3.3339922320524E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   1.0008197635064E-04
+(PID.TID 0000.0001) %MON vort_a_sd                    =   4.8571014017905E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   2.3031865183045E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   2.3381762230708E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =  -1.7103998014622E-03
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =  -5.2119292059998E-03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =  -1.2221570625715E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =  -1.3482304238569E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =  -1.2943992960116E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   4.5294937505534E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =  -7.5394423248453E+03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=      1118 nDry=     429 nFlips=       0 nLimit=       0 minDepth=  9.3712E-02
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.07137472E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -8.93385275E+07  8.94069672E-08  4.55052867E-16
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                  1118
+(PID.TID 0000.0001) %MON time_secondsf                =   1.6770000000000E+04
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5875192593599E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -3.9997968577314E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -3.5261284314565E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   7.2877644164075E-01
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   6.6915431935158E-03
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   1.6975432849811E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -4.6286789675031E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =  -1.5429175767045E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   1.3280822156353E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   1.7520836329859E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   4.9926535520816E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -4.6562773349770E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =  -1.1629516701548E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   1.2758827280658E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   5.0438115123138E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   1.7080323589461E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -2.4906418659377E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =  -4.3503139932101E-05
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   2.9757542902515E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   1.1789156602547E-05
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   1.7763568394003E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3155467821314E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   2.9953806730976E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.0752944424170E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   7.9743028865658E-01
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   2.7955473156172E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   3.4715092256274E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   3.7444901640612E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   2.1323720723540E-02
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   3.4715092256274E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   3.7444901640612E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   1.4369087688102E-02
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   2.1323720723540E-02
+(PID.TID 0000.0001) %MON pe_b_mean                    =   2.6147501564088E+01
+(PID.TID 0000.0001) %MON ke_max                       =   1.2597025980619E-01
+(PID.TID 0000.0001) %MON ke_mean                      =   2.7569286811218E-02
+(PID.TID 0000.0001) %MON ke_vol                       =   1.0720443814523E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =  -3.5344119963642E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   2.8810574553230E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   1.0005017960439E-04
+(PID.TID 0000.0001) %MON vort_a_sd                    =   7.0887826215494E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   2.6876778775792E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   2.0286238416306E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =  -1.0127899735695E-03
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =  -3.0848017528218E-03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =  -8.1103896868855E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =  -9.2593079238114E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =  -8.6169373580317E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   3.6296482748336E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =  -4.4643782034943E+03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=      1490 nDry=     495 nFlips=       0 nLimit=       0 minDepth=  9.3712E-02
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  9.40008041E+07  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -1.02475196E+08  2.98023224E-08  1.51684289E-16
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                  1490
+(PID.TID 0000.0001) %MON time_secondsf                =   2.2350000000000E+04
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5875192593599E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -4.5228751335527E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -3.8247060609836E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   9.3219035675722E-01
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   8.8144270207815E-03
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   2.6881329495419E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -2.1831902343438E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =  -1.3821506163768E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   6.8283835012884E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   1.4019945653519E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   3.2632654850795E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -3.1084504729052E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =  -3.0951655102859E-04
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   8.1395885348946E-02
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   3.6016487512628E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   1.3008151898586E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -1.6855130402997E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =  -3.4835169638334E-06
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   1.9497323123147E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   7.7762695613209E-06
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   8.8817841970013E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.2986729325545E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   2.9988356483400E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.0735914545686E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   7.3898315341797E-01
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   1.9880538733046E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   1.8127445492336E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   2.4474491138096E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   1.4910729953252E-02
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   2.0160997121564E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   2.4474491138096E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   9.7241136940365E-03
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   1.4910729953252E-02
+(PID.TID 0000.0001) %MON pe_b_mean                    =   3.5643615906577E+01
+(PID.TID 0000.0001) %MON ke_max                       =   4.8208451366520E-02
+(PID.TID 0000.0001) %MON ke_mean                      =   5.3418928566161E-03
+(PID.TID 0000.0001) %MON ke_vol                       =   9.4006185985974E+07
+(PID.TID 0000.0001) %MON vort_r_min                   =  -2.1008431474260E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   2.1035147498604E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   1.0000059911894E-04
+(PID.TID 0000.0001) %MON vort_a_sd                    =   5.1092042763818E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   2.9235105668165E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   2.0145606141682E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =  -8.1396302936001E-05
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =  -2.4755762771233E-04
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =  -5.7597599905226E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =  -9.8821719165308E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =  -7.3475741530136E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   1.0742509698474E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =  -3.5879490334185E+02
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=      1863 nDry=     429 nFlips=       0 nLimit=       0 minDepth=  9.3712E-02
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.03057124E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -9.34188761E+07  1.93715096E-07  9.85947879E-16
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                  1863
+(PID.TID 0000.0001) %MON time_secondsf                =   2.7945000000000E+04
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5875192593599E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -4.1695821577774E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -3.6197759036324E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   7.8959164986981E-01
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   7.3684229584937E-03
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   4.2054996899425E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -6.4752512527789E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =   1.1949458310759E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   8.2318136467732E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   1.5913182964708E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   3.5681958300295E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -4.0020594706924E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =   1.0627105317889E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   8.4915981691778E-02
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   1.8646509391914E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   3.1881843377493E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -1.6415110688137E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =   3.3940139458273E-05
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   2.5120366060817E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   1.1588191905281E-05
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   3.5527136788005E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3364802866364E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   2.9978523676785E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.0878639954891E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   8.6955655669913E-01
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   2.4771595339085E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   2.7568181064479E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   3.0015446030193E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   2.7792496340483E-02
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   3.1541247674569E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   3.0015446030193E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   1.8393371179323E-02
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   2.7792496340483E-02
+(PID.TID 0000.0001) %MON pe_b_mean                    =   2.8812013099861E+01
+(PID.TID 0000.0001) %MON ke_max                       =   8.7736725677133E-02
+(PID.TID 0000.0001) %MON ke_mean                      =   1.3502650587171E-02
+(PID.TID 0000.0001) %MON ke_vol                       =   1.0300500960417E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =  -2.9832046685738E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   2.8569886802608E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   9.9961315853006E-05
+(PID.TID 0000.0001) %MON vort_a_sd                    =   4.2932403441052E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   2.7908849262767E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   2.8177754722889E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =   7.8817714551786E-04
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =   2.4059357909114E-03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =   7.0361643921960E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =   6.2427571172333E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =   6.7688279126143E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   2.2576004247640E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =   3.4742848574427E+03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=      2236 nDry=     297 nFlips=       0 nLimit=       0 minDepth=  9.3712E-02
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.33063103E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -6.34128971E+07  2.30967999E-07  1.17555324E-15
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                  2236
+(PID.TID 0000.0001) %MON time_secondsf                =   3.3540000000000E+04
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5875192593599E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -3.1554286216179E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -2.9395226329806E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   4.0559558622957E-01
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   4.0499274367118E-03
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   5.6326629947939E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -1.8891194070764E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =   1.9628100552810E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   1.3211809883706E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   2.3409572504600E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   5.5123598216883E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -5.2529453867260E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =   2.6353112341258E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   1.0725167788287E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   1.4395875304975E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   6.1595207871129E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -3.3589514685584E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =   7.5344051049029E-05
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   5.6540954040626E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   2.5417036719526E-05
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   7.1054273576010E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3528302168825E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   2.9999974652907E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.1082113544549E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   9.7705685332620E-01
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   3.7735227466495E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   3.9993582345975E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   4.1342698662662E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   4.7760929083101E-02
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   4.2244972460955E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   4.1342698662662E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   3.5535696848728E-02
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   4.7760929083101E-02
+(PID.TID 0000.0001) %MON pe_b_mean                    =   1.4318712209069E+01
+(PID.TID 0000.0001) %MON ke_max                       =   1.8979833206509E-01
+(PID.TID 0000.0001) %MON ke_mean                      =   3.2739947867073E-02
+(PID.TID 0000.0001) %MON ke_vol                       =   1.3295995152765E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =  -3.8774327317022E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   3.6096701542690E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   9.9937656875133E-05
+(PID.TID 0000.0001) %MON vort_a_sd                    =   4.5850226213783E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   2.3586685876362E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   2.3305111064369E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =   1.5600627789551E-03
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =   4.7832229261418E-03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =   1.2274790686304E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =   1.1346072827244E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =   1.1963426681015E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   2.9345747380731E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =   6.8767567296342E+03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=      2608 nDry=      99 nFlips=       0 nLimit=       0 minDepth=  9.7949E-02
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.73274545E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -2.32014546E+07  2.64495611E-07  1.34619807E-15
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                  2608
+(PID.TID 0000.0001) %MON time_secondsf                =   3.9120000000000E+04
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.5875192593599E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -2.0621577819262E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -2.0272539781435E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   7.9810919006416E-02
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   1.7598826129742E-03
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   5.1683762799830E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -1.7499667439613E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =   1.4951551713732E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   1.2182990258106E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   1.6500500399547E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   3.4482576171191E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -3.2541363020554E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =   2.7333713548649E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   8.2297456290298E-02
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   8.7123693662752E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   4.0039764616220E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -1.6658827497740E-03
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =   8.2356478155468E-05
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   4.0789535457853E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   1.7918451142402E-05
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   5.3290705182008E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3535919125358E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   2.9999974652907E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.1228255434663E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   9.8192304663944E-01
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   3.4276066602914E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   3.8613745237755E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   2.5861932128393E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   2.7775183171047E-02
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   3.8762822099872E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   2.5861932128393E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   2.3099864201666E-02
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   2.7775183171047E-02
+(PID.TID 0000.0001) %MON pe_b_mean                    =   5.1390736399394E+00
+(PID.TID 0000.0001) %MON ke_max                       =   1.3348450478212E-01
+(PID.TID 0000.0001) %MON ke_mean                      =   2.1524781852362E-02
+(PID.TID 0000.0001) %MON ke_vol                       =   1.7317479346955E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =  -2.5801346829653E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   2.2584278080941E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   9.9958173666089E-05
+(PID.TID 0000.0001) %MON vort_a_sd                    =   3.5252709131066E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   2.0023045439904E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   1.5100455659636E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =   1.5086502793175E-03
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =   4.6481860043005E-03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =   1.0685035936794E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =   1.0126738031750E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =   1.0451455649964E-01
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   1.7244707587757E-03
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =   6.6501304312313E+03
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %WETDRY_MON: iter=      2981 nDry=       0 nFlips=       0 nLimit=       0 minDepth=  1.7563E-01
+(PID.TID 0000.0001) %WETDRY_MON: vol,dVolAdd,dVolTake,cumVolAdj=  1.96355715E+08  0.00000000E+00  0.00000000E+00  0.00000000E+00
+(PID.TID 0000.0001) %WETDRY_MON: cumInflow,budgetErr,budgetErr/vol0= -1.20285226E+05  2.62400135E-07  1.33553276E-15
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON time_tsnumber                =                  2981
+(PID.TID 0000.0001) %MON time_secondsf                =   4.4715000000000E+04
+(PID.TID 0000.0001) %MON dynstat_eta_max              =  -1.4800210560046E+00
+(PID.TID 0000.0001) %MON dynstat_eta_min              =  -1.5156051155400E+00
+(PID.TID 0000.0001) %MON dynstat_eta_mean             =  -1.5028568188484E+00
+(PID.TID 0000.0001) %MON dynstat_eta_sd               =   7.8750286297321E-03
+(PID.TID 0000.0001) %MON dynstat_eta_del2             =   2.0048902182556E-05
+(PID.TID 0000.0001) %MON dynstat_uvel_max             =   2.6063835574259E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_min             =  -2.8717240134476E-01
+(PID.TID 0000.0001) %MON dynstat_uvel_mean            =   1.9114106072523E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_sd              =   8.3469724674250E-02
+(PID.TID 0000.0001) %MON dynstat_uvel_del2            =   8.3560338261002E-04
+(PID.TID 0000.0001) %MON dynstat_vvel_max             =   1.7257713605958E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_min             =  -2.1448207096011E-01
+(PID.TID 0000.0001) %MON dynstat_vvel_mean            =   2.1461631902866E-03
+(PID.TID 0000.0001) %MON dynstat_vvel_sd              =   4.4382611296953E-02
+(PID.TID 0000.0001) %MON dynstat_vvel_del2            =   5.1902474903339E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_max             =   8.5056366302889E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_min             =  -9.2337528285107E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_mean            =   1.1982742407331E-05
+(PID.TID 0000.0001) %MON dynstat_wvel_sd              =   1.7105627112424E-04
+(PID.TID 0000.0001) %MON dynstat_wvel_del2            =   4.6611122676788E-06
+(PID.TID 0000.0001) %MON dynstat_theta_max            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_min            =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_mean           =   1.0000000000000E+01
+(PID.TID 0000.0001) %MON dynstat_theta_sd             =   1.7763568394003E-15
+(PID.TID 0000.0001) %MON dynstat_theta_del2           =   0.0000000000000E+00
+(PID.TID 0000.0001) %MON dynstat_salt_max             =   3.3533277777400E+01
+(PID.TID 0000.0001) %MON dynstat_salt_min             =   3.0006025407599E+01
+(PID.TID 0000.0001) %MON dynstat_salt_mean            =   3.1280480370801E+01
+(PID.TID 0000.0001) %MON dynstat_salt_sd              =   9.8513438915075E-01
+(PID.TID 0000.0001) %MON dynstat_salt_del2            =   1.4395547582516E-03
+(PID.TID 0000.0001) %MON trAdv_CFL_u_max              =   2.1537930100857E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_v_max              =   1.6086155322008E-02
+(PID.TID 0000.0001) %MON trAdv_CFL_w_max              =   6.0808552574633E-03
+(PID.TID 0000.0001) %MON advcfl_uvel_max              =   2.1537930100857E-02
+(PID.TID 0000.0001) %MON advcfl_vvel_max              =   1.6086155322008E-02
+(PID.TID 0000.0001) %MON advcfl_wvel_max              =   5.3271650933715E-03
+(PID.TID 0000.0001) %MON advcfl_W_hf_max              =   6.2842576068907E-03
+(PID.TID 0000.0001) %MON pe_b_mean                    =   2.4872268347489E+00
+(PID.TID 0000.0001) %MON ke_max                       =   4.0882444424857E-02
+(PID.TID 0000.0001) %MON ke_mean                      =   4.5876929572302E-03
+(PID.TID 0000.0001) %MON ke_vol                       =   1.9634160640259E+08
+(PID.TID 0000.0001) %MON vort_r_min                   =  -1.4051288815398E-03
+(PID.TID 0000.0001) %MON vort_r_max                   =   1.0890248207478E-03
+(PID.TID 0000.0001) %MON vort_a_mean                  =   9.9995013657963E-05
+(PID.TID 0000.0001) %MON vort_a_sd                    =   2.2664695667105E-04
+(PID.TID 0000.0001) %MON vort_p_mean                  =   1.8188749051293E-04
+(PID.TID 0000.0001) %MON vort_p_sd                    =   1.1154198266229E-03
+(PID.TID 0000.0001) %MON surfExpan_theta_mean         =   2.1337524137941E-04
+(PID.TID 0000.0001) %MON surfExpan_salt_mean          =   6.5833322415044E-04
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End MONITOR dynamic field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // Begin OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %MON obc_W_uVel_max               =   1.4744071840190E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_min               =   1.3594810059469E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_mean              =   1.4209438225910E-02
+(PID.TID 0000.0001) %MON obc_W_uVel_sd                =   3.5417749739077E-04
+(PID.TID 0000.0001) %MON obc_W_uVel_Int               =   9.4055806400041E+02
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) // End OBCS MONITOR field statistics
+(PID.TID 0000.0001) // =======================================================
+(PID.TID 0000.0001) %CHECKPOINT      2981 ckptA
+(PID.TID 0000.0001)   Seconds in section "ALL                    [THE_MODEL_MAIN]":
+(PID.TID 0000.0001)           User time:   38.366020526736975
+(PID.TID 0000.0001)         System time:   5.2745999302715063E-002
+(PID.TID 0000.0001)     Wall clock time:   38.422101020812988
+(PID.TID 0000.0001)          No. starts:           1
+(PID.TID 0000.0001)           No. stops:           1
+(PID.TID 0000.0001)   Seconds in section "INITIALISE_FIXED       [THE_MODEL_MAIN]":
+(PID.TID 0000.0001)           User time:   2.2590999957174063E-002
+(PID.TID 0000.0001)         System time:   9.8879998549818993E-003
+(PID.TID 0000.0001)     Wall clock time:   3.3627033233642578E-002
+(PID.TID 0000.0001)          No. starts:           1
+(PID.TID 0000.0001)           No. stops:           1
+(PID.TID 0000.0001)   Seconds in section "THE_MAIN_LOOP          [THE_MODEL_MAIN]":
+(PID.TID 0000.0001)           User time:   38.343415712937713
+(PID.TID 0000.0001)         System time:   4.2851999402046204E-002
+(PID.TID 0000.0001)     Wall clock time:   38.388459205627441
+(PID.TID 0000.0001)          No. starts:           1
+(PID.TID 0000.0001)           No. stops:           1
+(PID.TID 0000.0001)   Seconds in section "INITIALISE_VARIA    [THE_MAIN_LOOP]":
+(PID.TID 0000.0001)           User time:   4.9829985946416855E-003
+(PID.TID 0000.0001)         System time:   3.3849999308586121E-003
+(PID.TID 0000.0001)     Wall clock time:   8.6629390716552734E-003
+(PID.TID 0000.0001)          No. starts:           1
+(PID.TID 0000.0001)           No. stops:           1
+(PID.TID 0000.0001)   Seconds in section "MAIN LOOP           [THE_MAIN_LOOP]":
+(PID.TID 0000.0001)           User time:   38.338420897722244
+(PID.TID 0000.0001)         System time:   3.9465999230742455E-002
+(PID.TID 0000.0001)     Wall clock time:   38.379786014556885
+(PID.TID 0000.0001)          No. starts:           1
+(PID.TID 0000.0001)           No. stops:           1
+(PID.TID 0000.0001)   Seconds in section "MAIN_DO_LOOP        [THE_MAIN_LOOP]":
+(PID.TID 0000.0001)           User time:   38.329240825027227
+(PID.TID 0000.0001)         System time:   3.9100054651498795E-002
+(PID.TID 0000.0001)     Wall clock time:   38.370312690734863
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "FORWARD_STEP        [MAIN_DO_LOOP]":
+(PID.TID 0000.0001)           User time:   38.311190921813250
+(PID.TID 0000.0001)         System time:   3.8335012272000313E-002
+(PID.TID 0000.0001)     Wall clock time:   38.351357936859131
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "LOAD_FIELDS_DRIVER  [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   4.0172908455133438E-002
+(PID.TID 0000.0001)         System time:   1.1359769850969315E-003
+(PID.TID 0000.0001)     Wall clock time:   4.1335582733154297E-002
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "EXTERNAL_FLDS_LOAD [LOAD_FLDS_DRIVER]":
+(PID.TID 0000.0001)           User time:   9.2588327825069427E-003
+(PID.TID 0000.0001)         System time:   3.9499625563621521E-004
+(PID.TID 0000.0001)     Wall clock time:   9.6116065979003906E-003
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "DO_ATMOSPHERIC_PHYS [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   9.2029795050621033E-003
+(PID.TID 0000.0001)         System time:   3.5298429429531097E-004
+(PID.TID 0000.0001)     Wall clock time:   9.5582008361816406E-003
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "DO_OCEANIC_PHYS     [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   12.395098034292459
+(PID.TID 0000.0001)         System time:   7.6569672673940659E-003
+(PID.TID 0000.0001)     Wall clock time:   12.403692245483398
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "KPP_CALC [DO_OCEANIC_PHYS]":
+(PID.TID 0000.0001)           User time:   7.9050027206540108
+(PID.TID 0000.0001)         System time:   4.0129814296960831E-003
+(PID.TID 0000.0001)     Wall clock time:   7.9097168445587158
+(PID.TID 0000.0001)          No. starts:       11924
+(PID.TID 0000.0001)           No. stops:       11924
+(PID.TID 0000.0001)   Seconds in section "DYNAMICS            [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   11.206230487674475
+(PID.TID 0000.0001)         System time:   2.5009680539369583E-003
+(PID.TID 0000.0001)     Wall clock time:   11.209599018096924
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "WETDRY_UPDATE_MASKS [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   1.0082767717540264
+(PID.TID 0000.0001)         System time:   6.0304999351501465E-004
+(PID.TID 0000.0001)     Wall clock time:   1.0092916488647461
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "UPDATE_R_STAR       [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.82312846183776855
+(PID.TID 0000.0001)         System time:   5.6603364646434784E-004
+(PID.TID 0000.0001)     Wall clock time:  0.82402610778808594
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "UPDATE_CG2D         [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.32703967019915581
+(PID.TID 0000.0001)         System time:   4.2696110904216766E-004
+(PID.TID 0000.0001)     Wall clock time:  0.32770466804504395
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "SOLVE_FOR_PRESSURE  [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   1.6939459070563316
+(PID.TID 0000.0001)         System time:   7.0798955857753754E-004
+(PID.TID 0000.0001)     Wall clock time:   1.6950020790100098
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "MOM_CORRECTION_STEP [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.53350084647536278
+(PID.TID 0000.0001)         System time:   5.1601417362689972E-004
+(PID.TID 0000.0001)     Wall clock time:  0.53429055213928223
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "WETDRY_LIMIT_OUTFLOW   [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.62547747418284416
+(PID.TID 0000.0001)         System time:   5.1502510905265808E-004
+(PID.TID 0000.0001)     Wall clock time:  0.62641549110412598
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "INTEGR_CONTINUITY   [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.81657373905181885
+(PID.TID 0000.0001)         System time:   5.6896917521953583E-004
+(PID.TID 0000.0001)     Wall clock time:  0.81747555732727051
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "WETDRY_APPLY_FLOOR     [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.17665890604257584
+(PID.TID 0000.0001)         System time:   4.9201585352420807E-004
+(PID.TID 0000.0001)     Wall clock time:  0.17737102508544922
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "CALC_R_STAR         [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.29722224548459053
+(PID.TID 0000.0001)         System time:   4.4296868145465851E-004
+(PID.TID 0000.0001)     Wall clock time:  0.29791975021362305
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "BLOCKING_EXCHANGES  [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:  0.31869575381278992
+(PID.TID 0000.0001)         System time:   8.2898698747158051E-004
+(PID.TID 0000.0001)     Wall clock time:  0.32009935379028320
+(PID.TID 0000.0001)          No. starts:        5962
+(PID.TID 0000.0001)           No. stops:        5962
+(PID.TID 0000.0001)   Seconds in section "THERMODYNAMICS      [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   7.7907527163624763
+(PID.TID 0000.0001)         System time:   2.0220428705215454E-003
+(PID.TID 0000.0001)     Wall clock time:   7.7935955524444580
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "TRC_CORRECTION_STEP [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   9.6098594367504120E-003
+(PID.TID 0000.0001)         System time:   3.9002671837806702E-004
+(PID.TID 0000.0001)     Wall clock time:   9.9825859069824219E-003
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "MONITOR             [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   1.8689155578613281E-002
+(PID.TID 0000.0001)         System time:   5.7698413729667664E-004
+(PID.TID 0000.0001)     Wall clock time:   1.9545793533325195E-002
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "DO_THE_MODEL_IO     [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   1.1624477803707123E-002
+(PID.TID 0000.0001)         System time:   3.6120414733886719E-003
+(PID.TID 0000.0001)     Wall clock time:   1.5308380126953125E-002
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001)   Seconds in section "DO_WRITE_PICKUP     [FORWARD_STEP]":
+(PID.TID 0000.0001)           User time:   1.1366590857505798E-002
+(PID.TID 0000.0001)         System time:   3.2269880175590515E-003
+(PID.TID 0000.0001)     Wall clock time:   1.4908075332641602E-002
+(PID.TID 0000.0001)          No. starts:        2981
+(PID.TID 0000.0001)           No. stops:        2981
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) // Tile <-> Tile communication statistics
+(PID.TID 0000.0001) // ======================================================
+(PID.TID 0000.0001) // o Tile number: 000001
+(PID.TID 0000.0001) //         No. X exchanges =              0
+(PID.TID 0000.0001) //            Max. X spins =              0
+(PID.TID 0000.0001) //            Min. X spins =     1000000000
+(PID.TID 0000.0001) //          Total. X spins =              0
+(PID.TID 0000.0001) //            Avg. X spins =       0.00E+00
+(PID.TID 0000.0001) //         No. Y exchanges =              0
+(PID.TID 0000.0001) //            Max. Y spins =              0
+(PID.TID 0000.0001) //            Min. Y spins =     1000000000
+(PID.TID 0000.0001) //          Total. Y spins =              0
+(PID.TID 0000.0001) //            Avg. Y spins =       0.00E+00
+(PID.TID 0000.0001) // o Tile number: 000002
+(PID.TID 0000.0001) //         No. X exchanges =              0
+(PID.TID 0000.0001) //            Max. X spins =              0
+(PID.TID 0000.0001) //            Min. X spins =     1000000000
+(PID.TID 0000.0001) //          Total. X spins =              0
+(PID.TID 0000.0001) //            Avg. X spins =       0.00E+00
+(PID.TID 0000.0001) //         No. Y exchanges =              0
+(PID.TID 0000.0001) //            Max. Y spins =              0
+(PID.TID 0000.0001) //            Min. Y spins =     1000000000
+(PID.TID 0000.0001) //          Total. Y spins =              0
+(PID.TID 0000.0001) //            Avg. Y spins =       0.00E+00
+(PID.TID 0000.0001) // o Tile number: 000003
+(PID.TID 0000.0001) //         No. X exchanges =              0
+(PID.TID 0000.0001) //            Max. X spins =              0
+(PID.TID 0000.0001) //            Min. X spins =     1000000000
+(PID.TID 0000.0001) //          Total. X spins =              0
+(PID.TID 0000.0001) //            Avg. X spins =       0.00E+00
+(PID.TID 0000.0001) //         No. Y exchanges =              0
+(PID.TID 0000.0001) //            Max. Y spins =              0
+(PID.TID 0000.0001) //            Min. Y spins =     1000000000
+(PID.TID 0000.0001) //          Total. Y spins =              0
+(PID.TID 0000.0001) //            Avg. Y spins =       0.00E+00
+(PID.TID 0000.0001) // o Tile number: 000004
+(PID.TID 0000.0001) //         No. X exchanges =              0
+(PID.TID 0000.0001) //            Max. X spins =              0
+(PID.TID 0000.0001) //            Min. X spins =     1000000000
+(PID.TID 0000.0001) //          Total. X spins =              0
+(PID.TID 0000.0001) //            Avg. X spins =       0.00E+00
+(PID.TID 0000.0001) //         No. Y exchanges =              0
+(PID.TID 0000.0001) //            Max. Y spins =              0
+(PID.TID 0000.0001) //            Min. Y spins =     1000000000
+(PID.TID 0000.0001) //          Total. Y spins =              0
+(PID.TID 0000.0001) //            Avg. Y spins =       0.00E+00
+(PID.TID 0000.0001) // o Thread number: 000001
+(PID.TID 0000.0001) //            No. barriers =         243348
+(PID.TID 0000.0001) //      Max. barrier spins =              1
+(PID.TID 0000.0001) //      Min. barrier spins =              1
+(PID.TID 0000.0001) //     Total barrier spins =         243348
+(PID.TID 0000.0001) //      Avg. barrier spins =       1.00E+00
+STOP NORMAL END
+** WARNING ** INI_MODEL_IO: use tiled-files to write sections (for OBCS)
+** WARNING ** WETDRY_CHECK: explicit quadratic bottom drag is unstable in layers <  1.875E-02 m (|u| = 1 m/s) ;
+** WARNING ** WETDRY_CHECK: with thin partial cells use selectImplicitDrag=2
+** WARNING ** WETDRY_CHECK: (#define ALLOW_SOLVE4_PS_AND_DRAG) or a larger hFacMin
+PROGRAM MAIN: Execution ended Normally

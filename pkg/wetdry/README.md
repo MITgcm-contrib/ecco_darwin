@@ -58,6 +58,43 @@ Found while the test runs were repeated on checkpoint69t (arm64, gfortran) for a
   on the tile layout once columns dry (`wetdry_mudflat`, 8 tiles vs 1 tile: round-off for 1000
   steps, 6e-3 in salt after one tide), because round-off changes the step at which a face flips.
 
+## Update 2026-12-06: implicDiv2DFlow < 1 and pkg/shelfice fluxes
+
+- **`implicDiv2DFlow` below 1 is allowed** (`wetdry_check.F`), e.g. the
+  Crank-Nicolson set-up `implicSurfPress=implicDiv2DFlow=0.6` used for tides.
+  The old check (stop unless 1) said the etaH halos are not updated, but
+  stock `UPDATE_ETAH` exchanges etaH when `implicDiv2DFlow` is not 1, and
+  etaH(n+1) = etaH(n) + dt*dEtaHdt for any value, as the outflow limiter and
+  the floor assume. The check now stops only for `implicDiv2DFlow <= 0`
+  (0 is not tested).
+- New variants `wetdry_thacker_1d.cn` and `wetdry_estuary_3d.cn` (0.6). Both
+  run to the end with the volume budget error at most 1.4e-15 of the volume
+  (1.0: 7.8e-16). In Thacker the oscillation is less damped (max |u| 5.05 vs.
+  4.62 m/s; 48 vs. 44 face flips). In the estuary the dry-column count and
+  peak speed do not change (0 to 495 dry columns, 0.56 m/s).
+- **pkg/shelfice with fixed ice:** two parts of `pkg/wetdry_shelfice` are
+  added, for thin cavity columns that can dry.
+  - `wetdry_shelfice_dry.F` (new): no ice-ocean heat or fresh-water fluxes on
+    dry columns (same ramp as `WETDRY_DRY_FORCING`; only with `wdDryForcing`).
+  - `pkg/shelfice/shelfice_thermodynamics.F` (new hook, 26 files in
+    `mitgcm_changes/`): calls `WETDRY_SHELFICE_DRY`, and guards the u\*
+    top-layer average against a zero thickness at faces that wetdry closes
+    (ifort stopped at step 1 without it).
+  - Not added: the pressure-head face rule, hysteresis and ice lift. So this
+    package is **not** for moving grounding lines. Check: the
+    `wetdry_shelfice` test (grounded ice that thins, 288 steps) runs to the
+    end with this package, budget error at most 1.0e-15, but the peak speed is
+    3.4 m/s (shelfice version: 0.45 m/s) and 46 columns are still dry at 24 h
+    (shelfice version: 35). Use `pkg/wetdry_shelfice` for moving ice.
+- Checked on checkpoint69t, x86_64 gfortran (Homebrew, under Rosetta), from a
+  clean tree: `wetdry_thacker_1d`, `wetdry_balzano`, `wetdry_flat_xz` and
+  `wetdry_estuary_3d` (13 runs) match their x86 references to 16 or more
+  digits. `wetdry_mudflat` main and `rfwf0` match to 16 digits; `rain`,
+  `wetdry_iceground.dyn` and `wetdry_iceground_sp` do not match their arm64
+  references on this x86 build (the code path is the same as before: the
+  check change does not act at 1.0, and the shelfice routine needs
+  pkg/shelfice).
+
 ## Update 2026-11-23: evaporation on dry columns
 
 - `wetdry_dry_forcing.F`: with `useRealFreshWaterFlux` and `staggerTimeStep`, `PmEpR` holds the
@@ -140,13 +177,14 @@ Found while the test runs were repeated on checkpoint69t (arm64, gfortran) for a
 ```
 wetdry/
   README.md            this file
-  src/                 the package itself (pkg/wetdry): 18 .F files, WETDRY.h,
+  src/                 the package itself (pkg/wetdry): 19 .F files, WETDRY.h,
                        WETDRY_OPTIONS.h
   mitgcm_changes/      MITgcm files changed to call the package
     wetdry_hooks.patch    the changes as one patch against checkpoint69t
-    model/ pkg/        the same 25 files, complete, at their MITgcm paths
-                       (16 core/gmredi/kpp/mom_vecinv + 9 pkg/seaice)
-  verification/        7 test experiments, 19 runs with their variants
+    model/ pkg/        the same 26 files, complete, at their MITgcm paths
+                       (16 core/gmredi/kpp/mom_vecinv + 9 pkg/seaice
+                       + 1 pkg/shelfice)
+  verification/        7 test experiments, 21 runs with their variants
                        (code/, input*/, results/)
   doc/
     wetdry_formulation.md the method, step by step, with code excerpts
@@ -189,7 +227,7 @@ too).
 - `#define NONLIN_FRSURF` (CPP_OPTIONS.h), `nonlinFreeSurf >= 3`,
   `select_rStar >= 0` (r\* or surface-level NLFS), no sigma coordinates,
   height (z) coordinates
-- `exactConserv=.TRUE.`, `implicitDiffusion=.TRUE.`, `implicDiv2DFlow=1`
+- `exactConserv=.TRUE.`, `implicitDiffusion=.TRUE.`, `implicDiv2DFlow > 0`
 - `wdCritDepth > wdMinDepth > 0`
 - not used with: pkg/thsice, `SALT_PLUME_VOLUME`, shelfice remeshing,
   pkg/seaice with `SEAICE_ITD` or `SEAICE_USE_GROWTH_ADX`,
