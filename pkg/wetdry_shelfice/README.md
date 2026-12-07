@@ -39,16 +39,29 @@ monitor output on both. `wetdry_streamice` changes, because MITgcm #1009
 removed, checkpoint69t gives the same output as `d8d9ba887`. The `gl` run
 now has 0 face flips instead of 3.
 
+## Upwind vertical shear in thin water only (2026-12-07)
+
+The same option as in `pkg/wetdry` (ecco_darwin `f0293a0`): `wdShearDepth` (m, default 0 =
+off). With `upwindShear=.FALSE.` and `wdShearDepth > 0`, the vertical shear is upwind where
+the face flow depth (the `wdAdvDepth` ramp depth, under ice included) is below
+`wdShearDepth`, centred above 2×`wdShearDepth`, linear in between. 4 new hooks:
+`pkg/mom_vecinv/mom_vi_[uv]_vertshear.F` and `pkg/mom_common/mom_[uv]_implicit_r.F` (the same
+files at `d8d9ba887` and checkpoint69t; the patch applies to both). Off, all 7
+`wetdry_shelfice`/`wetdry_streamice` runs are bit-identical (arm64, checkpoint69t).
+`wetdry_shelfice.strat` with `wdShearDepth=2` runs to the end (static case, smoke test only).
+Not yet tested in MISOMIP.
+
 ## What is in this folder
 
 | Path | Content |
 |---|---|
 | `src/` | the package: copy it to `pkg/wetdry` in your MITgcm tree |
-| `mitgcm_changes/` | 17 changed MITgcm files (complete files at checkpoint69t) and `wetdry_shelfice_hooks.patch` |
+| `mitgcm_changes/` | 21 changed MITgcm files (complete files at checkpoint69t) and `wetdry_shelfice_hooks.patch` |
 | `verification/wetdry_shelfice` | 2-D grounding line that retreats as the ice thins (plus a 3-D set-up) |
 | `verification/wetdry_streamice` | pkg/streamice + pkg/shelfice + pkg/wetdry channel in r\* (`input`: floating ice; `input.gl`: grounding line) |
 
-16 of the 17 hook files are the same as in PR #1048. The 17th is
+16 of the 21 hook files are the same as in PR #1048. 4 are the
+`wdShearDepth` hooks (see below), the same as in `pkg/wetdry`. The 21st is
 `pkg/shelfice/shelfice_thermodynamics.F`: it calls `WETDRY_SHELFICE_DRY`
 (no ice-ocean fluxes on dry columns) and guards the u\* top-layer average
 against a zero thickness (a 0/0 at faces that wetdry closes; gfortran hid

@@ -31,7 +31,7 @@ C     iUnit      :: Work variable for IO unit number
 
       NAMELIST /WETDRY_PARM01/
      &       wdMinDepth, wdCritDepth, wdDragDepth, wdAdvDepth,
-     &       wdGMDepth,
+     &       wdShearDepth, wdGMDepth,
      &       wdKPPDepth, wdKPPCapDepth,
      &       wdSmoothWidth, wdMonFreq, wdMaxSpeed,
      &       wdManningN, wdDragMax, wdMaxFroude,
@@ -59,6 +59,8 @@ C-    off by default: the relaxation strands water on receding beaches
       wdDragDepth   = 0. _d 0
 C-    momentum advection is unstable in thin water on 2-D flats
       wdAdvDepth    = 0.5 _d 0
+C-    off by default: upwindShear (if set) acts everywhere
+      wdShearDepth  = 0. _d 0
 C-    GM/Redi makes large tracer extrema in thin r* layers
       wdGMDepth     = 2. _d 0
 C-    optional: the KPP non-local flux fraction is capped at 1 in any

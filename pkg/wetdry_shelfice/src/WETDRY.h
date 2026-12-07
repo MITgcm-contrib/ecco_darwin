@@ -23,6 +23,12 @@ C                       no relaxation if <= wdMinDepth (default 0)
 C     wdAdvDepth    :: below this face flow depth, momentum advection
 C                       (pkg/mom_vecinv) is ramped linearly to zero at
 C                       wdCritDepth [m] ; off if <= wdCritDepth
+C     wdShearDepth  :: with upwindShear=.FALSE., the vertical shear
+C                       (momentum vertical advection) is upwind where
+C                       the face flow depth is below this, centred
+C                       above 2*wdShearDepth, linear in between, and
+C                       upwind at least as much as momentum advection is
+C                       ramped off (wdAdvDepth) [m] ; off if <= 0
 C     wdGMDepth     :: below this column depth, the GM/Redi tensor
 C                       (pkg/gmredi) is ramped linearly to zero at
 C                       wdCritDepth [m] ; off if <= wdCritDepth
@@ -88,6 +94,7 @@ C                       a fraction of its depth; default 0.2
       _RL wdCritDepth
       _RL wdDragDepth
       _RL wdAdvDepth
+      _RL wdShearDepth
       _RL wdGMDepth
       _RL wdKPPDepth, wdKPPCapDepth
       _RL wdSmoothWidth
@@ -101,7 +108,7 @@ C                       a fraction of its depth; default 0.2
       LOGICAL wdDryForcing, wdIceLift, wdRelaxSolve
       COMMON /WETDRY_PARAMS_R/
      &     wdMinDepth, wdCritDepth, wdDragDepth, wdAdvDepth,
-     &     wdGMDepth,
+     &     wdShearDepth, wdGMDepth,
      &     wdKPPDepth, wdKPPCapDepth,
      &     wdSmoothWidth, wdMonFreq, wdMaxSpeed,
      &     wdManningN, wdDragMax, wdMaxFroude,
@@ -123,6 +130,8 @@ C     wdNflips   :: number of face open/close changes, latest step
 C     wdRelaxW/S :: thin-water velocity relaxation factor at U/V points
 C                    (1 = no relaxation, 0 = velocity set to zero)
 C     wdAdvFacW/S:: momentum-advection factor at U/V points (0..1)
+C     wdUpwShW/S :: upwind weight of the vertical shear at U/V points
+C                    (0 = centred, 1 = upwind ; see wdShearDepth)
 C     wdOutFac   :: outflow limiter factor of the latest step: outgoing
 C                    velocities of a column are scaled by this so that
 C                    it keeps at least wdMinDepth (1 = not limited)
@@ -145,6 +154,8 @@ C                    (wdManningFile; 0 without it)
       _RL wdRelaxS (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdAdvFacW(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdAdvFacS(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL wdUpwShW (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL wdUpwShS (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdOutFac (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdVolAdj, wdVolAdjStep, wdVol0, wdCumIn
 C     wdEvLim    :: net evaporation (EmPmR > 0) removed by the dry-column
@@ -152,7 +163,7 @@ C                    ramp and the outflow limiter, latest step [kg/m^2/s]
       _RL wdEvLim  (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       COMMON /WETDRY_FIELDS_RL/
      &     wdRelaxW, wdRelaxS, wdAdvFacW, wdAdvFacS,
-     &     wdOutFac,
+     &     wdUpwShW, wdUpwShS, wdOutFac,
      &     wdVolAdj, wdVolAdjStep, wdVol0, wdCumIn, wdEvLim
 C     wdUpW/S    :: sign (+1, -1, 0) of the surface velocity that chose
 C                    the upwind side of each face (wdUpwindFace); set in

@@ -96,6 +96,8 @@ C--  Print out some key parameters :
      &  ' /* velocity relaxed to 0 below this depth (m) */')
       CALL WRITE_0D_RL( wdAdvDepth, INDEX_NONE, 'wdAdvDepth =',
      &  ' /* momentum advection ramped off below this depth (m) */')
+      CALL WRITE_0D_RL( wdShearDepth, INDEX_NONE, 'wdShearDepth =',
+     &  ' /* upwind vertical shear below this depth (m) */')
       CALL WRITE_0D_RL( wdGMDepth, INDEX_NONE, 'wdGMDepth =',
      &  ' /* GM/Redi tapered off below this depth (m) */')
       CALL WRITE_0D_RL( wdKPPDepth, INDEX_NONE, 'wdKPPDepth =',
@@ -359,16 +361,25 @@ C    vector-invariant needs upwindShear when Nr > 1
      &   'use vectorInvariantMomentum=.TRUE.'
         CALL PRINT_MESSAGE( msgBuf, errorMessageUnit,
      &                      SQUEEZE_RIGHT, myThid )
-       ELSEIF ( Nr.GT.1 .AND. .NOT.upwindShear ) THEN
+       ELSEIF ( Nr.GT.1 .AND. .NOT.upwindShear
+     &          .AND. wdShearDepth.LE.zeroRL ) THEN
         WRITE(msgBuf,'(2A)') '** WARNING ** WETDRY_CHECK: centred ',
      &   'vertical shear is unstable in thin columns ;'
         CALL PRINT_MESSAGE( msgBuf, errorMessageUnit,
      &                      SQUEEZE_RIGHT, myThid )
         WRITE(msgBuf,'(2A)') '** WARNING ** WETDRY_CHECK: ',
-     &   'use upwindShear=.TRUE.'
+     &   'use upwindShear=.TRUE. or wdShearDepth > 0'
         CALL PRINT_MESSAGE( msgBuf, errorMessageUnit,
      &                      SQUEEZE_RIGHT, myThid )
        ENDIF
+      ENDIF
+
+C-    wdShearDepth only acts with upwindShear=.FALSE.
+      IF ( upwindShear .AND. wdShearDepth.GT.zeroRL ) THEN
+        WRITE(msgBuf,'(2A)') '** WARNING ** WETDRY_CHECK: ',
+     &   'wdShearDepth > 0 has no effect with upwindShear=.TRUE.'
+        CALL PRINT_MESSAGE( msgBuf, errorMessageUnit,
+     &                      SQUEEZE_RIGHT, myThid )
       ENDIF
 
 C-    explicit quadratic bottom drag on a layer of thickness h is unstable

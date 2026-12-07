@@ -47,6 +47,8 @@ C-    no Qsw seen yet: the first WETDRY_DRY_FORCING call takes Qsw as is
           wdRelaxS(i,j,bi,bj) = oneRL
           wdAdvFacW(i,j,bi,bj) = oneRL
           wdAdvFacS(i,j,bi,bj) = oneRL
+          wdUpwShW(i,j,bi,bj) = oneRL
+          wdUpwShS(i,j,bi,bj) = oneRL
           wdOutFac(i,j,bi,bj) = oneRL
          ENDDO
         ENDDO
