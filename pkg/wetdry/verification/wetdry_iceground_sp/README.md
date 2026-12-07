@@ -17,9 +17,9 @@ As `wetdry_iceground` (same code, grid and bathymetry), plus:
 
 ## What to check
 
-- Total salt change over 10 days: +0.006 % (reference run, arm64 gfortran).
+- Total salt change over 10 days: -6e-13 relative (reference run, arm64 gfortran, 2026-12-06).
   Without the salt_plume scaling in `WETDRY_DRY_FORCING` the plume adds about
   1 % of the basin's salt in 10 days (brine re-injected at depth while its
   surface removal is ramped off).
-- Mean ice thickness grows: `%MON seaice_heff_mean` 0.80 m at the start, 0.840 m at day 10 (iter 14400).
-- `%WETDRY_MON budgetErr/vol0` ~1e-15.
+- Mean ice thickness grows: `%MON seaice_heff_mean` 0.80 m at the start, 0.842 m at day 10 (iter 14400).
+- `%WETDRY_MON budgetErr/vol0` at most 8e-13.

@@ -196,8 +196,9 @@ C     wetdry_dry_forcing.F
 ![Thacker](figures/fig1_thacker.png)
 
 Thacker basin (Thacker 1981): volume and salt exact; surface error at 5
-periods ~7 % of the initial amplitude, set by the film and the face
-threshold rather than the grid size.
+periods ~7 % of the initial amplitude against the time-discrete solution. This error does not
+depend on the grid size or on the film and threshold depths (checked 2026-12-06); it comes from
+faces that open from rest, and with `wdCarryVel` it converges (5.4 / 3.8 / 2.9 % at 40 / 20 / 10 m).
 
 ![Balzano](figures/fig2_balzano.png)
 

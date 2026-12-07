@@ -19,7 +19,7 @@ the exact solution measures the wetting-drying scheme alone.
 
 | Variant | Change |
 |---|---|
-| `carry` | `wdCarryVel=.TRUE.`: a face that opens takes the upstream depth-mean velocity |
+| `carry` | `wdCarryVel=.TRUE.`: a face that opens takes the upstream depth-mean velocity, capped at sqrt(g hf) (error 5.4 % at 5 periods; peak speed 5.0 m/s) |
 | `zstar` | surface-level non-linear free surface (`select_rStar=0`, `hFacInf=0.001`) |
 
 ## Inputs

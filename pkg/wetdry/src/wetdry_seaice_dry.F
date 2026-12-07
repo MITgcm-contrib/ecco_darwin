@@ -59,7 +59,7 @@ CEOP
 #if ( defined ALLOW_WETDRY && defined ALLOW_SEAICE )
 C !LOCAL VARIABLES:
       INTEGER i, j, bi, bj
-      _RL fD, dm
+      _RL fD, dm, dHi, dHs
 
       IF ( .NOT.( useWETDRY .AND. wdDryForcing ) ) RETURN
 
@@ -97,7 +97,9 @@ C-    only the atmospheric melt leaves the ocean side
            fD = MIN( oneRL, MAX( zeroRL,
      &        ( etaH(i,j,bi,bj) + Ro_surf(i,j,bi,bj) - R_low(i,j,bi,bj)
      &          - wdCritDepth )/wdCritDepth ) )
-           IF ( wdIceTopMelt .AND.
+C-    wdTopMeltSheet: ice that thinned keeps the whole change (the
+C     melt of bonded ice was moved to the sheet above)
+           IF ( wdIceTopMelt .AND. wdTopMeltSheet .AND.
      &          HEFF(i,j,bi,bj).LT.wdSIheff(i,j,bi,bj) ) fD = oneRL
            IF ( fD.LT.oneRL ) THEN
             HEFF(i,j,bi,bj)  = wdSIheff(i,j,bi,bj)
@@ -112,6 +114,27 @@ C-    only the atmospheric melt leaves the ocean side
             HSALT(i,j,bi,bj) = wdSIsalt(i,j,bi,bj)
      &           + fD*( HSALT(i,j,bi,bj) - wdSIsalt(i,j,bi,bj) )
 #endif
+C-    wdIceTopMelt: the atmosphere still melts ice and snow on a dry
+C     column. The net change of HEFF cannot be used for this: under
+C     grounded ice the film soon sits at its freezing point, SEAICE_GROWTH
+C     then returns net growth (ramped off above) and the top melt was
+C     lost with it. The part 1-fD of the atmospheric melt (wdMeltIce,
+C     wdMeltAtm, set in SEAICE_GROWTH) is applied here; its meltwater
+C     goes to the ocean (EmPmR).
+            IF ( wdIceTopMelt .AND. .NOT.wdTopMeltSheet ) THEN
+             dHi = ( oneRL - fD )
+     &           *MIN( wdMeltIce(i,j,bi,bj), HEFF(i,j,bi,bj) )
+             dHs = ( oneRL - fD )*MIN( HSNOW(i,j,bi,bj),
+     &             MAX( zeroRL, wdMeltAtm(i,j,bi,bj)
+     &                  - wdMeltIce(i,j,bi,bj)*SEAICE_rhoIce )
+     &             /SEAICE_rhoSnow )
+             HEFF(i,j,bi,bj)  = HEFF(i,j,bi,bj)  - dHi
+             HSNOW(i,j,bi,bj) = HSNOW(i,j,bi,bj) - dHs
+             IF ( HEFF(i,j,bi,bj).LE.zeroRL ) AREA(i,j,bi,bj) = zeroRL
+             EmPmR(i,j,bi,bj) = EmPmR(i,j,bi,bj)
+     &           - ( dHi*SEAICE_rhoIce + dHs*SEAICE_rhoSnow )
+     &            /SEAICE_deltaTtherm
+            ENDIF
             IF ( useRealFreshWaterFlux ) sIceLoad(i,j,bi,bj) =
      &           HEFF(i,j,bi,bj)*SEAICE_rhoIce
      &         + HSNOW(i,j,bi,bj)*SEAICE_rhoSnow

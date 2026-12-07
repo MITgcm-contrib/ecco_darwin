@@ -1759,14 +1759,16 @@ C =================================================================
 #endif /* SEAICE_ITD */
 
 #ifdef ALLOW_WETDRY
-C-    pkg/wetdry (wdTopMeltSheet): ice + snow melted by the atmosphere
-C     this step [kg m^-2]
+C-    pkg/wetdry (wdIceTopMelt, wdTopMeltSheet): ice + snow melted by
+C     the atmosphere this step [kg m^-2], and the ice part [m]
         IF ( useWETDRY ) THEN
          DO j=1,sNy
           DO i=1,sNx
            wdMeltAtm(i,j,bi,bj) =
      &      - MIN( ZERO, d_HEFFbyATMonOCN(i,j) )*SEAICE_rhoIce
      &      - MIN( ZERO, d_HSNWbyATMonSNW(i,j) )*SEAICE_rhoSnow
+           wdMeltIce(i,j,bi,bj) =
+     &      - MIN( ZERO, d_HEFFbyATMonOCN(i,j) )
           ENDDO
          ENDDO
         ENDIF

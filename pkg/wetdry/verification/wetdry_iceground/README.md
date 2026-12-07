@@ -29,7 +29,12 @@ them (`bathy.bin`, `eta.bin`, `heff.bin`, `area.bin`, and the `_part` /
 
 ## What to check
 
-- `%WETDRY_MON budgetErr/vol0` ~1e-15 (volume).
-- Total salt (Σ S·h·A) constant to ~1e-5 over the run: the basin is closed
+- The grounding line moves up the flat: 224 grounded (dry) columns at the start, 0 from day 9
+  (`%WETDRY_MON nDry`: 224, 188, 157, 132, 109, 83, 64, 46, 24, 8, 8 on days 0–10; the last 8
+  dry columns have no ice). Mean ice thickness 0.80 m → 0.09 m. Before the 2026-12-06 fix of
+  `wdIceTopMelt` the grounded ice did not melt (nDry 224 → 216).
+- `%WETDRY_MON budgetErr/vol0` at most 2e-14 (volume).
+- Total salt (Σ S·h·A) constant to 1.2e-8 over the run (one event on day 1, when the outflow
+  limiter reduces a positive `EmPmR`; round-off otherwise): the basin is closed
   and the melt water is fresh. Before the 2026-10-06 fix of the real
   fresh-water term on drying columns this case gained 51 % salt in 10 days.

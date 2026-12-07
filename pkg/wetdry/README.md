@@ -29,6 +29,35 @@ experiments) give the same monitor output on checkpoint69t as on
 `d861cd501` (arm64, gfortran), also with the 64-bit budget pickup merged
 (these tests do not restart from a pickup).
 
+## Update 2026-12-06: grounded-ice top melt, `wdCarryVel` speed cap
+
+Found while the test runs were repeated on checkpoint69t (arm64, gfortran) for a paper.
+
+- **`wdIceTopMelt` now melts ice on dry columns** (`wetdry_seaice_dry.F`, new array `wdMeltIce` in
+  `WETDRY.h`, hook in `pkg/seaice/seaice_growth.F`). Before, the option kept the net change of
+  `HEFF` only where the ice thinned. Under grounded ice, `SEAICE_GROWTH` soon returned net growth,
+  the dry-column ramp set that change to zero, and the top melt was lost: in `wetdry_iceground`
+  the grounded ice stayed at 0.799 m for 10 days. Now the atmospheric melt of ice and snow from
+  `SEAICE_GROWTH` is applied on dry columns and its meltwater goes to `EmPmR`. In
+  `wetdry_iceground` all 224 grounded columns are afloat by day 9. With `wdTopMeltSheet` the old
+  code path is kept.
+- **`wdCarryVel`: the carried velocity is capped** at sqrt(g hf), hf = flow depth over the opened
+  face (`wetdry_update_masks.F`). Before, transient speeds reached 37.5 m/s in
+  `wetdry_thacker_1d.carry`. Now the peak is 5.0 m/s, and `input.carry` no longer sets
+  `wdMaxSpeed=100`. With the cap, the Thacker error against the time-discrete solution
+  converges: 5.4 / 3.8 / 2.9 % at dx = 40 / 20 / 10 m (without `wdCarryVel`: 7.0 / 6.3 / 6.3 %).
+- Reference outputs changed and were replaced (arm64, conda gfortran): `wetdry_iceground` (main
+  and `dyn`), `wetdry_iceground_sp`, `wetdry_thacker_1d.carry`. The other 16 runs give the same
+  monitor output as before.
+- Known and not fixed: (1) when the outflow limiter reduces a positive `EmPmR` (evaporation or
+  ice growth), the surface tracer term was already computed with the full flux, which gives a
+  small tracer error (1.2e-8 of the total salt, once, in `wetdry_iceground`). (2) In
+  `wetdry_estuary_3d` and `wetdry_mudflat`, a restart is not bit-identical (salt differs by up to
+  2e-6 and 4e-4 after 1000 steps): `OBWeta` is not in the pickup and is zero in the first step
+  after a restart. The other experiments restart bit-identically or to 1e-21. (3) Results depend
+  on the tile layout once columns dry (`wetdry_mudflat`, 8 tiles vs 1 tile: round-off for 1000
+  steps, 6e-3 in salt after one tide), because round-off changes the step at which a face flips.
+
 ## Update 2026-11-23: evaporation on dry columns
 
 - `wetdry_dry_forcing.F`: with `useRealFreshWaterFlux` and `staggerTimeStep`, `PmEpR` holds the
@@ -127,7 +156,7 @@ wetdry/
 ## Install
 
 From the top of an MITgcm checkout (tested with checkpoint69t; the patch
-touches 25 files and may not apply to older versions):
+touches 26 files and may not apply to older versions):
 
 ```sh
 cp -r <path>/wetdry/src  pkg/wetdry
@@ -196,7 +225,7 @@ A working set (verification/wetdry_mudflat):
 | `wdDryForcing` | T | no surface heat, salt, short-wave or tracer forcing on dry columns (the real fresh-water content term is kept; salt_plume flux scaled with it) |
 | `wdIceDepth` | 2 m | sea-ice surface-tilt force ramped off below this face flow depth |
 | `wdIceGround` | T | ice does not move across a face where its draft exceeds the flow depth |
-| `wdIceTopMelt` | F | ice on a dry column may still melt at the top (growth stays off) |
+| `wdIceTopMelt` | F | the atmosphere still melts ice and snow on a dry column (growth stays off; meltwater goes to `EmPmR`) |
 | `wdLoadDepth` | 0 (off) | with ice loading, the load a column passes to the ocean ramps from 0 at `wdCritDepth` to full at this depth (the bed carries grounded ice) |
 | `wdLoadTau` | 3600 s | relaxation time of that load factor |
 | `wdIceSeal` | F | bottom-fast ice seals the column's faces until it melts |
@@ -212,7 +241,7 @@ A working set (verification/wetdry_mudflat):
 | `wdTopMeltFloat` | F | with `wdTopMeltSheet`: floating ice keeps its top melt too |
 | `wdPondMax` | 0 (no cap) | with `wdTopMeltSheet`: the kept melt fills the sheet only to this depth (m) |
 | `wdUpwindFace` | T | open-face thickness from the upwind surface |
-| `wdCarryVel` | F | a face that opens takes the upstream depth-mean u\* (needs `momImplVertAdv` if Nr > 1) |
+| `wdCarryVel` | F | a face that opens takes the upstream depth-mean u\*, capped at sqrt(g hf) (needs `momImplVertAdv` if Nr > 1) |
 | `wdDragDepth` | 0 (off) | velocity relaxation in the last centimetres (Oey 2005) |
 | `wdManningN` | 0 (off) | depth-dependent drag Cd = g n² / D^(1/3) (needs `ALLOW_BOTTOMDRAG_ROUGHNESS`) |
 | `wdDragMax` | 0.05 | upper limit of that drag coefficient |
@@ -228,7 +257,7 @@ A working set (verification/wetdry_mudflat):
 `WDdepth` (water depth), `WDdryC` (1 at the film), `WDmaskW/S` (face
 masks), `WDEVLIM` (evaporation removed on dry columns). `%WETDRY_MON` prints
 the dry-column count, face flips, limited columns, minimum depth, volume and
-the volume budget error (`budgetErr/vol0`, ~1e-15 in all tests). Pickup
+the volume budget error (`budgetErr/vol0`, at most 4e-15 in the open-water tests and 8e-13 with sea ice). Pickup
 files `pickup_wetdry` and `pickup_wetdryface` give
 bit-identical restarts.
 
@@ -240,15 +269,15 @@ regenerate its inputs, and what to check in the output.
 
 | Experiment | Variants | What it tests |
 |---|---|---|
-| `wetdry_thacker_1d` | carry, zstar | Thacker (1981) oscillating basin with an exact moving shoreline |
+| `wetdry_thacker_1d` | carry, zstar, cn | Thacker (1981) oscillating basin with an exact moving shoreline |
 | `wetdry_balzano` | pool, step, zstar | Balzano (1998) slope, bed step and trapped pool |
 | `wetdry_flat_xz` | tide | stratified beach at rest (spurious currents) and under an M2 tide |
-| `wetdry_estuary_3d` | carry, ptr, seiche | 3-D tidal estuary with drying flats, KPP, GM/Redi; passive tracers; a cross-estuary seiche over the flats |
+| `wetdry_estuary_3d` | carry, ptr, seiche, cn | 3-D tidal estuary with drying flats, KPP, GM/Redi; passive tracers; a cross-estuary seiche over the flats |
 | `wetdry_mudflat` | rain, rfwf0 | macrotidal mudflat with creeks and a river; real fresh-water flux |
 | `wetdry_iceground` | dyn | grounded sea ice that melts and floats (pkg/seaice, ice loading, real fresh-water flux) |
-| `wetdry_iceground_sp` | – | the same flat under a cold atmosphere: ice grows, pkg/salt_plume on; salt conserved to 0.006 % in 10 days |
+| `wetdry_iceground_sp` | – | the same flat under a cold atmosphere: ice grows, pkg/salt_plume on; salt conserved to 6e-13 in 10 days |
 
-All conserve volume to ~1e-15 of the total and keep uniform tracers
+All conserve volume to 1e-16–1e-12 of the total (see above) and keep uniform tracers
 uniform to round-off.
 
 Reference outputs: `wetdry_thacker_1d`, `wetdry_balzano`, `wetdry_flat_xz` and
@@ -271,8 +300,12 @@ from 10 s to 6 s (limited at a 6 m bed step in thin bottom cells).
 ## Limitations
 
 - No adjoint (the face mask is a step); `wdSmoothWidth` is reserved.
-- The error against exact solutions is set by the film and the face
-  threshold, not by grid size.
+- With the defaults, the error against the time-discrete Thacker solution (~7 % after 5 periods)
+  does not fall with grid size. It is NOT set by the film and the face threshold: it stays at
+  7.0 % when `wdMinDepth`/`wdCritDepth` go from 0.05/0.10 m to 0.005/0.01 m. It comes from faces
+  that open from rest; with `wdCarryVel` the error converges (see the 2026-12-06 update). Against
+  the exact solution the error is larger (21.6 / 14.7 / 10.8 % at dx = 40 / 20 / 10 m) because of
+  the damping of the backward-Euler free surface.
 - Opening faces launch small waves at the shoreline (up to ~0.3 m of
   step-to-step ripple within 2–3 cells of the shoreline in the frictionless
   Thacker test; halved by bottom drag).

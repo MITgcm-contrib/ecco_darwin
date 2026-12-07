@@ -296,6 +296,10 @@ C     wdMeltAtm  :: ice + snow melted by the atmosphere in the latest
 C                    SEAICE_GROWTH [kg m^-2] (wdTopMeltSheet keeps only it)
       _RL wdMeltAtm(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       COMMON /WETDRY_MELTATM_RL/ wdMeltAtm
+C     wdMeltIce  :: ice melted by the atmosphere in the latest
+C                   SEAICE_GROWTH [m of effective thickness, >= 0]
+      _RL wdMeltIce(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      COMMON /WETDRY_MELTICE_RL/ wdMeltIce
 C     wdLiftT    :: time the head release condition has held for a bonded
 C                    column (wdBondLag) [s]; 0 once the bond is gone
       _RL wdLiftT(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)

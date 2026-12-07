@@ -1,7 +1,6 @@
 # pkg/wetdry parameters (input.carry: opened faces take the upstream depth-mean u*)
-# A face opening onto a near-empty column gets transient speeds of ~40 m/s
-# in the film (harmless: the outflow limiter keeps the transport tiny), so
-# the runaway check (default 30 m/s) is raised here.
+# The carried velocity is capped at sqrt(g*hf) of the opened face (fix of
+# 2026-12-06: before it, transient speeds reached ~40 m/s in the film).
  &WETDRY_PARM01
  wdMinDepth   = 0.05,
  wdCritDepth  = 0.10,
@@ -9,5 +8,4 @@
  wdConserveVol= .TRUE.,
  wdCarryVel   = .TRUE.,
  wdMonFreq    = 168.2138050,
- wdMaxSpeed   = 100.,
  &
