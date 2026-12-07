@@ -63,7 +63,7 @@ C     newMask :: updated face mask
 C     nFlips  :: number of face changes (tile, then global)
       INTEGER i, j, k, bi, bj
       _RL zbf, hf, newMask, rlxRange, advRange
-      _RL sumT, sumH
+      _RL sumT, sumH, cMax
       INTEGER iUp, jUp, ks
 C     pHead :: pressure head of a column: surface (or ice base) plus the
 C              ice load in metres of water, Ro_surf + etaH + M/rhoConst
@@ -511,6 +511,14 @@ C     that successive opened faces do not chain.
              IF ( iUp.LT.i ) srcU(i,j) = MAX( sumT/sumH, zeroRL )
              IF ( iUp.GT.i ) srcU(i,j) = MIN( sumT/sumH, zeroRL )
             ENDIF
+C-    not faster than the critical speed sqrt(g*hf) of the flow depth
+C     over the opened face: the upstream face can be much deeper, and
+C     its speed on a film-thin face gave transient speeds of ~40 m/s
+            hf = MAX( Ro_surf(i-1,j,bi,bj) + etaH(i-1,j,bi,bj),
+     &                Ro_surf(i,j,bi,bj)   + etaH(i,j,bi,bj) )
+     &         - MAX( R_low(i-1,j,bi,bj), R_low(i,j,bi,bj) )
+            cMax = SQRT( gravity*MAX( hf, zeroRL ) )
+            srcU(i,j) = MAX( -cMax, MIN( cMax, srcU(i,j) ) )
            ENDIF
           ENDDO
          ENDDO
@@ -531,6 +539,11 @@ C     that successive opened faces do not chain.
              IF ( jUp.LT.j ) srcV(i,j) = MAX( sumT/sumH, zeroRL )
              IF ( jUp.GT.j ) srcV(i,j) = MIN( sumT/sumH, zeroRL )
             ENDIF
+            hf = MAX( Ro_surf(i,j-1,bi,bj) + etaH(i,j-1,bi,bj),
+     &                Ro_surf(i,j,bi,bj)   + etaH(i,j,bi,bj) )
+     &         - MAX( R_low(i,j-1,bi,bj), R_low(i,j,bi,bj) )
+            cMax = SQRT( gravity*MAX( hf, zeroRL ) )
+            srcV(i,j) = MAX( -cMax, MIN( cMax, srcV(i,j) ) )
            ENDIF
           ENDDO
          ENDDO
