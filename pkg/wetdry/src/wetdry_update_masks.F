@@ -244,6 +244,7 @@ C--   West faces
           wdRelaxW(i,j,bi,bj) = 0. _d 0
           wdAdvFacW(i,j,bi,bj) = 0. _d 0
           wdIceFacW(i,j,bi,bj) = 0. _d 0
+          wdUpwShW(i,j,bi,bj) = oneRL
           IF ( kSurfW(i,j,bi,bj).LE.Nr ) THEN
            zbf = MAX( R_low(i-1,j,bi,bj), R_low(i,j,bi,bj) )
            hf  = MAX( Ro_surf(i-1,j,bi,bj) + etaH(i-1,j,bi,bj),
@@ -263,6 +264,10 @@ C-    a released bond ramps the flow through its faces up (wdBondTau)
            wdIceFacW(i,j,bi,bj) = newMask
            IF ( iceRange.GT.zeroRL ) wdIceFacW(i,j,bi,bj) = newMask
      &        *MIN( oneRL, MAX( zeroRL, (hf-wdCritDepth)/iceRange ) )
+C-    upwind vertical shear in thin water only (wdShearDepth)
+           IF ( wdShearDepth.GT.zeroRL ) wdUpwShW(i,j,bi,bj) =
+     &       MAX( oneRL - wdAdvFacW(i,j,bi,bj), MIN( oneRL, MAX( zeroRL,
+     &            ( 2. _d 0*wdShearDepth - hf )/wdShearDepth ) ) )
           ENDIF
 C-    count each face once: face sNx+1 is face 1 of the next tile
           IF ( newMask.NE.wdMaskW(i,j,bi,bj) .AND. i.LE.sNx )
@@ -279,6 +284,7 @@ C--   South faces
           wdRelaxS(i,j,bi,bj) = 0. _d 0
           wdAdvFacS(i,j,bi,bj) = 0. _d 0
           wdIceFacS(i,j,bi,bj) = 0. _d 0
+          wdUpwShS(i,j,bi,bj) = oneRL
           IF ( kSurfS(i,j,bi,bj).LE.Nr ) THEN
            zbf = MAX( R_low(i,j-1,bi,bj), R_low(i,j,bi,bj) )
            hf  = MAX( Ro_surf(i,j-1,bi,bj) + etaH(i,j-1,bi,bj),
@@ -298,6 +304,10 @@ C-    a released bond ramps the flow through its faces up (wdBondTau)
            wdIceFacS(i,j,bi,bj) = newMask
            IF ( iceRange.GT.zeroRL ) wdIceFacS(i,j,bi,bj) = newMask
      &        *MIN( oneRL, MAX( zeroRL, (hf-wdCritDepth)/iceRange ) )
+C-    upwind vertical shear in thin water only (wdShearDepth)
+           IF ( wdShearDepth.GT.zeroRL ) wdUpwShS(i,j,bi,bj) =
+     &       MAX( oneRL - wdAdvFacS(i,j,bi,bj), MIN( oneRL, MAX( zeroRL,
+     &            ( 2. _d 0*wdShearDepth - hf )/wdShearDepth ) ) )
           ENDIF
           IF ( newMask.NE.wdMaskS(i,j,bi,bj) .AND. j.LE.sNy )
      &      nFlipsTile(bi,bj) = nFlipsTile(bi,bj) + 1. _d 0
@@ -315,6 +325,7 @@ C     and give the same answer; exchange to fill the full overlap
       CALL EXCH_UV_XY_RL( wdRelaxW, wdRelaxS, .FALSE., myThid )
       CALL EXCH_UV_XY_RL( wdAdvFacW, wdAdvFacS, .FALSE., myThid )
       CALL EXCH_UV_XY_RL( wdIceFacW, wdIceFacS, .FALSE., myThid )
+      CALL EXCH_UV_XY_RL( wdUpwShW, wdUpwShS, .FALSE., myThid )
 
       CALL GLOBAL_SUM_TILE_RL( nFlipsTile, nFlips, myThid )
       _BEGIN_MASTER(myThid)

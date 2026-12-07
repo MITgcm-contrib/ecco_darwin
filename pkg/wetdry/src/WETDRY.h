@@ -23,6 +23,12 @@ C                       no relaxation if <= wdMinDepth (default 0)
 C     wdAdvDepth    :: below this face flow depth, momentum advection
 C                       (pkg/mom_vecinv) is ramped linearly to zero at
 C                       wdCritDepth [m] ; off if <= wdCritDepth
+C     wdShearDepth  :: with upwindShear=.FALSE., the vertical shear
+C                       (momentum vertical advection) is upwind where
+C                       the face flow depth is below this, centred
+C                       above 2*wdShearDepth, linear in between, and
+C                       upwind at least as much as momentum advection is
+C                       ramped off (wdAdvDepth) [m] ; off if <= 0
 C     wdGMDepth     :: below this column depth, the GM/Redi tensor
 C                       (pkg/gmredi) is ramped linearly to zero at
 C                       wdCritDepth [m] ; off if <= wdCritDepth
@@ -168,6 +174,7 @@ C                       Nr > 1 it needs momImplVertAdv=.TRUE.
       _RL wdCritDepth
       _RL wdDragDepth
       _RL wdAdvDepth
+      _RL wdShearDepth
       _RL wdGMDepth
       _RL wdIceDepth, wdLoadDepth, wdLoadTau, wdIceMinHeff
       _RL wdIceMaxSlip, wdIceBondH, wdBondHead, wdBondTau, wdBondLag
@@ -184,6 +191,7 @@ C                       Nr > 1 it needs momImplVertAdv=.TRUE.
       LOGICAL wdTopMeltSheet, wdTopMeltFloat
       COMMON /WETDRY_PARAMS_R/
      &     wdMinDepth, wdCritDepth, wdDragDepth, wdAdvDepth,
+     &     wdShearDepth,
      &     wdGMDepth, wdIceDepth, wdLoadDepth, wdLoadTau,
      &     wdIceMinHeff, wdIceMaxSlip, wdIceBondH,
      &     wdBondHead, wdBondTau, wdBondLag, wdPondMax, wdBondFormEnd,
@@ -209,6 +217,8 @@ C     wdRelaxW/S :: thin-water velocity relaxation factor at U/V points
 C                    (1 = no relaxation, 0 = velocity set to zero)
 C     wdAdvFacW/S:: momentum-advection factor at U/V points (0..1)
 C     wdIceFacW/S:: sea-ice tilt-force factor at U/V points (0..1)
+C     wdUpwShW/S :: upwind weight of the vertical shear at U/V points
+C                    (0 = centred, 1 = upwind ; see wdShearDepth)
 C     wdLoadFac  :: fraction of the sea-ice load a column passes to the
 C                    ocean surface pressure and the ice tilt (0..1, see
 C                    wdLoadDepth, wdLoadTau; 1 when off)
@@ -246,6 +256,8 @@ C                    (wdManningFile; 0 without it)
       _RL wdAdvFacS(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdIceFacW(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdIceFacS(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL wdUpwShW (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
+      _RL wdUpwShS (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdOutFac (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdLoadFac(1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       _RL wdVolAdj, wdVolAdjStep, wdVol0, wdCumIn
@@ -254,7 +266,8 @@ C                    ramp and the outflow limiter, latest step [kg/m^2/s]
       _RL wdEvLim  (1-OLx:sNx+OLx,1-OLy:sNy+OLy,nSx,nSy)
       COMMON /WETDRY_FIELDS_RL/
      &     wdRelaxW, wdRelaxS, wdAdvFacW, wdAdvFacS,
-     &     wdIceFacW, wdIceFacS, wdOutFac, wdLoadFac,
+     &     wdIceFacW, wdIceFacS, wdUpwShW, wdUpwShS,
+     &     wdOutFac, wdLoadFac,
      &     wdVolAdj, wdVolAdjStep, wdVol0, wdCumIn, wdEvLim
 C     wdUpW/S    :: sign (+1, -1, 0) of the surface velocity that chose
 C                    the upwind side of each face (wdUpwindFace); set in

@@ -146,7 +146,12 @@ tests.
 ## 9. Momentum in thin water
 
 - Vector-invariant momentum with `upwindShear` (flux form blows up at the
-  drying front).
+  drying front). Upwind shear adds a vertical viscosity of about
+  |w|Δz/2 everywhere. With `upwindShear=.FALSE.` and `wdShearDepth > 0`,
+  the shear is upwind only in thin water: the weight is 1 below
+  `wdShearDepth`, 0 above 2×`wdShearDepth`, linear in between, and at
+  least 1 − the advection ramp of `wdAdvDepth` (hooks in
+  `mom_vi_[uv]_vertshear.F` and `mom_[uv]_implicit_r.F`).
 - Momentum advection ramped off between `wdCritDepth` and `wdAdvDepth`
   (as in ROMS); pressure gradient, Coriolis and drag untouched:
 

@@ -25,6 +25,7 @@ seiche.
 |---|---|
 | `carry` | `wdCarryVel=.TRUE.` with `momImplVertAdv=.TRUE.` |
 | `ptr` | two passive tracers: a uniform one (must stay uniform) and a dye patch |
+| `shear` | `upwindShear=.FALSE.` with `wdShearDepth=2`: upwind vertical shear only where the face flow depth is below 2 m, centred above 4 m |
 | `seiche` | the high-water surface tilted by 1e-4 across the estuary (±0.29 m at the walls) and released: a seiche over the drying flats; 480 steps (2 h), monitor every 10 min |
 
 ## Inputs
@@ -81,4 +82,5 @@ at round-off, ~1e-15. Compare the `%MON` lines with `results/output*.txt`
 
 Specific to this experiment: Salinity stays within its initial range (GM/Redi aside: ~−0.05 psu);
 `ptr`: tracer 1 stays 1 to ~2e-13;
-`seiche`: the cross-channel tilt sloshes and decays over the 2 hours.
+`seiche`: the cross-channel tilt sloshes and decays over the 2 hours;
+`shear`: peak |u| 0.58 m/s (0.56 m/s with `upwindShear=.TRUE.`, 0.81 m/s with centred shear everywhere).

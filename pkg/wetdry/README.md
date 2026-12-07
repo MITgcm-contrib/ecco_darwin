@@ -29,6 +29,26 @@ experiments) give the same monitor output on checkpoint69t as on
 `d861cd501` (arm64, gfortran), also with the 64-bit budget pickup merged
 (these tests do not restart from a pickup).
 
+## Update 2026-12-07: upwind vertical shear in thin water only (`wdShearDepth`)
+
+- `upwindShear=.TRUE.` makes the vertical advection of momentum first-order upwind
+  everywhere. That keeps thin columns at the drying front stable, but it also adds a vertical
+  viscosity of about |w|Δz/2 in deep water and damps real vertical shear there.
+- New parameter `wdShearDepth` (m, default 0 = off). With `upwindShear=.FALSE.` and
+  `wdShearDepth > 0`, each U/V face gets an upwind weight from its flow depth hf: 1 where
+  hf ≤ `wdShearDepth`, 0 where hf ≥ 2×`wdShearDepth`, linear in between, and never less than
+  1 − the `wdAdvDepth` advection ramp. Deep water keeps the centred scheme.
+- 4 new hooks (30 files in `mitgcm_changes/`): `pkg/mom_vecinv/mom_vi_[uv]_vertshear.F`
+  (explicit) and `pkg/mom_common/mom_[uv]_implicit_r.F` (`momImplVertAdv`).
+- Off (default) and with `upwindShear=.TRUE.` the code is bit-identical: all 21 earlier runs
+  give the same monitor output as before (arm64, conda gfortran, checkpoint69t).
+- New variant `wetdry_estuary_3d.shear` (`wdShearDepth=2`): runs to the end, budget error
+  1.2e-15 of the volume, peak |u| 0.58 m/s (0.56 with `upwindShear`, 0.81 with centred shear
+  everywhere). The centred-everywhere runs of `wetdry_estuary_3d`, `wetdry_mudflat` and
+  `wetdry_flat_xz` also run to the end now; the Phase-2 blow-up with centred shear came before
+  the `wdAdvDepth` ramp.
+- Not yet tested in a deep domain (the tests are 12–25 m deep). Only in `pkg/wetdry` so far.
+
 ## Update 2026-12-06: grounded-ice top melt, `wdCarryVel` speed cap
 
 Found while the test runs were repeated on checkpoint69t (arm64, gfortran) for a paper.
@@ -181,10 +201,10 @@ wetdry/
                        WETDRY_OPTIONS.h
   mitgcm_changes/      MITgcm files changed to call the package
     wetdry_hooks.patch    the changes as one patch against checkpoint69t
-    model/ pkg/        the same 26 files, complete, at their MITgcm paths
-                       (16 core/gmredi/kpp/mom_vecinv + 9 pkg/seaice
-                       + 1 pkg/shelfice)
-  verification/        7 test experiments, 21 runs with their variants
+    model/ pkg/        the same 30 files, complete, at their MITgcm paths
+                       (16 core/gmredi/kpp/mom_vecinv + 4 mom_vecinv/
+                       mom_common shear + 9 pkg/seaice + 1 pkg/shelfice)
+  verification/        7 test experiments, 22 runs with their variants
                        (code/, input*/, results/)
   doc/
     wetdry_formulation.md the method, step by step, with code excerpts
@@ -194,7 +214,7 @@ wetdry/
 ## Install
 
 From the top of an MITgcm checkout (tested with checkpoint69t; the patch
-touches 26 files and may not apply to older versions):
+touches 30 files and may not apply to older versions):
 
 ```sh
 cp -r <path>/wetdry/src  pkg/wetdry
@@ -235,7 +255,7 @@ too).
 
 and warns about: `PTRACERS_addSrelax2EmP` (its add-to-EmP part stays
 scaled on dry columns), salt_plume without `wdDryForcing`, flux-form momentum (use `vectorInvariantMomentum`), no
-`upwindShear` with Nr > 1, explicit quadratic bottom drag with Nr > 1 (use
+`upwindShear` (or `wdShearDepth > 0`) with Nr > 1, explicit quadratic bottom drag with Nr > 1 (use
 `selectImplicitDrag=2` with `#define ALLOW_SOLVE4_PS_AND_DRAG`), and
 Adams-Bashforth tracer stepping (use a two-level scheme, e.g. 33 or 77).
 
@@ -257,6 +277,7 @@ A working set (verification/wetdry_mudflat):
 | `wdMinDepth` | 0.05 m | water film kept in a dry column |
 | `wdCritDepth` | 0.10 m | a face is open while the water over its crest (higher surface minus higher bed) exceeds this |
 | `wdAdvDepth` | 0.5 m | momentum advection ramped off below this face flow depth |
+| `wdShearDepth` | 0 (off) | with `upwindShear=.FALSE.`: upwind vertical shear (momentum vertical advection) where the face flow depth is below this, centred above 2×this, linear in between (and at least where `wdAdvDepth` ramps advection off); keeps the centred scheme, and the real vertical shear, in deep water |
 | `wdGMDepth` | 2 m | GM/Redi tensor tapered off below this column depth |
 | `wdKPPCapDepth` | 20 m | KPP non-local flux fraction capped at 1 in shallower columns |
 | `wdKPPDepth` | 0 (off) | optional ramp of the KPP non-local flux |

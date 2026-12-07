@@ -434,6 +434,108 @@ index 692c6630d..e04e52eb4 100644
        kSurf = 1
        DO j = jMin, jMax
         DO i = iMin, iMax
+diff --git a/pkg/mom_common/mom_u_implicit_r.F b/pkg/mom_common/mom_u_implicit_r.F
+index 24daef671..20d0f6bc2 100644
+--- a/pkg/mom_common/mom_u_implicit_r.F
++++ b/pkg/mom_common/mom_u_implicit_r.F
+@@ -24,6 +24,9 @@ C     == Global data ==
+ #include "GRID.h"
+ #include "DYNVARS.h"
+ #include "FFIELDS.h"
++#ifdef ALLOW_WETDRY
++# include "WETDRY.h"
++#endif
+ 
+ C     !INPUT/OUTPUT PARAMETERS:
+ C     == Routine Arguments ==
+@@ -60,6 +63,7 @@ c     _RL e5d(1-OLx:sNx+OLx,1-OLy:sNy+OLy,Nr)
+       _RL cDrag (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+       _RL KE2d  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+       _RL rCenter, rUpwind, upwindFac
++      _RL upwFac(1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+ #ifdef ALLOW_DIAGNOSTICS
+       CHARACTER*8 diagName
+       LOGICAL     DIAGNOSTICS_IS_ON
+@@ -230,11 +234,27 @@ C-          space Centered/Upwind advection scheme, Advective form:
+             ELSE
+               upwindFac = 0. _d 0
+             ENDIF
++            DO j=jMin,jMax
++             DO i=iMin,iMax
++              upwFac(i,j) = upwindFac
++             ENDDO
++            ENDDO
++#ifdef ALLOW_WETDRY
++C-          pkg/wetdry: upwind only in thin water (wdShearDepth > 0)
++            IF ( useWETDRY .AND. .NOT.upwindShear
++     &     .AND. wdShearDepth.GT.0. ) THEN
++             DO j=jMin,jMax
++              DO i=iMin,iMax
++               upwFac(i,j) = wdUpwShW(i,j,bi,bj)
++              ENDDO
++             ENDDO
++            ENDIF
++#endif
+             DO j=jMin,jMax
+              DO i=iMin,iMax
+               rCenter = 0.5 _d 0 *deltaTMom*rTrans(i,j)
+      &                           *recip_rAw(i,j,bi,bj)*rkSign
+-              rUpwind = ABS(rCenter)*upwindFac
++              rUpwind = ABS(rCenter)*upwFac(i,j)
+               b5d(i,j,k) = b5d(i,j,k)
+      &                   - (rCenter+rUpwind)
+      &                     *_recip_hFacW(i,j,k,bi,bj)*recip_drF(k)
+diff --git a/pkg/mom_common/mom_v_implicit_r.F b/pkg/mom_common/mom_v_implicit_r.F
+index cefeb8f23..19d6a9e7a 100644
+--- a/pkg/mom_common/mom_v_implicit_r.F
++++ b/pkg/mom_common/mom_v_implicit_r.F
+@@ -24,6 +24,9 @@ C     == Global data ==
+ #include "GRID.h"
+ #include "DYNVARS.h"
+ #include "FFIELDS.h"
++#ifdef ALLOW_WETDRY
++# include "WETDRY.h"
++#endif
+ 
+ C     !INPUT/OUTPUT PARAMETERS:
+ C     == Routine Arguments ==
+@@ -60,6 +63,7 @@ c     _RL e5d(1-OLx:sNx+OLx,1-OLy:sNy+OLy,Nr)
+       _RL cDrag (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+       _RL KE2d  (1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+       _RL rCenter, rUpwind, upwindFac
++      _RL upwFac(1-OLx:sNx+OLx,1-OLy:sNy+OLy)
+ #ifdef ALLOW_DIAGNOSTICS
+       CHARACTER*8 diagName
+       LOGICAL     DIAGNOSTICS_IS_ON
+@@ -230,11 +234,27 @@ C-          space Centered/Upwind advection scheme, Advective form:
+             ELSE
+               upwindFac = 0. _d 0
+             ENDIF
++            DO j=jMin,jMax
++             DO i=iMin,iMax
++              upwFac(i,j) = upwindFac
++             ENDDO
++            ENDDO
++#ifdef ALLOW_WETDRY
++C-          pkg/wetdry: upwind only in thin water (wdShearDepth > 0)
++            IF ( useWETDRY .AND. .NOT.upwindShear
++     &     .AND. wdShearDepth.GT.0. ) THEN
++             DO j=jMin,jMax
++              DO i=iMin,iMax
++               upwFac(i,j) = wdUpwShS(i,j,bi,bj)
++              ENDDO
++             ENDDO
++            ENDIF
++#endif
+             DO j=jMin,jMax
+              DO i=iMin,iMax
+               rCenter = 0.5 _d 0 *deltaTMom*rTrans(i,j)
+      &                           *recip_rAs(i,j,bi,bj)*rkSign
+-              rUpwind = ABS(rCenter)*upwindFac
++              rUpwind = ABS(rCenter)*upwFac(i,j)
+               b5d(i,j,k) = b5d(i,j,k)
+      &                   - (rCenter+rUpwind)
+      &                     *_recip_hFacS(i,j,k,bi,bj)*recip_drF(k)
 diff --git a/pkg/mom_vecinv/mom_vecinv.F b/pkg/mom_vecinv/mom_vecinv.F
 index c76e7d50a..9d006e028 100644
 --- a/pkg/mom_vecinv/mom_vecinv.F
@@ -501,6 +603,110 @@ index c76e7d50a..9d006e028 100644
  C--   3.D Coriolis term (horizontal momentum, Eastward component: -fprime*w)
        IF ( select3dCoriScheme.GE.1 ) THEN
          CALL MOM_U_CORIOLIS_NH(bi,bj,k,wVel,uCf,myThid)
+diff --git a/pkg/mom_vecinv/mom_vi_u_vertshear.F b/pkg/mom_vecinv/mom_vi_u_vertshear.F
+index 7fb627030..97106855f 100644
+--- a/pkg/mom_vecinv/mom_vi_u_vertshear.F
++++ b/pkg/mom_vecinv/mom_vi_u_vertshear.F
+@@ -22,6 +22,9 @@ C     == Global variables ==
+ #include "EEPARAMS.h"
+ #include "GRID.h"
+ #include "PARAMS.h"
++#ifdef ALLOW_WETDRY
++# include "WETDRY.h"
++#endif
+ 
+ C     !INPUT/OUTPUT PARAMETERS:
+ C  deepFacA             :: deep-model grid factor at level center
+@@ -37,6 +40,7 @@ C     !LOCAL VARIABLES:
+       _RL mask_Kp1, mask_Km1, wBarXm, wBarXp
+       _RL uZm, uZp, recip_drDeepRho
+       LOGICAL rAdvAreaWeight
++      LOGICAL thinUpw
+ c     _RL umask_Kp1,umask_K,umask_Km1
+ c1    _RL wBarXZ,uZbarZ
+ CEOP
+@@ -46,6 +50,14 @@ C-    Area-weighted average either in KE or in vert. advection:
+       IF ( selectKEscheme.EQ.1 .OR. selectKEscheme.EQ.3 )
+      &  rAdvAreaWeight =.FALSE.
+ 
++C-    pkg/wetdry, wdShearDepth > 0 with upwindShear=.FALSE.: upwind
++C     weight wdUpwShW (0..1) per face, 1 in thin water, 0 in deep water
++      thinUpw = .FALSE.
++#ifdef ALLOW_WETDRY
++      IF ( useWETDRY .AND. .NOT.upwindShear )
++     &  thinUpw = wdShearDepth.GT.zeroRL
++#endif
++
+       kp1 = MIN(k+1,Nr)
+       mask_Kp1 = oneRL
+       IF (k.EQ.Nr) mask_Kp1 = zeroRL
+@@ -129,6 +141,14 @@ c2   &                  *_maskW(I,J,K,bi,bj)
+      &                  (    (     wBarXp *uZp +     wBarXm *uZm )
+      &                     + ( ABS(wBarXp)*uZp - ABS(wBarXm)*uZm )
+      &                  )*_recip_hFacW(i,j,k,bi,bj)*recip_drDeepRho
++#ifdef ALLOW_WETDRY
++        ELSEIF ( thinUpw ) THEN
++         uShearTerm(i,j) = -halfRL*
++     &                  (    (     wBarXp *uZp +     wBarXm *uZm )
++     &                     + ( ABS(wBarXp)*uZp - ABS(wBarXm)*uZm )
++     &                       *wdUpwShW(i,j,bi,bj)
++     &                  )*_recip_hFacW(i,j,k,bi,bj)*recip_drDeepRho
++#endif
+         ELSE
+          uShearTerm(i,j) = -halfRL*( wBarXp*uZp + wBarXm*uZm )
+      &                   *_recip_hFacW(i,j,k,bi,bj)*recip_drDeepRho
+diff --git a/pkg/mom_vecinv/mom_vi_v_vertshear.F b/pkg/mom_vecinv/mom_vi_v_vertshear.F
+index faa151cc4..6fcb206d2 100644
+--- a/pkg/mom_vecinv/mom_vi_v_vertshear.F
++++ b/pkg/mom_vecinv/mom_vi_v_vertshear.F
+@@ -22,6 +22,9 @@ C     == Global variables ==
+ #include "EEPARAMS.h"
+ #include "GRID.h"
+ #include "PARAMS.h"
++#ifdef ALLOW_WETDRY
++# include "WETDRY.h"
++#endif
+ 
+ C     !INPUT/OUTPUT PARAMETERS:
+ C  deepFacA             :: deep-model grid factor at level center
+@@ -37,6 +40,7 @@ C     !LOCAL VARIABLES:
+       _RL mask_Kp1, mask_Km1, wBarYm, wBarYp
+       _RL vZm, vZp, recip_drDeepRho
+       LOGICAL rAdvAreaWeight
++      LOGICAL thinUpw
+ c     _RL vmask_Kp1,vmask_K,vmask_Km1
+ c1    _RL wBarYZ,vZbarZ
+ CEOP
+@@ -46,6 +50,14 @@ C-    Area-weighted average either in KE or in vert. advection:
+       IF ( selectKEscheme.EQ.1 .OR. selectKEscheme.EQ.3 )
+      &  rAdvAreaWeight =.FALSE.
+ 
++C-    pkg/wetdry, wdShearDepth > 0 with upwindShear=.FALSE.: upwind
++C     weight wdUpwShS (0..1) per face, 1 in thin water, 0 in deep water
++      thinUpw = .FALSE.
++#ifdef ALLOW_WETDRY
++      IF ( useWETDRY .AND. .NOT.upwindShear )
++     &  thinUpw = wdShearDepth.GT.zeroRL
++#endif
++
+       kp1 = MIN(k+1,Nr)
+       mask_Kp1 = oneRL
+       IF (k.EQ.Nr) mask_Kp1 = zeroRL
+@@ -129,6 +141,14 @@ c2   &                  *_maskS(I,J,K,bi,bj)
+      &                  (    (     wBarYp *vZp +     wBarYm *vZm )
+      &                     + ( ABS(wBarYp)*vZp - ABS(wBarYm)*vZm )
+      &                  )*_recip_hFacS(i,j,k,bi,bj)*recip_drDeepRho
++#ifdef ALLOW_WETDRY
++        ELSEIF ( thinUpw ) THEN
++         vShearTerm(i,j) = -halfRL*
++     &                  (    (     wBarYp *vZp +     wBarYm *vZm )
++     &                     + ( ABS(wBarYp)*vZp - ABS(wBarYm)*vZm )
++     &                       *wdUpwShS(i,j,bi,bj)
++     &                  )*_recip_hFacS(i,j,k,bi,bj)*recip_drDeepRho
++#endif
+         ELSE
+          vShearTerm(i,j) = -halfRL*( wBarYp*vZp + wBarYm*vZm )
+      &                   *_recip_hFacS(i,j,k,bi,bj)*recip_drDeepRho
 diff --git a/pkg/seaice/SEAICE_PARAMS.h b/pkg/seaice/SEAICE_PARAMS.h
 index d6d7c8442..ad3cfb94f 100644
 --- a/pkg/seaice/SEAICE_PARAMS.h
@@ -703,7 +909,7 @@ index 1100ba92a..92437afae 100644
        IF ( SEAICEupdateOceanStress ) THEN
  #ifdef ALLOW_AUTODIFF_TAMC
 diff --git a/pkg/seaice/seaice_growth.F b/pkg/seaice/seaice_growth.F
-index 6590b0dc2..3cb249c34 100644
+index 6590b0dc2..4dea91592 100644
 --- a/pkg/seaice/seaice_growth.F
 +++ b/pkg/seaice/seaice_growth.F
 @@ -34,6 +34,9 @@ C     === Global variables ===

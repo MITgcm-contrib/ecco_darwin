@@ -60,6 +60,8 @@ C-    no Qsw seen yet: the first WETDRY_DRY_FORCING call takes Qsw as is
           wdAdvFacS(i,j,bi,bj) = oneRL
           wdIceFacW(i,j,bi,bj) = oneRL
           wdIceFacS(i,j,bi,bj) = oneRL
+          wdUpwShW(i,j,bi,bj) = oneRL
+          wdUpwShS(i,j,bi,bj) = oneRL
           wdSIsolU0(i,j,bi,bj) = oneRS
           wdSIsolV0(i,j,bi,bj) = oneRS
 #if (defined ALLOW_SEAICE) && (defined SEAICE_CGRID)
