@@ -68,7 +68,9 @@ C     keep the side from the pickup velocity (restart not bit-exact)
      &                       myIter, myThid )
         CALL READ_REC_3D_RL( fn, precFloat64, 1, wdUpS, 2,
      &                       myIter, myThid )
-        CALL EXCH_UV_XY_RL( wdUpW, wdUpS, .FALSE., myThid )
+C-      .TRUE.: wdUpW/S are signed like uVel/vVel; across llc faces the
+C       halo sign must flip as for the in-step values from uVel/vVel
+        CALL EXCH_UV_XY_RL( wdUpW, wdUpS, .TRUE., myThid )
       ELSE
         _BEGIN_MASTER(myThid)
         WRITE(msgBuf,'(3A)') '** WARNING ** WETDRY_READ_PICKUP: no ',
