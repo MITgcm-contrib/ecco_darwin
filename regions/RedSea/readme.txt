@@ -13,7 +13,7 @@ Extracted region is available on pfe:~dmenemen/ecco_darwin/RedSea
 and on https://nasa-ext.box.com/s/8aluqq7dfmrty2vmvpa2mjk2rsm58351
 
 ============
-Grid information is in ../Med/grid
+Grid information is in ../RedSea/EDcutout/grid
 
 RC_41          :: vertical coordinate of center of cell (m)
 DRF_41         :: Cell face separation along Z axis (m)
