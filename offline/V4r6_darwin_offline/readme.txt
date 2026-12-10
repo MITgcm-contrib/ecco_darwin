@@ -192,7 +192,7 @@ $UTIL/mkofflineveldaily.py . 24 298056 24
 
 for f in DSIarea DoceFWflx; do $UTIL/mkexfdaily.py diags/$f {1992..2025}; done
 
-$UTIL/mklink24 diags
+$UTIL/link24 diags
 
 
 # ========
