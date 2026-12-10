@@ -29,6 +29,29 @@ experiments) give the same monitor output on checkpoint69t as on
 `d861cd501` (arm64, gfortran), also with the 64-bit budget pickup merged
 (these tests do not restart from a pickup).
 
+## Update 2026-12-09: ice free slip at wetdry-closed faces also with `SEAICE_no_slip`
+
+- **Bug fix, runaway sea ice with `SEAICE_no_slip=.TRUE.`.** Until now
+  `WETDRY_SEAICE_FREESLIP` ran only with free slip. With no slip, a face
+  that wetdry closes (grounded ice, dry cells) acted as a no-slip wall
+  with the viscosity of the stiff grounded ice. Ice next to it then
+  ran away and could blow up the run, as in the Colville freshet. In
+  llc1080 run C (no slip, as in most ECCO set-ups) the ice reached
+  5–13 m/s before the ocean reached 40 m/s at k=2 over 195 m of water
+  on day 3.8.
+- Now the routine also runs with no slip. It zeroes the ice viscosity only
+  at Z points whose four faces are open in the static mask
+  (`SIMaskU/V`), so the closure comes from wetdry alone. Z points next
+  to land keep the no-slip boundary condition. The call in
+  `seaice_calc_viscosities.F` no longer checks `SEAICE_no_slip`.
+- Checked (arm64, gfortran), `wetdry_iceground.dyn`:
+  - With free slip (the default), the old and new code give
+    bit-identical output: all 40 snapshots and all monitor lines.
+  - With `SEAICE_no_slip=.TRUE.`, the old code reaches NaN at iteration
+    12710 (day 2.9); the peak ice speed is 1.45 m/s at day 2.75. The new
+    code ends normally, with a peak ice speed of 0.99 m/s, the same as
+    with free slip (0.99 m/s).
+
 ## Update 2026-12-07: upwind vertical shear in thin water only (`wdShearDepth`)
 
 - `upwindShear=.TRUE.` makes the vertical advection of momentum first-order upwind
@@ -153,7 +176,8 @@ Found while the test runs were repeated on checkpoint69t (arm64, gfortran) for a
   `wdTopMeltFloat`, `wdPondMax` (top melt kept on the ice as ponds; needs
   pkg/overflood, which is not part of this folder). See the table below.
 - **Free slip at ice faces that wetdry closes** (new
-  `wetdry_seaice_freeslip.F`, with `SEAICE_no_slip=.FALSE.`): the shear
+  `wetdry_seaice_freeslip.F`; since 2026-12-09 also with
+  `SEAICE_no_slip=.TRUE.`, away from land): the shear
   viscosity is zeroed there as at land. This changes results only with
   sea-ice dynamics (`wetdry_iceground.dyn`).
 - Two more pkg/seaice files gain hooks (`seaice_calc_viscosities.F`,

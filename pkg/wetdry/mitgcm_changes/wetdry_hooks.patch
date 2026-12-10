@@ -772,16 +772,17 @@ index 9385d3efc..2879b0a4c 100644
  C     we want to have some soft maximum for better differentiability:
  C     max(a,b;k) = ln(exp(k*a)+exp(k*b))/k
 diff --git a/pkg/seaice/seaice_calc_viscosities.F b/pkg/seaice/seaice_calc_viscosities.F
-index bbacdc122..2ab30926c 100644
+index bbacdc122..8bf0aedad 100644
 --- a/pkg/seaice/seaice_calc_viscosities.F
 +++ b/pkg/seaice/seaice_calc_viscosities.F
-@@ -476,6 +476,11 @@ C     about the no-slip boundary conditions
+@@ -476,6 +476,12 @@ C     about the no-slip boundary conditions
          ENDIF
         ENDDO
        ENDDO
 +#ifdef ALLOW_WETDRY
-+C     pkg/wetdry: free slip also at the ice faces wetdry closes (seaiceMaskU/V)
-+      IF ( useWETDRY .AND. .NOT.SEAICE_no_slip )
++C     pkg/wetdry: free slip at the ice faces wetdry closes (seaiceMaskU/V);
++C     with SEAICE_no_slip, land walls stay no slip
++      IF ( useWETDRY )
 +     &     CALL WETDRY_SEAICE_FREESLIP( etaZ, zetaZ, myThid )
 +#endif /* ALLOW_WETDRY */
  
