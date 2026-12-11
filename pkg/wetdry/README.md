@@ -29,6 +29,29 @@ experiments) give the same monitor output on checkpoint69t as on
 `d861cd501` (arm64, gfortran), also with the 64-bit budget pickup merged
 (these tests do not restart from a pickup).
 
+## Update 2026-12-10: free slip also at dry faces with `SEAICE_no_slip`
+
+- **Bug fix to the 2026-12-09 update.** `WETDRY_UPDATE_MASKS` sets
+  `SIMaskU/V` = static mask × `wdMaskW/S` every step, so `SIMaskU/V` is
+  not static: it is also 0 at dry faces. `WETDRY_SEAICE_FREESLIP` used
+  `SIMaskU/V` to find the Z points next to land, so with
+  `SEAICE_no_slip=.TRUE.` it treated every dry face as land and left it
+  a no-slip wall. Only grounded-ice and ice-free faces became free slip.
+- Now `openZ` uses the static masks `wdSIMaskU0/V0`. Z points next to
+  land keep the no-slip boundary condition; dry faces become free slip.
+  Free-slip runs do not change.
+- Checked (arm64, gfortran) with `wetdry_iceground.dyn`, scaled to
+  llc1080-like settings: 2 km cells, Δt = 12 s, 2–3 m ice,
+  `wdLoadDepth=0`, `wdMaxFroude=1`, no basal drag,
+  `SEAICE_strength=2.264E4`, a shelf with random shoals (0–1 m),
+  `SEAICE_no_slip=.TRUE.`, 10 days. Peak speed of ice thicker than 0.2 m
+  with AREA > 0.15, on the shelf:
+  - 12-09 code: 5.4–15.7 m/s (6 of 6 cases), as in llc1080 run C;
+  - this fix: 1.3–1.5 m/s, the same as free slip (1.3–1.6 m/s).
+  The fix also removes the runaway with `wdLoadDepth=0.3` (2 km, 3 m ice:
+  14.3 m/s and a crash before, 1.4 m/s now) and with basal drag
+  (5.4–7.1 → 1.6–1.8 m/s). `wdIceMaxSlip=1` does not remove it (3.3 m/s).
+
 ## Update 2026-12-09: ice free slip at wetdry-closed faces also with `SEAICE_no_slip`
 
 - **Bug fix, runaway sea ice with `SEAICE_no_slip=.TRUE.`.** Until now

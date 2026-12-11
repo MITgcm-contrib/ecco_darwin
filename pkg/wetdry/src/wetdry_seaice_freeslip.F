@@ -23,7 +23,9 @@ C     balance (Colville freshet: 2-10 m/s ice next to the fast-ice edge).
 C     Here wdEtaZ and wdZetaZ are also zeroed at Z points next to a closed
 C     face (seaiceMaskU/V, set in S/R WETDRY_UPDATE_MASKS).
 C     With SEAICE_no_slip=.TRUE. the same happens, but only at Z points
-C     whose four faces are all open in the static mask (SIMaskU/V): there
+C     whose four faces are all open in the static mask (wdSIMaskU0/V0;
+C     not SIMaskU/V, which S/R WETDRY_UPDATE_MASKS also closes at dry
+C     faces, so dry faces would stay no-slip walls): there
 C     the closure comes from pkg/wetdry alone, and the closed face would
 C     otherwise act as a no-slip wall with the fast ice's viscosity. Z
 C     points next to land keep the no-slip boundary condition.
@@ -39,6 +41,7 @@ C !USES:
 # include "SEAICE_PARAMS.h"
 # include "SEAICE_GRID.h"
 #endif
+#include "WETDRY.h"
 
 C !INPUT/OUTPUT PARAMETERS:
 C     wdEtaZ, wdZetaZ :: shear and bulk viscosity at Z points (masked here)
@@ -62,8 +65,8 @@ C !LOCAL VARIABLES:
      &          * seaiceMaskV(i,j,bi,bj)*seaiceMaskV(i-1,j,bi,bj)
           IF ( SEAICE_no_slip ) THEN
 C-    no slip: leave Z points that touch a land wall alone
-           openZ = SIMaskU(i,j,bi,bj)*SIMaskU(i,j-1,bi,bj)
-     &           * SIMaskV(i,j,bi,bj)*SIMaskV(i-1,j,bi,bj)
+           openZ = wdSIMaskU0(i,j,bi,bj)*wdSIMaskU0(i,j-1,bi,bj)
+     &           * wdSIMaskV0(i,j,bi,bj)*wdSIMaskV0(i-1,j,bi,bj)
            maskZ = oneRL - openZ*( oneRL - maskZ )
           ENDIF
           wdEtaZ (i,j,bi,bj) = wdEtaZ (i,j,bi,bj)*maskZ
