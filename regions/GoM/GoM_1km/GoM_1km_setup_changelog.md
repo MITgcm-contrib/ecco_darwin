@@ -1,5 +1,23 @@
 # GoM_1km setup changelog
 
+2026-12-17
+
+All input files are gathered in `/nobackup/rsavelli/GoM_1km/inputs` (see README), and the namelists read them
+from `inputs/`. Physics brought up to the set-up of the current runs:
+
+| Change | Before to after | File |
+| --- | --- | --- |
+| Harmonic damping (after a `CALC_R_STAR` blow-up at day 51.75) | none to `viscC2Leith=2.0`, `viscC2LeithD=2.0`, `viscC2smag=2.2`, `viscAhGridMax=0.2` | `input/data` |
+| Time step | `deltaT=90` to `120` s | `input/data` |
+| Bathymetry | `GoM_1km_bathymetry_8_maskshallow_lagoons_deepenNE.bin` to `GoM_1km_bathymetry_11_maskBahamas20_connected.bin` | `input/data` |
+| Ocean initial state | `pickup_*.0000026352` to `pickup_*.0000631152` (1 Jan 2016, as the darwin tracers) | `input/data` |
+| River forcing | `GoM_exf3` to the GloFAS set of the current runs (`inputs/rivers`) | `data.exf`, `input_darwin/data.darwin` |
+
+The darwin code of the current runs (sediment, semi-labile DOP, refractory river carbon, light-attenuation map) is
+not on GitHub yet; `input_darwin` still matches `code_darwin`.
+
+---
+
 2026-10-08
 
 The ERA5 coastal fix closed the temperature runaway (`theta_max` drift 0.527 to ~0.00 degC/day);

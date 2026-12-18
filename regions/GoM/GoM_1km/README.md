@@ -32,22 +32,31 @@ make -j 16
 ---
 ## 3. Instructions for running simulation
 
-Copy forcings, initial and boundary conditions and namelists:
+Link the input directory and copy the namelists:
 ```
 cd ../run
 ln -sf ../build/mitgcmuv .
-ln -sf /nobackup/hzhang1/forcing/era5 ERA5
-ln -sf /nobackup/dcarrol2/forcing/apCO2/NOAA_MBL/* .
-ln -sf /nobackup/rsavelli/LOAC/GoM_1km/glofas/GoM_exf/* .
-ln -sf /nobackup/rsavelli/GoM_highres/grid2/forcings/iron_monthly_clim_Hamilton_kgFem2s_GoM_1km .
-ln -sf /nobackup/rsavelli/GoM_highres/grid2/forcings/pickups/*0000026352* .
-ln -sf /nobackup/rsavelli/GoM_highres/grid2/forcings/OBCS/* .
-ln -sf /nobackup/rsavelli/GoM_highres/grid2/forcings/GoM_1km_it42_diffkr_r8.data
-ln -sf /nobackup/rsavelli/GoM_highres/grid2/GoM_1km_bathymetry_8_maskshallow_lagoons_deepenNE.bin .
-ln -sf /nobackup/rsavelli/GoM_highres/grid2/delYFile .
+ln -sf /nobackup/rsavelli/GoM_1km/inputs inputs
 cp ../../ecco_darwin/regions/GoM/GoM_1km/input/* .
 cp ../../ecco_darwin/regions/GoM/GoM_1km/input_darwin/* .
 ```
+
+All input files are in `/nobackup/rsavelli/GoM_1km/inputs`, and the namelists read them as `inputs/<folder>/<file>`:
+
+| Folder | Content |
+| --- | --- |
+| `grid/` | bathymetry, `delYFile`, vertical diffusivity |
+| `initial/ocean/` | THETA, SALT, U, V, ETAN and GGL90 TKE on 1 Jan 2016 |
+| `initial/bgc/` | darwin tracers on 1 Jan 2016 |
+| `initial/sediment/` | sediment pools and burial-rate map (current runs only) |
+| `boundary/` | open-boundary files, physics and darwin tracers |
+| `atmosphere/era5/` | ERA5 pressure, rain, shortwave and longwave |
+| `atmosphere/era5_filled/` | ERA5 air temperature, humidity and winds with coastal land cells filled |
+| `atmosphere/apco2/` | atmospheric pCO2 by year |
+| `rivers/` | GloFAS runoff, river temperature and river BGC loads |
+| `bgc/` | dust iron climatology, light-attenuation map (current runs only) |
+
+`inputs/MANIFEST.tsv` lists every file with its size and original location.
 
 Create diagnostic directory:
 ```

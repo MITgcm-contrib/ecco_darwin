@@ -19,14 +19,14 @@
  &
 #
  &EXF_NML_02
- apressurefile     = 'ERA5/ERA5_pres',
- atempfile         = 'ERA5_filled/ERA5_tmp2m_degC_filled',
- aqhfile           = 'ERA5_filled/ERA5_spfh2m_filled',
- precipfile        = 'ERA5/ERA5_rain',
- uwindfile         = 'ERA5_filled/ERA5_u10m_filled',
- vwindfile         = 'ERA5_filled/ERA5_v10m_filled',
- swdownfile        = 'ERA5/ERA5_dsw',
- lwdownfile        = 'ERA5/ERA5_dlw',
+ apressurefile     = 'inputs/atmosphere/era5/ERA5_pres',
+ atempfile         = 'inputs/atmosphere/era5_filled/ERA5_tmp2m_degC_filled',
+ aqhfile           = 'inputs/atmosphere/era5_filled/ERA5_spfh2m_filled',
+ precipfile        = 'inputs/atmosphere/era5/ERA5_rain',
+ uwindfile         = 'inputs/atmosphere/era5_filled/ERA5_u10m_filled',
+ vwindfile         = 'inputs/atmosphere/era5_filled/ERA5_v10m_filled',
+ swdownfile        = 'inputs/atmosphere/era5/ERA5_dsw',
+ lwdownfile        = 'inputs/atmosphere/era5/ERA5_dlw',
 #
  apressurestartdate1 = 19920101,
  apressurestartdate2 = 000000,
@@ -44,8 +44,8 @@
  precipstartdate2  = 003000,
  precipperiod      = 3600.0,
 #
- runofffile        = './GoM_exf3/GloFas_GoM_1km',
- runoftempfile     = './GoM_exf3/GloFas_temp_GoM_1km',
+ runofffile        = 'inputs/rivers/GloFas_GoM_1km',
+ runoftempfile     = 'inputs/rivers/GloFas_temp_GoM_1km',
  runoffstartdate1  = 19920101,
  runoffstartdate2  = 120000,
  runoffperiod      = 86400.0,
